@@ -219,7 +219,7 @@ isEmpty(THIS_IS_QS_LOG) {
 	INCLUDEPATH += $$GLOBAL_PWD/qslog/qslog
 }
 
-CONFIG += c++14
+CONFIG += c++17
 
 DEFINES += QT_FORCE_ASSERTS
 

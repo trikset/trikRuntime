@@ -16,7 +16,7 @@
 
 #include <QtCore/QHash>
 #include <QtCore/QScopedPointer>
-#include <QtCore/QSet>
+#include <set>
 #include <QtCore/QSharedPointer>
 #include <QtCore/QString>
 #include <QtCore/QThread>
@@ -70,7 +70,7 @@ class VideoSensorManager : public QObject
 public:
 	explicit VideoSensorManager(const trikKernel::Configurer &configurer,
 		const trikHal::HardwareAbstractionInterface &hardwareAbstraction,
-		const QSharedPointer<CameraManager> &cameraManager);
+		QSharedPointer<CameraManager> cameraManager);
 	~VideoSensorManager() override;
 
 	LineSensorInterface *lineSensor(const QString &port);
@@ -113,7 +113,7 @@ private:
 	void activateDsp(int portId, trikDsp::Algorithm algo, const trikDsp::InArgs &args, bool videoOut);
 	void handleStopRequested(const QString &port, int flags);
 	void createSensor(const QString &port, const QString &deviceClass);
-	bool checkManagerState(const QString &message) const;
+	[[nodiscard]] bool checkManagerState(const QString &message) const;
 	void destroyDsp();
 
 	/// Subscribe @p sensor to the pipeline's sensorResult() for exactly
@@ -143,13 +143,13 @@ private:
 	QScopedPointer<QThread> mDspThread;
 
 	/// Port ids whose cameras this manager currently holds.
-	QSet<int> mHeldPorts;
+	std::set<int> mHeldPorts;
 
 	/// Id of the port currently driving the DSP channel (-1 when inactive).
 	int mActivePortId = -1;
 
 	/// Ports whose translation/sensor is detached and must survive stop()/clear().
-	QSet<int> mDetachedPorts;
+	std::set<int> mDetachedPorts;
 
 	/// Sensor instances indexed by port id.
 	QHash<int, LineSensor *> mLineSensors;

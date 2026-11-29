@@ -16,7 +16,7 @@
 
 #include <QtCore/QObject>
 #include <QtCore/QScopedPointer>
-#include <QtCore/QSet>
+#include <set>
 #include <QtCore/QReadWriteLock>
 
 #include <trikHal/hardwareAbstractionInterface.h>
@@ -35,7 +35,7 @@ public:
 	/// @param keysPath - path to device file that controls brick keys.
 	/// @param state - device state, worker sets it to "failed" if it can not open file.
 	/// @param hardwareAbstraction - interface to TRIK hardware.
-	KeysWorker(const QString &keysPath, DeviceState &state
+	KeysWorker(QString keysPath, DeviceState &state
 			, const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 
 	/// Execute init() after worker thread started.
@@ -64,7 +64,7 @@ private:
 	QScopedPointer<trikHal::EventFileInterface> mEventFile;
 	int mButtonCode = 0;
 	int mButtonValue = 0;
-	QSet<int> mWasPressed;
+	std::set<int> mWasPressed;
 	QReadWriteLock mLock;
 
 	const trikHal::HardwareAbstractionInterface &mHardwareAbstraction;

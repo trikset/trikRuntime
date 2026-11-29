@@ -15,6 +15,9 @@
 TEMPLATE = subdirs
 
 include(../global.pri)
+# PythonQt submodule uses deprecated Qt APIs like QDateTime::toTime_t
+# DEFINES removal doesn't propagate through qmake subdirs, use GCC undefine
+QMAKE_CXXFLAGS += -UQT_DISABLE_DEPRECATED_BEFORE
 
 QMAKE_CXXFLAGS -= -Werror=pedantic -pedantic-errors
 !trik_nopython {
