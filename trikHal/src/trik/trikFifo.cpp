@@ -25,8 +25,8 @@
 
 using namespace trikHal::trik;
 
-TrikFifo::TrikFifo(const QString &fileName)
-	: mFileName(fileName)
+TrikFifo::TrikFifo(QString fileName)
+	: mFileName(std::move(fileName))
 	, mFileDescriptor(-1)
 {
 }
@@ -99,11 +99,11 @@ void TrikFifo::readFile()
 		mSocketNotifier->setEnabled(true);
 		return;
 	}
-	bytes.resize(bytesRead);
+	bytes.resize(static_cast<int>(bytesRead));
 	Q_EMIT newData(bytes);
 	mBuffer += QByteArray(reinterpret_cast<char*>(bytes.data()), bytes.size());
 	if (mBuffer.contains("\n")) {
-		QStringList lines = mBuffer.split('\n', QString::KeepEmptyParts);
+		QStringList lines = mBuffer.split('\n', Qt::KeepEmptyParts);
 
 		mBuffer = lines.last();
 		lines.removeLast();

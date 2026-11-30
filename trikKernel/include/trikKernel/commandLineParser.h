@@ -17,7 +17,7 @@
 #include <QtCore/QString>
 #include <QtCore/QCoreApplication>
 #include <QtCore/QHash>
-#include <QtCore/QSet>
+#include <set>
 #include <QtCore/QStringList>
 #include "trikKernelDeclSpec.h"
 
@@ -35,7 +35,7 @@ class TRIKKERNEL_EXPORT CommandLineParser
 {
 public:
 	/// Adds application description string.
-	void addApplicationDescription(const QString &description);
+	void addApplicationDescription(QString description);
 
 	/// Adds new positional argument with its description.
 	void addPositionalArgument(const QString &name, const QString &description);
@@ -56,13 +56,13 @@ public:
 	void showHelp() const;
 
 	/// Returns a list of positional arguments in order in which they appeared in command line.
-	QStringList positionalArgs() const;
+	[[nodiscard]] QStringList positionalArgs() const;
 
 	/// Returns true, if option or flag appeared in command line.
-	bool isSet(const QString &optionShortName) const;
+	[[nodiscard]] bool isSet(const QString &optionShortName) const;
 
 	/// Returns value of an option or an empty string if it is not set.
-	QString value(const QString &optionShortName) const;
+	[[nodiscard]] QString value(const QString &optionShortName) const;
 
 private:
 	QString mApplicationName;
@@ -76,7 +76,7 @@ private:
 	QHash<QString, QString> mOptionValues;
 	QHash<QString, QString> mFlagDescriptions;
 	QHash<QString, QString> mFlagLongNames;
-	QSet<QString> mSetFlags;
+	std::set<QString> mSetFlags;
 };
 
 }

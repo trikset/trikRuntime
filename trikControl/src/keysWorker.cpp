@@ -22,10 +22,10 @@ using namespace trikControl;
 static const int evSyn = 0;
 static const int evKey = 1;
 
-KeysWorker::KeysWorker(const QString &keysPath, DeviceState &state
+KeysWorker::KeysWorker(QString keysPath, DeviceState &state
 		, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mHardwareAbstraction(hardwareAbstraction)
-	, mKeysPath(keysPath)
+	, mKeysPath(std::move(keysPath))
 	, mState(state)
 {
 	mState.start();
@@ -55,12 +55,12 @@ void KeysWorker::reset()
 bool KeysWorker::wasPressed(int code)
 {
 	mLock.lockForRead();
-	const bool result = mWasPressed.contains(code);
+	const bool result = mWasPressed.count(code);
 	mLock.unlock();
 
 	if (result) {
 		mLock.lockForWrite();
-		mWasPressed.remove(code);
+		mWasPressed.erase(code);
 		mLock.unlock();
 	}
 

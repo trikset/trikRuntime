@@ -13,6 +13,8 @@
 # limitations under the License.
 
 include(../global.pri)
+# PythonQt submodule uses deprecated Qt APIs like QDateTime::toTime_t
+DEFINES -= QT_DISABLE_DEPRECATED_BEFORE=0x050F00
 
 QMAKE_CXXFLAGS -= -Werror=pedantic -pedantic-errors -Werror=cast-qual
 PYTHONQTALL_CONFIG *= PythonQtCore PythonQtGui
