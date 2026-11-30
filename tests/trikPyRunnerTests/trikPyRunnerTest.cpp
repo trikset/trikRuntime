@@ -126,6 +126,14 @@ TEST_F(TrikPyRunnerTest, sanityCheck)
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
+TEST_F(TrikPyRunnerTest, standardModulesWithoutImports)
+{
+	auto err = run("x = math.sqrt(16) + random.randint(0, 0) + time.time() * 0 + sys.version_info[0] * 0");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+	err = run("x = math.pi + time.time() + random.random() + sys.version_info[0] * 0");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
 TEST_F(TrikPyRunnerTest, print)
 {
 	auto text = "Hello";
