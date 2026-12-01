@@ -86,12 +86,12 @@ void TrikScriptRunner::setDefaultRunner(const QString &languageExtension)
 #endif
 }
 
-void TrikScriptRunner::registerUserFunction(const QString &name, QScriptEngine::FunctionSignature function)
+void TrikScriptRunner::registerUserFunction(const QString &name, ScriptFunctionSignature function)
 {
 	fetchRunner(mLastRunner)->registerUserFunction(name, function);
 }
 
-void TrikScriptRunner::addCustomEngineInitStep(const std::function<void (QScriptEngine *)> &step)
+void TrikScriptRunner::addCustomEngineInitStep(const std::function<void (ScriptEngine *)> &step)
 {
 	// The function is only called during JavaScript engine registration
 	fetchRunner(ScriptType::JAVASCRIPT)->addCustomEngineInitStep(step);

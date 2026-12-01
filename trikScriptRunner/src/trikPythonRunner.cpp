@@ -87,14 +87,14 @@ void TrikPythonRunner::run(const QString &script, const QString &fileName)
 	mScriptEngineWorker->run(script, scriptFile);
 }
 
-void TrikPythonRunner::registerUserFunction(const QString &name, QScriptEngine::FunctionSignature function)
+void TrikPythonRunner::registerUserFunction(const QString &name, ScriptFunctionSignature function)
 {
 	Q_UNUSED(name)
 	Q_UNUSED(function)
 	throw std::logic_error("Not implemented");
 }
 
-void TrikPythonRunner::addCustomEngineInitStep(const std::function<void (QScriptEngine *)> &step)
+void TrikPythonRunner::addCustomEngineInitStep(const std::function<void (ScriptEngine *)> &step)
 {
 	Q_UNUSED(step)
 	throw std::logic_error("Not implemented");

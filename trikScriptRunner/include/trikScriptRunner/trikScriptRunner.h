@@ -55,8 +55,8 @@ public:
 	/// Choose default runner type (Python or JavaScript) from extension
 	void setDefaultRunner(const QString &languageExtension);
 
-	void registerUserFunction(const QString &name, QScriptEngine::FunctionSignature function) override;
-	void addCustomEngineInitStep(const std::function<void (QScriptEngine *)> &step) override;
+	void registerUserFunction(const QString &name, ScriptFunctionSignature function) override;
+	void addCustomEngineInitStep(const std::function<void (ScriptEngine *)> &step) override;
 	bool wasError() override;
 
 	/// Create completion list for interpreted language

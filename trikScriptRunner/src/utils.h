@@ -15,26 +15,27 @@
 #pragma once
 
 #include <QtScript/QScriptEngine>
+#include "trikScriptRunnerInterface.h"
 
 namespace trikScriptRunner {
 
-/// Contains common useful methods for QtScript usage.
+/// Contains common useful methods for script engine usage.
 class Utils
 {
 public:
 	/// Creates new instance of script value copying there all insufficient data from prototype.
 	/// @param prototype - object to copy.
 	/// @paragraph engine - an engine that should own new object.
-	static QScriptValue clone(const QScriptValue &prototype, QScriptEngine * engine);
+	static ScriptValue clone(const ScriptValue &prototype, ScriptEngine * engine);
 
 	/// Copies data into target from prototype.
 	/// @param prototype - copy source.
 	/// @param target - copy target.
 	/// @paragraph engine - an engine that should own new objects.
-	static void copyRecursivelyTo(const QScriptValue &prototype, QScriptValue &target, QScriptEngine *engine);
+	static void copyRecursivelyTo(const ScriptValue &prototype, ScriptValue &target, ScriptEngine *engine);
 
 	/// Returns true if a given script value is an object and if it has a property with a given name.
-	static bool hasProperty(const QScriptValue &object, const QString &property);
+	static bool hasProperty(const ScriptValue &object, const QString &property);
 };
 
 }

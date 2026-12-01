@@ -25,6 +25,14 @@ QMAKE_CXXFLAGS *= -Wno-error=cast-qual -Wno-error=redundant-decls
 QMAKE_CXXFLAGS -= -Werror -Werror=pedantic -pedantic-errors -Werror=write-strings
 QT += widgets
 
+!trik_noqscript {
+	QT += script
+	DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x000000
+} else {
+	QT += qml
+	DEFINES += TRIK_NOQSCRIPT
+}
+
 !contains(CONFIG, exclude_init_internal_types) {
   DEFINES += ENGINES_INIT_INTERNAL_TYPES
 }
@@ -43,6 +51,9 @@ QT += widgets
     INCLUDEPATH *= \
       $$PWD/generated_cpp/pytrikcontrolinternal
   }
+
+  # trUtf8 was removed in Qt6; provide it for PythonQt-generated wrappers
+  greaterThan(QT_MAJOR_VERSION, 5): QMAKE_CXXFLAGS += -include $$PWD/src/compat_qt6.h
 }
 
 !macx:enableFlagIfCan(-Wno-error=cast-function-type)
@@ -99,7 +110,7 @@ OTHER_FILES += \
 INCLUDEPATH += \
 	$$PWD/../trikControl/src \
 
-QT += script network
+QT += network
 
 DEFINES += TRIKSCRIPTRUNNER_LIBRARY
 trik_nopython:DEFINES += TRIK_NOPYTHON

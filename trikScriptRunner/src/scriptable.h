@@ -15,6 +15,7 @@
 #pragma once
 
 #include <QtScript/QScriptEngine>
+#include "trikScriptRunnerInterface.h"
 
 namespace trikScriptRunner {
 
@@ -25,7 +26,7 @@ public:
 	Scriptable() = delete;
 
 	/// Registers converters from and to script values for a given script engine.
-	static void registerMetatype(QScriptEngine *engine)
+	static void registerMetatype(ScriptEngine *engine)
 	{
 		qScriptRegisterMetaType(engine, toScriptValue, fromScriptValue);
 	}

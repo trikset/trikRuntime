@@ -15,7 +15,9 @@
 #include "threading.h"
 
 #include <QtCore/QEventLoop>
+#ifndef TRIK_NOQSCRIPT
 #include <QtScript/QScriptValueIterator>
+#endif
 #include <QJsonObject>
 
 #include "scriptEngineWorker.h"
@@ -45,19 +47,19 @@ void Threading::startMainThread(const QString &script)
 	mFinishedThreads.clear();
 	mPreventFromStart.clear();
 
-	const QRegExp mainRegexp(R"#((.*var main\s*=\s*\w*\s*function\(.*\).*)|(.*function\s+%1\s*\(.*\).*))#");
-	const bool needCallMain = mainRegexp.exactMatch(script) && !script.trimmed().endsWith("main();");
+	const QRegularExpression mainRegexp(R"#((.*var main\s*=\s*\w*\s*function\(.*\).*)|(.*function\s+%1\s*\(.*\).*))#");
+	const bool needCallMain = mainRegexp.match(script).hasMatch() && !script.trimmed().endsWith("main();");
 
 	auto e = mScriptWorker->createScriptEngine(true);
 	startThread(mMainThreadName, e, needCallMain ? script + "\nmain();" : script);
 }
 
-void Threading::startThread(const QScriptValue &threadId, const QScriptValue &function)
+void Threading::startThread(const ScriptValue &threadId, const ScriptValue &function)
 {
 	startThread(threadId.toString(), cloneEngine(function.engine()), mScript + "\n" + function.toString() + "();");
 }
 
-void Threading::startThread(const QString &threadId, QScriptEngine *engine, const QString &script)
+void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script)
 {
 	QMutexLocker resetMutexLocker(&mResetMutex);
 
@@ -139,9 +141,9 @@ void Threading::joinThread(const QString &threadId)
 	mThreads[threadId]->wait();
 }
 
-QScriptEngine * Threading::cloneEngine(QScriptEngine *engine)
+ScriptEngine * Threading::cloneEngine(ScriptEngine *engine)
 {
-	QScriptEngine *result = mScriptWorker->copyScriptEngine(engine);
+	ScriptEngine *result = mScriptWorker->copyScriptEngine(engine);
 	result->evaluate(mScript);
 	return result;
 }
@@ -210,7 +212,7 @@ void Threading::threadFinished(const QString &id)
 	}
 }
 
-void Threading::sendMessage(const QString &threadId, const QScriptValue &message)
+void Threading::sendMessage(const QString &threadId, const ScriptValue &message)
 {
 	if (!tryLockReset()) {
 		return;
@@ -229,10 +231,10 @@ void Threading::sendMessage(const QString &threadId, const QScriptValue &message
 	mResetMutex.unlock();
 }
 
-QScriptValue Threading::receiveMessage(bool waitForMessage)
+ScriptValue Threading::receiveMessage(bool waitForMessage)
 {
 	if (!tryLockReset()) {
-		return QScriptValue();
+		return ScriptValue();
 	}
 
 	QString threadId = qobject_cast<ScriptThread *>(QThread::currentThread())->id();
@@ -244,7 +246,7 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 
 	QMutex *mutex = mMessageQueueMutexes[threadId];
 	QWaitCondition *condition = mMessageQueueConditions[threadId];
-	QQueue<QScriptValue> &queue = mMessageQueues[threadId];
+	QQueue<ScriptValue> &queue = mMessageQueues[threadId];
 	mMessageMutex.unlock();
 
 	mutex->lock();
@@ -252,18 +254,18 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 		mResetMutex.unlock();
 		if (!waitForMessage) {
 			mutex->unlock();
-			return QScriptValue("");
+			return ScriptValue("");
 		}
 
 		condition->wait(mutex);
 		if (!tryLockReset()) {
 			mutex->unlock();
-			return QScriptValue();
+			return ScriptValue();
 		}
 	}
 
 	mutex->unlock();
-	QScriptValue result = queue.dequeue();
+	ScriptValue result = queue.dequeue();
 	mResetMutex.unlock();
 	return result;
 }
