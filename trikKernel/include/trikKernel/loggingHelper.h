@@ -28,11 +28,13 @@ class TRIKKERNEL_EXPORT LoggingHelper
 public:
 	/// Constructor. Initializes logger with default settings, supposed to be alive until program finishes (RAII idiom).
 	/// @param pathToLog - path to "trik.log" file that will be created or appended by logger. Supposed to end with "/".
-	LoggingHelper(const QString &pathToLog, QsLogging::Level consoleLogLevel);
+	explicit LoggingHelper(const QString &pathToLog, QsLogging::Level consoleLogLevel = QsLogging::TraceLevel);
 
 	~LoggingHelper();
 
 private:
+	static QsLogging::Level sConsoleLogLevel;
+
 	std::unique_ptr<QsLogging::Destination> mFileDestination;
 	std::unique_ptr<QsLogging::Destination> mConsoleDestination;
 };
