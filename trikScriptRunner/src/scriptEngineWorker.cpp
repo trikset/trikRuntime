@@ -111,16 +111,19 @@ static QScriptValue print(QScriptContext *context, QScriptEngine *engine)
 }
 
 #else // TRIK_NOQSCRIPT — QJSEngine builtins
-// In QJSEngine path, builtins capture `this` for worker access
-// and use args[0].engine() to get the calling engine.
+// In QJSEngine path, builtins use sEngineForThread set by trikDispatch.
+
 static ScriptValue includeFn(ScriptValue /*thisObj*/, const QVector<ScriptValue> &args)
 {
 	const auto &filename = args[0].toString();
-	auto engine = args[0].engine();
+	auto *engine = ScriptEngineWorker::currentEngineForThread();
+	if (!engine) {
+		return ScriptValue();
+	}
 	auto connection =
 		(QThread::currentThread() != engine->thread()) ? Qt::BlockingQueuedConnection : Qt::DirectConnection;
-	auto worker =
-		dynamic_cast<ScriptEngineWorker *>(engine->globalObject().property(scriptEngineWorkerName).toQObject());
+	auto *worker = dynamic_cast<ScriptEngineWorker *>(
+		engine->globalObject().property(scriptEngineWorkerName).toQObject());
 	if (worker) {
 		QMetaObject::invokeMethod(worker,
 			[worker, filename, engine]() { worker->evalInclude(filename, engine); }, connection);
@@ -135,7 +138,7 @@ static ScriptValue printFn(ScriptValue /*thisObj*/, const QVector<ScriptValue> &
 	for (const auto &arg : args) {
 		result.append(arg.toString());
 	}
-	auto engine = args.isEmpty() ? nullptr : args[0].engine();
+	auto *engine = ScriptEngineWorker::currentEngineForThread();
 	if (engine) {
 		auto scriptVal = engine->globalObject().property("script");
 		if (auto script = qobject_cast<TrikScriptControlInterface *>(scriptVal.toQObject())) {
@@ -147,6 +150,15 @@ static ScriptValue printFn(ScriptValue /*thisObj*/, const QVector<ScriptValue> &
 	return ScriptValue();
 }
 #endif // TRIK_NOQSCRIPT
+
+#ifdef TRIK_NOQSCRIPT
+thread_local ScriptEngine *ScriptEngineWorker::sEngineForThread = nullptr;
+
+ScriptEngine *ScriptEngineWorker::currentEngineForThread()
+{
+	return sEngineForThread;
+}
+#endif
 
 ScriptEngineWorker::ScriptEngineWorker(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *mailbox,
 	TrikScriptControlInterface *scriptControl)
@@ -427,6 +439,9 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 	qScriptRegisterSequenceMetaType<QVector<int32_t>>(engine);
 	qScriptRegisterSequenceMetaType<QStringList>(engine);
 	qScriptRegisterSequenceMetaType<QVector<uint8_t>>(engine);
+#else
+	mScriptEngines[QThread::currentThreadId()] = engine;
+	sEngineForThread = engine;
 #endif
 
 	engine->globalObject().setProperty("brick", engine->newQObject(mBrick));
@@ -531,14 +546,18 @@ QJSValue ScriptEngineWorker::__trikDispatch(const QString &name, const QJSValue 
 	QVector<ScriptValue> vec;
 #ifndef TRIK_NOQSCRIPT
 	const int len = argsVal.property("length").toInt32();
+	sEngineForThread = nullptr;
 #else
 	const int len = argsVal.property("length").toInt();
+	sEngineForThread = mScriptEngines.value(QThread::currentThreadId());
 #endif
 	vec.reserve(len);
 	for (int i = 0; i < len; ++i) {
 		vec.append(argsVal.property(i));
 	}
-	return (*it->get())({}, vec);
+tauto result = (**it)({}, vec);
+	sEngineForThread = nullptr;
+	return result;
 }
 
 QStringList ScriptEngineWorker::knownMethodNames() const

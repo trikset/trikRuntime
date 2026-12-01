@@ -108,9 +108,6 @@ void Utils::copyRecursivelyTo(const ScriptValue &prototype, ScriptValue &target,
 {
 #ifndef TRIK_NOQSCRIPT
 	QScriptValueIterator iterator(prototype);
-#else
-	QJSValueIterator iterator(prototype);
-#endif
 	while (iterator.hasNext()) {
 		iterator.next();
 		ScriptValue const value = clone(iterator.value(), engine);
@@ -118,4 +115,11 @@ void Utils::copyRecursivelyTo(const ScriptValue &prototype, ScriptValue &target,
 			target.setProperty(iterator.name(), value);
 		}
 	}
+#else
+	QJSValueIterator iterator(prototype);
+	while (iterator.hasNext()) {
+		iterator.next();
+		target.setProperty(iterator.name(), clone(iterator.value(), engine));
+	}
+#endif
 }

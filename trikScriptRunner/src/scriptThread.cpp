@@ -16,6 +16,7 @@
 
 #include <QtCore/QEventLoop>
 #include <QtCore/QDateTime>
+#include <QtCore/QRandomGenerator>
 #ifndef TRIK_NOQSCRIPT
 #	include <QScriptValueIterator>
 #else
@@ -45,7 +46,11 @@ void ScriptThread::run()
 	mThreading.releaseThreadInitializationSemaphore();
 	QLOG_INFO() << "Started thread" << this;
 
+	#ifndef TRIK_NOQSCRIPT
 	qsrand(QDateTime::currentMSecsSinceEpoch());
+#else
+	std::srand(static_cast<unsigned>(QDateTime::currentMSecsSinceEpoch()));
+#endif
 
 #ifndef TRIK_NOQSCRIPT
 	mEngine->evaluate(mScript);

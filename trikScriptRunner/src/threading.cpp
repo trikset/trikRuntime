@@ -56,7 +56,12 @@ void Threading::startMainThread(const QString &script)
 
 void Threading::startThread(const ScriptValue &threadId, const ScriptValue &function)
 {
-	startThread(threadId.toString(), cloneEngine(function.engine()), mScript + "\n" + function.toString() + "();");
+#ifndef TRIK_NOQSCRIPT
+	auto *engine = function.engine();
+#else
+	auto *engine = ScriptEngineWorker::currentEngineForThread();
+#endif
+	startThread(threadId.toString(), cloneEngine(engine), mScript + "\n" + function.toString() + "();");
 }
 
 void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script)

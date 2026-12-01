@@ -68,7 +68,7 @@ void TrikVariablesServer::processHTTPRequest()
 	}
 
 	const QString cleanString = list.join("").remove(QRegularExpression(R"([\n\t\r])"));
-	const QStringList words = cleanString.split(QRegularExpression("\\s+"), QString::SkipEmptyParts);
+	const QStringList words = cleanString.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
 
 	if (words[1] == "/web/") {
 		Q_EMIT getVariables("web");

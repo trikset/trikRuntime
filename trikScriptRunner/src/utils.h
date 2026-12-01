@@ -14,7 +14,9 @@
 
 #pragma once
 
+#ifndef TRIK_NOQSCRIPT
 #include <QtScript/QScriptEngine>
+#endif
 #include "trikScriptRunnerInterface.h"
 
 namespace trikScriptRunner {
