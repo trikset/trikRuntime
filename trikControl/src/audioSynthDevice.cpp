@@ -14,7 +14,9 @@
 
 #include "audioSynthDevice.h"
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <QtMultimedia/QAudioDeviceInfo>
+#endif
 #include <qmath.h>
 #include <QsLog.h>
 

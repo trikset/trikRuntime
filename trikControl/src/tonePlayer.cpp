@@ -18,6 +18,8 @@
 
 using namespace trikControl;
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+
 TonePlayer::TonePlayer()
 {
 	mTimer.setSingleShot(true);
@@ -84,3 +86,76 @@ void TonePlayer::stop()
 	mOutput->suspend();
 	mOutput->reset();
 }
+
+#else // Qt6 multimedia API
+// Uses QMediaPlayer with a temporary WAV file for tone playback.
+// Qt6's QAudioOutput no longer has start/suspend/resume; audio is
+// played through QMediaPlayer from a file or stream.
+
+#include <QtCore/QDir>
+#include <QtCore/QTemporaryDir>
+#include <QtMultimedia/QMediaPlayer>
+#include <QtMultimedia/QAudioOutput>
+#include <QtMultimedia/QAudioDevice>
+#include <QtMultimedia/QMediaDevices>
+
+static QString generateToneWav(int freqHz, int durationMs)
+{
+	auto tmpDir = QTemporaryDir();
+	auto path = tmpDir.path() + "/tone.wav";
+	// Generate a 16-bit PCM sine wave and write it as a minimal WAV.
+	int sampleRate = 22050;
+	int totalSamples = sampleRate * durationMs / 1000;
+	QFile f(path);
+	if (!f.open(QIODevice::WriteOnly)) {
+		QLOG_ERROR() << "Can't open temp tone file:" << path;
+		return {};
+	}
+	auto write16 = [&f](qint16 v) { f.write(reinterpret_cast<char*>(&v), 2); };
+	auto write32 = [&f](qint32 v) { f.write(reinterpret_cast<char*>(&v), 4); };
+	auto write = [&f](const char *s) { f.write(s, strlen(s)); };
+	// WAV header
+	write("RIFF"); write32(36 + totalSamples * 2);
+	write("WAVEfmt "); write32(16);   // chunk size
+	write16(1);                        // PCM
+	write16(1);                        // mono
+	write32(sampleRate);               // sample rate
+	write32(sampleRate * 2);           // byte rate
+	write16(2);                        // block align
+	write16(16);                       // bits per sample
+	write("data"); write32(totalSamples * 2);
+	for (int i = 0; i < totalSamples; ++i) {
+		qint16 sample = static_cast<qint16>(qSin(2 * M_PI * freqHz * i / sampleRate) * 16000);
+		write16(sample);
+	}
+	f.close();
+	return path;
+}
+
+TonePlayer::TonePlayer()
+{
+	mTimer.setSingleShot(true);
+	connect(&mTimer, &QTimer::timeout, this, &TonePlayer::stop);
+}
+
+void TonePlayer::play(int freqHz, int durationMs)
+{
+	auto path = generateToneWav(freqHz, durationMs);
+	mPlayer.reset(new QMediaPlayer());
+	auto audioOut = new QAudioOutput(QMediaDevices::defaultAudioOutput());
+	mPlayer->setAudioOutput(audioOut);
+	mPlayer->setSource(QUrl::fromLocalFile(path));
+	mPlayer->play();
+	mTimer.setInterval(durationMs);
+	mTimer.start();
+}
+
+void TonePlayer::stop()
+{
+	mTimer.stop();
+	if (mPlayer) {
+		mPlayer->stop();
+		mPlayer.reset();
+	}
+}
+#endif

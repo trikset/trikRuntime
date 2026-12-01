@@ -17,14 +17,17 @@
 #include <QtCore/QScopedPointer>
 #include <QtCore/QTimer>
 #include <QtCore/QEventLoop>
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <QtMultimedia/QCamera>
 #include <QtMultimedia/QCameraImageCapture>
 #include <QtMultimedia/QCameraInfo>
+#endif
 
 #include <QsLog.h>
 
 using namespace trikControl;
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 QtCameraImplementation::QtCameraImplementation(const QString & port)
 {
 	QLOG_INFO() << "Available cameras:" << QCameraInfo::availableCameras().count();
@@ -92,3 +95,15 @@ QVector<uint8_t> QtCameraImplementation::getPhoto()
 
 	return imageByteVector;
 }
+#else // Qt6 — camera API not yet ported
+QtCameraImplementation::QtCameraImplementation(const QString &)
+{
+	QLOG_ERROR() << "QtCameraImplementation not available in Qt6";
+}
+
+QVector<uint8_t> QtCameraImplementation::getPhoto()
+{
+	QLOG_WARN() << "QtCameraImplementation::getPhoto() not implemented in Qt6";
+	return {};
+}
+#endif

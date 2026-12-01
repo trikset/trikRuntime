@@ -101,7 +101,9 @@ void GyroSensor::readModelName(const QString &modelNameFile)
 			QLOG_INFO() << "Can't open " << modelNameFile;
 		} else {
 			QTextStream in(&file);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 			in.setCodec("UTF-8");
+#endif
 			QString modelName = in.readAll().trimmed();
 
 			if (modelName == QString::fromUtf8(L3GD20H_GYRO_NAME)) {

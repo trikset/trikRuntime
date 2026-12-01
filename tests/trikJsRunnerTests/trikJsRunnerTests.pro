@@ -14,7 +14,11 @@
 
 include(../common.pri)
 
-QT += script
+!trik_noqscript: QT += script
+trik_noqscript: {
+	QT += qml
+	DEFINES += TRIK_NOQSCRIPT
+}
 
 HEADERS += \
 	$$PWD/trikJsRunnerTest.h \

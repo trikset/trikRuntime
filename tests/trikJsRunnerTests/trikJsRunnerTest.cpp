@@ -32,18 +32,16 @@ constexpr auto EXIT_TIMEOUT = -93;
 constexpr auto EXIT_SCRIPT_ERROR = 113;
 constexpr auto EXIT_SCRIPT_SUCCESS = EXIT_SUCCESS;
 
-QScriptValue scriptAssert(QScriptContext *context, QScriptEngine *engine)
+trikScriptRunner::ScriptValue scriptAssert(trikScriptRunner::ScriptValue /*thisObject*/
+	, const QVector<trikScriptRunner::ScriptValue> &args)
 {
-	Q_UNUSED(engine)
-
-	if (context->argumentCount() != 1) {
+	if (args.size() != 1) {
 		ADD_FAILURE() << "'assert' shall have exactly one argument";
 		return {};
 	}
 
-	if (!context->argument(0).toBool()) {
-		ADD_FAILURE() << "Assertion failure at\n"
-				<< QStringList(context->backtrace().mid(1)).join("\n").toStdString();
+	if (!args[0].toBool()) {
+		ADD_FAILURE() << "Assertion failure";
 	}
 
 	return {};
@@ -265,4 +263,37 @@ TEST_F(TrikJsRunnerTest, directCommandThatQuitsImmediatelyTest)
 #endif
 	" " + testFileName + "', true); script.quit();");
 	ASSERT_FALSE(QFileInfo::exists(testFileName));
+}
+
+/// Verifies that a C++ function registered via registerUserFunction (ScriptFunctionSignature path)
+/// can be called from script, receives correct arguments, and its return value is usable.
+TEST_F(TrikJsRunnerTest, registerUserFunctionScriptSignature)
+{
+	scriptRunner().registerUserFunction("doubleIt",
+		[](trikScriptRunner::ScriptValue /*thisObj*/
+		, const QVector<trikScriptRunner::ScriptValue> &args) {
+		return trikScriptRunner::ScriptValue(
+			args.size() > 0 ? args[0].toNumber() * 2 : 0);
+	});
+	auto err = runDirectCommandAndWaitForQuit(
+		"print(doubleIt(21)); script.quit();");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+	ASSERT_EQ(mStdOut, "42\n");
+}
+
+TEST_F(TrikJsRunnerTest, customEngineInitStepTest)
+{
+	scriptRunner().addCustomEngineInitStep(
+		[](trikScriptRunner::ScriptEngine *engine) {
+#ifndef TRIK_NOQSCRIPT
+			engine->globalObject().setProperty(
+				"__magic", trikScriptRunner::ScriptValue(engine, 42));
+#else
+			engine->globalObject().setProperty("__magic", 42);
+#endif
+		});
+	auto err = runDirectCommandAndWaitForQuit(
+		"print(__magic); script.quit();");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+	ASSERT_EQ(mStdOut, "42\n");
 }
