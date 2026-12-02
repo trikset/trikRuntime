@@ -16,7 +16,7 @@
 
 using namespace trikControl;
 
-Point::Point(int x, int y, QColor color, int penWidth)
+Point::Point(int x, int y, const QColor &color, int penWidth)
 	: Shape(color, penWidth)
 	, mCoord(QPoint(x, y))
 {

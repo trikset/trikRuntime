@@ -16,7 +16,7 @@
 
 using namespace trikControl;
 
-Rectangle::Rectangle(int x, int y, int width, int height, QColor color, int penWidth, bool filled)
+Rectangle::Rectangle(int x, int y, int width, int height, const QColor &color, int penWidth, bool filled)
 	: Shape(color, penWidth)
 	, mRect(QRect(x, y, width, height))
 	, mFilled(filled)

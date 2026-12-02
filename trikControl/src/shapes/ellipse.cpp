@@ -16,7 +16,7 @@
 
 using namespace trikControl;
 
-Ellipse::Ellipse(int x, int y, int width, int height, QColor color, int penWidth, bool filled)
+Ellipse::Ellipse(int x, int y, int width, int height, const QColor &color, int penWidth, bool filled)
 	: Shape(color, penWidth)
 	, mCenter(x, y)
 	, mWidth(width)

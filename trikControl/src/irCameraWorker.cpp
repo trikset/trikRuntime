@@ -111,13 +111,13 @@ void IrCameraWorkerMLX90640::processFrame()
 	};
 
 	for (auto chunkI = 0u, i = 0u; chunkI < mSensorHeight; ++chunkI) {
-		auto hChunkDivMod = std::ldiv(IMG_HEIGHT - i, mSensorHeight - chunkI);
+		auto hChunkDivMod = std::ldiv(static_cast<long>(IMG_HEIGHT - i), static_cast<long>(mSensorHeight - chunkI));
 		auto nextChunkIStart = i + hChunkDivMod.quot;
 		nextChunkIStart += (hChunkDivMod.rem) ? 1 : 0;
 
 		for (; i < nextChunkIStart; ++i) {
 			for (auto chunkJ = 0u, j = 0u; chunkJ < mSensorWidth; ++chunkJ) {
-				auto wChunkDivMod = std::ldiv(IMG_WIDTH - j, mSensorWidth - chunkJ);
+				auto wChunkDivMod = std::ldiv(static_cast<long>(IMG_WIDTH - j), static_cast<long>(mSensorWidth - chunkJ));
 				auto nextChunkJStart = j + wChunkDivMod.quot;
 				nextChunkJStart += (wChunkDivMod.rem) ? 1 : 0;
 
