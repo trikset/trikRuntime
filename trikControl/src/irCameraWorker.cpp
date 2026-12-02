@@ -156,7 +156,7 @@ void IrCameraWorkerMLX90640::processFrame()
 			auto &in = mSensorProcessBuffer[index];
 			const auto avg = in / (hCount * wCount);
 			static constexpr std::array<int16_t, 6> temp = {-120, -80, -20, 20, 90, 200};
-			mSensorData[static_cast<int>(index)] = std::lower_bound(temp.begin(), temp.end(), avg) - temp.begin();
+			mSensorData[static_cast<int>(index)] = static_cast<int32_t>(std::lower_bound(temp.begin(), temp.end(), avg) - temp.begin());
 			// Probably faster: mSensorData[index] = std::find_if(temp.begin(), temp.end(), [avg](auto x) { return x >= avg; }) - temp.begin();
 			in = 0;
 		}
