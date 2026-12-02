@@ -546,7 +546,6 @@ QJSValue ScriptEngineWorker::__trikDispatch(const QString &name, const QJSValue 
 	QVector<ScriptValue> vec;
 #ifndef TRIK_NOQSCRIPT
 	const int len = argsVal.property("length").toInt32();
-	sEngineForThread = nullptr;
 #else
 	const int len = argsVal.property("length").toInt();
 	sEngineForThread = mScriptEngines.value(QThread::currentThreadId());
@@ -555,8 +554,11 @@ QJSValue ScriptEngineWorker::__trikDispatch(const QString &name, const QJSValue 
 	for (int i = 0; i < len; ++i) {
 		vec.append(argsVal.property(i));
 	}
-tauto result = (**it)({}, vec);
+	auto result = (**it)({}, vec);
+#ifndef TRIK_NOQSCRIPT
+#else
 	sEngineForThread = nullptr;
+#endif
 	return result;
 }
 
