@@ -306,7 +306,7 @@ void ScriptEngineWorker::run(const QString &script, int scriptId)
 {
 	QMutexLocker locker(&mScriptStateMutex);
 	startScriptEvaluation(scriptId);
-	QMetaObject::invokeMethod(this, std::bind(&ScriptEngineWorker::doRun, this, script), Qt::QueuedConnection);
+	QMetaObject::invokeMethod(this, [this, script]() { doRun(script); }, Qt::QueuedConnection);
 }
 
 void ScriptEngineWorker::doRun(const QString &script)
@@ -328,7 +328,7 @@ void ScriptEngineWorker::runDirect(const QString &command, int scriptId)
 		stopScript();
 	}
 
-	QMetaObject::invokeMethod(this, std::bind(&ScriptEngineWorker::doRunDirect, this, command, scriptId), Qt::QueuedConnection);
+	QMetaObject::invokeMethod(this, [this, command, scriptId]() { doRunDirect(command, scriptId); }, Qt::QueuedConnection);
 }
 
 void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
@@ -427,7 +427,7 @@ static void timeValFromScriptValue(const QScriptValue &object, trikKernel::TimeV
 
 ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 {
-	ScriptEngine *engine = new ScriptEngine();
+	auto *engine = new ScriptEngine();
 	QLOG_INFO() << "New script engine" << engine << ", thread:" << QThread::currentThread();
 
 #ifndef TRIK_NOQSCRIPT
