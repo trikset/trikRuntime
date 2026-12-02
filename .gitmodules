@@ -21,3 +21,8 @@
 [submodule "trikGui/Qt-QrCodeGenerator"]
 	path = trikGui/Qt-QrCodeGenerator
 	url = https://github.com/alex-spataru/Qt-QrCodeGenerator.git
+
+[submodule "thirdparty/eigen"]
+	path = thirdparty/eigen
+	url = https://gitlab.com/libeigen/eigen.git
+	shallow = true
