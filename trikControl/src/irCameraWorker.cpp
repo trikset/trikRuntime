@@ -23,7 +23,8 @@ namespace trikControl {
 
 IrCameraWorkerMLX90640::IrCameraWorkerMLX90640(uint8_t i2cAddr, uint16_t m, uint16_t n)
 	: mI2cAddr(i2cAddr), mSensorHeight(m), mSensorWidth(n)
-	, mFrameBuffer(FRAME_SIZE), mImage(IMG_SIZE), mParams{}, mState("Ir Camera worker")
+	, mFrameBuffer(static_cast<int>(FRAME_SIZE)), mImage(static_cast<int>(IMG_SIZE))
+	, mParams{}, mState("Ir Camera worker")
 {
 	mSensorProcessBuffer.resize(mSensorHeight * mSensorWidth);
 	mSensorData.resize(mSensorHeight * mSensorWidth);
@@ -143,8 +144,8 @@ void IrCameraWorkerMLX90640::processFrame()
 	}
 	Q_EMIT newImage(mImage);
 
-	auto heightsDivMod = std::div(IMG_HEIGHT, mSensorHeight);
-	auto widthsDivMod = std::div(IMG_WIDTH, mSensorWidth);
+	auto heightsDivMod = std::div(static_cast<int>(IMG_HEIGHT), static_cast<int>(mSensorHeight));
+	auto widthsDivMod = std::div(static_cast<int>(IMG_WIDTH), static_cast<int>(mSensorWidth));
 	for (auto i = 0; i < mSensorHeight; ++i) {
 		auto hCount = heightsDivMod.quot;
 		hCount += (i < heightsDivMod.rem) ? 1 : 0;
