@@ -72,11 +72,9 @@ GyroSensor::GyroSensor(const QString &deviceName, const trikKernel::Configurer &
 	}
 }
 
+// clang-tidy 17 FP: flags ~dtor as =default-able, but QThread dtor aborts — quit()+wait() required.
+// Remove NOLINT when using Qt ≥7 or clang-tidy ≥18.
 // NOLINTNEXTLINE(modernize-use-equals-default)
-	// clang-tidy 17: modernize-use-equals-default — incorrectly flags as trivial.
-	// QThread::~QThread() does NOT call quit()+wait(), it aborts the thread.
-	// Remove NOLINT when QThread dtor guarantees clean shutdown without explicit quit/wait.
-	// NOLINTNEXTLINE(modernize-use-equals-default)
 GyroSensor::~GyroSensor()
 {
 	mWorkerThread.quit();
@@ -175,12 +173,9 @@ bool GyroSensor::isCalibrated() const
 	return mIsCalibrated;
 }
 
+// clang-tidy 17 FP: flags countTilt as const-able, but it assigns to mRawData/mLastUpdate.
+// Data-flow analysis failed to track operator= through QVector<int>. Remove with clang-tidy ≥18.
 // NOLINTNEXTLINE(readability-make-member-function-const)
-	// clang-tidy 17: readability-make-member-function-const — incorrectly flags countTilt as const-able.
-	// Actually modifies mRawData, mLastUpdate (member assignment). Data-flow analysis
-	// failed to trace the operator= through QVector<int> and trikKernel::TimeVal.
-	// Remove NOLINT when clang-tidy data-flow can track member writes through template types.
-	// NOLINTNEXTLINE(readability-make-member-function-const)
 void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 {
 	mRawData = getCorrectGyroValues(gyroData);

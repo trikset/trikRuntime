@@ -26,12 +26,10 @@ trikControl::FifoWorker::FifoWorker(const QString &fileName
 	mWaitForInit.acquire(1);
 }
 
+// clang-tidy 17 FP: flags reset() as redundant, but QScopedPointer dtor runs AFTER other members.
+// .reset() in dtor ensures predictable destruction ordering (mFifo before other members).
+// Remove NOLINT when mFifo is no longer a QScopedPointer or ordering is guaranteed by other means.
 // NOLINTNEXTLINE(modernize-use-equals-default)
-	// clang-tidy 17: modernize-use-equals-default — flags reset() as redundant.
-	// QScopedPointer::~QScopedPointer() DOES delete, but destruction ORDER matters:
-	// mFifo must be destroyed BEFORE other members. .reset() in dtor guarantees this.
-	// Remove NOLINT when FifoWorker no longer has ordering-dependent members.
-	// NOLINTNEXTLINE(modernize-use-equals-default)
 trikControl::FifoWorker::~FifoWorker()
 {
 	mFifo.reset();
