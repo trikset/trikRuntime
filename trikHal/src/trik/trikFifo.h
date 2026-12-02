@@ -20,8 +20,7 @@
 
 class QSocketNotifier;
 
-namespace trikHal {
-namespace trik {
+namespace trikHal::trik {
 
 /// Real implementation of FIFO.
 class TrikFifo : public FifoInterface
@@ -31,7 +30,7 @@ class TrikFifo : public FifoInterface
 public:
 	/// Constructor.
 	/// @param fileName - name of a FIFO file.
-	explicit TrikFifo(const QString &fileName);
+	explicit TrikFifo(QString fileName);
 
 	~TrikFifo() override;
 
@@ -57,5 +56,4 @@ private:
 	QString mBuffer;
 };
 
-}
 }

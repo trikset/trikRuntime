@@ -16,6 +16,7 @@ linux:CONFIG += unversioned_libname
 win32:CONFIG += skip_target_version_ext
 
 include(../global.pri)
+DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x050F00
 
 DESTDIR = $$PWD/bin
 
