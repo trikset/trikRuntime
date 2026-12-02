@@ -30,10 +30,12 @@ static constexpr auto RAD_TO_MDEG = 1000 * 180 / PI;
 #define L3GD20_GYRO_NAME "l3gd20"
 #define L3GD20H_GYRO_NAME "l3gd20h"
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) — mIIOFile init below is correct, QScopedPointer FP
 GyroSensor::GyroSensor(const QString &deviceName, const trikKernel::Configurer &configurer
 					, const trikHal::HardwareAbstractionInterface &hardwareAbstraction
 	                , VectorSensorInterface *accelerometer, const QString &port)
 	: mState(deviceName)
+	, mIIOFile(nullptr)
 	, mIsCalibrated(false)
 	, mQ(QQuaternion(1, 0, 0, 0))
 	, mGyroCounter(0)

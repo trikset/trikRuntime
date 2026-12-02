@@ -52,15 +52,15 @@ public:
 
 	~GyroSensor() override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
-	Q_INVOKABLE QVector<int> read() const override;
+	Q_INVOKABLE [[nodiscard]] QVector<int> read() const override;
 
-	Q_INVOKABLE QVector<int> readRawData() const override;
+	Q_INVOKABLE [[nodiscard]] QVector<int> readRawData() const override;
 
 	Q_INVOKABLE QVector<int> getCalibrationValues() override;
 
-	Q_INVOKABLE bool isCalibrated() const override;
+	Q_INVOKABLE [[nodiscard]] bool isCalibrated() const override;
 
 	Q_SLOT void calibrate(int msec) override;
 

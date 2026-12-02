@@ -19,12 +19,15 @@
 
 using namespace trikControl;
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) — mInterface & mCommunicator initialized via .reset() below, QScopedPointer FP
 I2cDevice::I2cDevice(const trikKernel::Configurer &configurer,
 		     trikHal::MspI2cInterface *i2c, int bus, int address)
 	: mState("I2cDevice")
-	, mInterface(i2c)
-	, mCommunicator(new MspI2cCommunicator(configurer, *i2c, bus, address))
+	, mInterface(nullptr)
+	, mCommunicator(nullptr)
 {
+	mInterface.reset(i2c);
+	mCommunicator.reset(new MspI2cCommunicator(configurer, *i2c, bus, address));
 	mState.ready();
 }
 

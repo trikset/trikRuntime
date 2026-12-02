@@ -131,7 +131,7 @@ private:
 
 	static QColor colorByName(const QString &name);
 
-	QScopedPointer<GraphicsWidget> mImageWidget;
+	QScopedPointer<GraphicsWidget> mImageWidget = nullptr;
 	QHash<QString, QPixmap> mImagesCache;
 };
 

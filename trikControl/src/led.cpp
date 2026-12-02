@@ -21,11 +21,15 @@
 
 using namespace trikControl;
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) — initialized via .reset() below, QScopedPointer FP
 Led::Led(const trikKernel::Configurer &configurer, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
-	: mRedDeviceFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByDevice("led", "red")))
-	, mGreenDeviceFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByDevice("led", "green")))
+	: mRedDeviceFile(nullptr)
+	, mGreenDeviceFile(nullptr)
 	, mState("Led")
 {
+	mRedDeviceFile.reset(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByDevice("led", "red")));
+	mGreenDeviceFile.reset(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByDevice("led", "green")));
+
 	if (!mRedDeviceFile->open()) {
 		mState.fail();
 	}

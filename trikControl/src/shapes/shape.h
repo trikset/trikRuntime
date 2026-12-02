@@ -25,8 +25,8 @@ class Shape
 public:
 	/// @param color - color of pen with which a shape must be drawn
 	/// @param penWidth - width of lines
-	Shape(const QColor &color, int penWidth)
-		: mColor(color)
+	Shape(QColor color, int penWidth)
+		: mColor(std::move(color))
 		, mPenWidth(penWidth)
 	{
 	}

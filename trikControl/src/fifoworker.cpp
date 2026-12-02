@@ -17,10 +17,12 @@
 
 #include "fifoworker.h"
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init,modernize-pass-by-value) — QScopedPointer FP; const ref matches project style
 trikControl::FifoWorker::FifoWorker(const QString &fileName
 	, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mFifoFileName(fileName)
 	, mHardwareAbstraction(hardwareAbstraction)
+	, mFifo(nullptr)
 	, mState("Fifo on '" + fileName + "'")
 {
 	mWaitForInit.acquire(1);
@@ -49,7 +51,7 @@ void trikControl::FifoWorker::init()
 	connect(mFifo.data(), &trikHal::FifoInterface::newLine, this, &FifoWorker::onNewLine);
 	connect(mFifo.data(), &trikHal::FifoInterface::readError, this, &FifoWorker::onReadError);
 
-	if (mFifo->open()) {
+	if (mFifo->open()) { // NOLINT(bugprone-branch-clone) — branches differ (ready vs fail), FP with parse error
 		mState.ready();
 	} else {
 		mState.fail();

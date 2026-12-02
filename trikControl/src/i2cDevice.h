@@ -46,10 +46,10 @@ public:
 public Q_SLOTS:
 
 	/// Sends byte/word data to current device, if it is connected.
-	int send(int reg, int value, const QString &mode = "b") override;
+	int send(int reg, int value, const QString &mode) override;
 
 	/// Reads byte/word data by given I2C command number and returns the result.
-	int read(int reg, const QString &mode = "b") override;
+	int read(int reg, const QString &mode) override;
 
 	/// Reads data by given I2C command number and returns the result.
 	QVector<uint8_t> readX(int reg, int size) override;

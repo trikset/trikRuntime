@@ -29,8 +29,10 @@ static const int minControlValue = -100;
 PowerMotor::PowerMotor(const QString &port, const trikKernel::Configurer &configurer
 		, MspCommunicatorInterface &communicator)
 	: mCommunicator(communicator)
+	, mMspCommandNumber(0)
 	, mInvert(configurer.attributeByPort(port, "invert") == "false")
 	, mCurrentPower(0)
+	, mCurrentPeriod(0)
 	, mState("Power Motor on" + port)
 {
 	mMspCommandNumber = ConfigurerHelper::configureInt(configurer, mState, port, "i2cCommandNumber");

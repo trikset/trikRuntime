@@ -20,10 +20,12 @@
 
 using namespace trikControl;
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) — mIIOFile init below is correct, QScopedPointer FP
 VectorSensor::VectorSensor(const QString &deviceName, const trikKernel::Configurer &configurer
 	                       , const trikHal::HardwareAbstractionInterface &hardwareAbstraction
 	                       , const QString &port)
 	: mState(deviceName)
+	, mIIOFile(nullptr)
 {
 	qRegisterMetaType<trikKernel::TimeVal>("trikKernel::TimeVal");
 

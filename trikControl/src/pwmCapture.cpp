@@ -27,12 +27,20 @@
 
 using namespace trikControl;
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) — initialized via .reset() below, QScopedPointer FP
 PwmCapture::PwmCapture(const QString &port, const trikKernel::Configurer &configurer
 		, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
-	: mFrequencyFile(hardwareAbstraction.createInputDeviceFile(configurer.attributeByPort(port, "frequencyFile")))
-	, mDutyFile(hardwareAbstraction.createInputDeviceFile(configurer.attributeByPort(port, "dutyFile")))
+	: mFrequencyFile(nullptr)
+	, mDutyFile(nullptr)
 	, mState("PWM Capture on " + port)
+	, mMinValue(0)
+	, mMaxValue(0)
+	, mMinValueScaled(0)
+	, mMaxValueScaled(0)
 {
+	mFrequencyFile.reset(hardwareAbstraction.createInputDeviceFile(configurer.attributeByPort(port, "frequencyFile")));
+	mDutyFile.reset(hardwareAbstraction.createInputDeviceFile(configurer.attributeByPort(port, "dutyFile")));
+
 	QScopedPointer<trikHal::OutputDeviceFileInterface> captureFile
 	    (hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "captureFile")));
 	if (!captureFile->open()) {
