@@ -33,6 +33,11 @@ Lidar::Lidar(const QString &port, const trikKernel::Configurer &configurer
 }
 
 // NOLINTNEXTLINE(modernize-use-equals-default)
+	// clang-tidy 17: modernize-use-equals-default — incorrectly flags as trivial.
+	// QThread::~QThread() does NOT call quit()+wait(), it aborts the thread.
+	// This dtor is NOT defaultable while mWorkerThread remains a by-value member.
+	// Remove NOLINT when QThread dtor guarantees clean shutdown without explicit quit/wait.
+	// NOLINTNEXTLINE(modernize-use-equals-default)
 Lidar::~Lidar()
 {
 	mWorkerThread.quit();

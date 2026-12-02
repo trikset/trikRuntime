@@ -38,6 +38,11 @@ Led::Led(const trikKernel::Configurer &configurer, const trikHal::HardwareAbstra
 }
 
 // NOLINTNEXTLINE(modernize-use-equals-default)
+	// clang-tidy 17: modernize-use-equals-default — incorrectly flags as trivial.
+	// OutputDeviceFileInterface::~dtor() is =default — does NOT call close().
+	// These close() calls are NOT redundant; without them the file handle stays open.
+	// Remove NOLINT when OutputDeviceFileInterface dtor guarantees close().
+	// NOLINTNEXTLINE(modernize-use-equals-default)
 Led::~Led()
 {
 	mRedDeviceFile->close();

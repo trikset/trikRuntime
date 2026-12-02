@@ -88,6 +88,11 @@ void ColorSensor::stop(int flags) // NOLINT(google-default-arguments)
 }
 
 // NOLINTNEXTLINE(readability-make-member-function-const)
+	// clang-tidy 17: readability-make-member-function-const — incorrectly flags onResult as const-able.
+	// Actually modifies mReading[row][col] inside QWriteLocker. Data-flow analysis
+	// failed to trace the nested QVector subscript write.
+	// Remove NOLINT when clang-tidy data-flow can track writes through nested containers.
+	// NOLINTNEXTLINE(readability-make-member-function-const)
 void ColorSensor::onResult(const trikDsp::OutArgs &result)
 {
 	QWriteLocker locker(&mReadingLock);
