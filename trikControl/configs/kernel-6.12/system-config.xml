@@ -36,7 +36,7 @@ equal to its class name.
 		echo 1 > /sys/bus/iio/devices/iio\:device1/scan_elements/in_anglvel_x_en
 		echo 1 > /sys/bus/iio/devices/iio\:device1/scan_elements/in_anglvel_y_en
 		echo 1 > /sys/bus/iio/devices/iio\:device1/scan_elements/in_anglvel_z_en
-		echo 1 > /sys/bus/iio/devices/iio\:device1/scan_elements/in_temp_en
+		echo 1 > /sys/bus/iio/devices/iio\:device1/scan_elements/in_temp_x_en
 		echo 1 > /sys/bus/iio/devices/iio\:device1/buffer/enable
 
 	</initScript>
@@ -344,7 +344,7 @@ equal to its class name.
 		<encoder126 class="encoder" ticks="3296" degrees="1000"/>
 		<colorSensor3x3 class="colorSensor" m="3" n="3"/>
 		<photo class="camera" type="v4l2"/>
-		<boardImu class="iioSensorGroup" deviceFile="/dev/iio:device0"/>
+		<boardImu class="iioSensorGroup" deviceFile="/dev/iio:device1"/>
 	</deviceTypes>
 	<deviceGroups>
 		<videoDevice>
