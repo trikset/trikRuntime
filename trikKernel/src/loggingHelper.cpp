@@ -22,6 +22,8 @@
 
 using namespace trikKernel;
 
+QsLogging::Level LoggingHelper::sConsoleLogLevel = QsLogging::TraceLevel;
+
 LoggingHelper::LoggingHelper(const QString &pathToLog, QsLogging::Level consoleLogLevel)
 {
 	const QString correctedPath = pathToLog.endsWith(QDir::separator())
@@ -41,10 +43,11 @@ LoggingHelper::LoggingHelper(const QString &pathToLog, QsLogging::Level consoleL
 			, QsLogging::MaxSizeBytes(maxLogSize)
 			, QsLogging::MaxOldLogCount(2)));
 
+	sConsoleLogLevel = consoleLogLevel;
 	QsLogging::Logger::instance().addDestination(QsLogging::DestinationFactory::MakeFunctorDestination(
-			[consoleLogLevel](const QsLogging::LogMessage &message) {
-				if (message.level >= consoleLogLevel) {
-					std::cerr << qPrintable(message.formatted) << std::endl << std::flush;
+			[](const QString &message, QsLogging::Level level) {
+				if (level >= LoggingHelper::sConsoleLogLevel) {
+					std::cerr << qPrintable(message) << std::endl << std::flush;
 				}
 			}
 			));
@@ -52,7 +55,9 @@ LoggingHelper::LoggingHelper(const QString &pathToLog, QsLogging::Level consoleL
 
 LoggingHelper::~LoggingHelper()
 {
-#if defined(Q_OS_WIN)
-	QsLogging::Logger::instance().shutDownLoggerThread();
-#endif
+    // NOT =default: GCC 13 and Clang 17 skip typeinfo emission for
+    // unique_ptr<QsLogging::Destination> with =default destructors,
+    // causing link errors on RockyLinux 9 (GCC 13.3.1) and macOS 15
+    // (Apple Clang 17.0.0). GCC 15 (Ubuntu 26.04) still emits it.
+    Q_UNUSED(mFileDestination);
 }
