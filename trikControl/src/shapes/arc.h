@@ -25,7 +25,7 @@ public:
 	/// Arc in rectangle defined by (x,y,width,height), with given start and span angles.
 	Arc(int x, int y, int width, int height, int startAngle, int spanAngle, QColor color, int penWidth);
 
-	void draw(QPainter *painter) override;
+	void draw(QPainter *painter) const override;
 
 	bool equals(const Shape *other) const override;
 

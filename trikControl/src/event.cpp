@@ -34,7 +34,7 @@ EventCodeInterface *Event::code(int codeNum)
 	return mEventCodes.value(codeNum).data();
 }
 
-void Event::onEvent(int event, int code, int value, int eventTime)
+void Event::onEvent(int event, int code, int value, int eventTime) const
 {
 	if (event == mEventType) {
 		Q_EMIT on(code, value, eventTime);

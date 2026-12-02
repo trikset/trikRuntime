@@ -42,9 +42,9 @@ void AudioSynthDevice::start(int hzFreq)
 	mHzFreq = hzFreq;
 
 	mOmega = mHzFreq * M_PI / mSampleRate;
-	mY1 = -std::sin(mOmega) * M;
-	mY2 = -std::sin(2 * mOmega) * M;
-	mB = 2.0 * cos(mOmega) * M;
+	mY1 = static_cast<long long>(-std::sin(mOmega) * M);
+	mY2 = static_cast<long long>(-std::sin(2 * mOmega) * M);
+	mB = static_cast<long long>(2.0 * cos(mOmega) * M);
 
 	if (mBuffered) {
 		const qint64 length = (mSampleRate * (mSampleSize / 8));

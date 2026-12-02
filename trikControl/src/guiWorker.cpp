@@ -25,9 +25,7 @@
 
 using namespace trikControl;
 
-GuiWorker::GuiWorker()
-{
-}
+GuiWorker::GuiWorker() = default;
 
 void GuiWorker::init()
 {

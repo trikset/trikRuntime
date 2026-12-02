@@ -21,7 +21,7 @@ EventCode::EventCode(int code)
 {
 }
 
-void EventCode::onEvent(int code, int value, int eventTime)
+void EventCode::onEvent(int code, int value, int eventTime) const
 {
 	if (code == mEventCode) {
 		Q_EMIT on(value, eventTime);

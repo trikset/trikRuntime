@@ -50,6 +50,7 @@ VectorSensor::VectorSensor(const QString &deviceName, const trikKernel::Configur
 	}
 }
 
+// NOLINTNEXTLINE(modernize-use-equals-default)
 VectorSensor::~VectorSensor()
 {
 	mWorkerThread.quit();

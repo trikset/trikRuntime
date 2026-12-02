@@ -72,6 +72,7 @@ GyroSensor::GyroSensor(const QString &deviceName, const trikKernel::Configurer &
 	}
 }
 
+// NOLINTNEXTLINE(modernize-use-equals-default)
 GyroSensor::~GyroSensor()
 {
 	mWorkerThread.quit();
@@ -170,6 +171,7 @@ bool GyroSensor::isCalibrated() const
 	return mIsCalibrated;
 }
 
+// NOLINTNEXTLINE(readability-make-member-function-const)
 void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 {
 	mRawData = getCorrectGyroValues(gyroData);

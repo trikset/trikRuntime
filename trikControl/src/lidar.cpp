@@ -32,6 +32,7 @@ Lidar::Lidar(const QString &port, const trikKernel::Configurer &configurer
 	mLidarWorker->waitUntilInited();
 }
 
+// NOLINTNEXTLINE(modernize-use-equals-default)
 Lidar::~Lidar()
 {
 	mWorkerThread.quit();

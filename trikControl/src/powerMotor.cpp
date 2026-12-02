@@ -44,9 +44,7 @@ PowerMotor::PowerMotor(const QString &port, const trikKernel::Configurer &config
 	mState.ready();
 }
 
-PowerMotor::~PowerMotor()
-{
-}
+PowerMotor::~PowerMotor() = default;
 
 PowerMotor::Status PowerMotor::status() const
 {
@@ -92,6 +90,7 @@ void PowerMotor::powerOff()
 	setPower(0, false); // ignore power units translation (linearisation)
 }
 
+// NOLINTNEXTLINE(misc-no-recursion)
 void PowerMotor::brake(int durationMs)
 {
 	if (durationMs <= 0)

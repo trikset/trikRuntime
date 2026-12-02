@@ -87,6 +87,7 @@ void ColorSensor::stop(int flags) // NOLINT(google-default-arguments)
 	Q_EMIT stopped();
 }
 
+// NOLINTNEXTLINE(readability-make-member-function-const)
 void ColorSensor::onResult(const trikDsp::OutArgs &result)
 {
 	QWriteLocker locker(&mReadingLock);

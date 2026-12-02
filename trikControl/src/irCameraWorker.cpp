@@ -29,9 +29,7 @@ IrCameraWorkerMLX90640::IrCameraWorkerMLX90640(uint8_t i2cAddr, uint16_t m, uint
 	mSensorData.resize(mSensorHeight * mSensorWidth);
 }
 
-IrCameraWorkerMLX90640::~IrCameraWorkerMLX90640()
-{
-}
+IrCameraWorkerMLX90640::~IrCameraWorkerMLX90640() = default;
 
 void IrCameraWorkerMLX90640::init()
 {

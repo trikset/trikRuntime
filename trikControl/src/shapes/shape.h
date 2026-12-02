@@ -34,7 +34,7 @@ public:
 	virtual ~Shape() = default;
 
 	/// Draws a shape with a given painter.
-	virtual void draw(QPainter *painter) = 0;
+	virtual void draw(QPainter *painter) const = 0;
 
 	/// Checks whether to shapes are equal.
 	virtual bool equals(const Shape *other) const = 0;

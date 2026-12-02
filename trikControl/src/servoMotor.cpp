@@ -81,9 +81,7 @@ ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &config
 	setPeriod(mPeriod / 1000);
 }
 
-ServoMotor::~ServoMotor()
-{
-}
+ServoMotor::~ServoMotor() = default;
 
 ServoMotor::Status ServoMotor::status() const
 {
@@ -107,7 +105,7 @@ int ServoMotor::power() const
 
 int ServoMotor::frequency() const
 {
-	return 1000000000.0 / static_cast<qreal>(mPeriod);
+	return static_cast<int>(1000000000.0 / static_cast<qreal>(mPeriod));
 }
 
 int ServoMotor::duty() const

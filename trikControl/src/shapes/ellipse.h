@@ -25,7 +25,7 @@ public:
 	/// Ellipse defined by center (x,y) with given semiaxes lengths.
 	Ellipse(int x, int y, int width, int height, QColor color, int penWidth, bool filled);
 
-	void draw(QPainter *painter) override;
+	void draw(QPainter *painter) const override;
 
 	bool equals(const Shape *other) const override;
 

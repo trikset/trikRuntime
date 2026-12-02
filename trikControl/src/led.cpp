@@ -37,6 +37,7 @@ Led::Led(const trikKernel::Configurer &configurer, const trikHal::HardwareAbstra
 	mState.ready();
 }
 
+// NOLINTNEXTLINE(modernize-use-equals-default)
 Led::~Led()
 {
 	mRedDeviceFile->close();

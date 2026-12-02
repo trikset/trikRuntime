@@ -26,6 +26,7 @@ trikControl::FifoWorker::FifoWorker(const QString &fileName
 	mWaitForInit.acquire(1);
 }
 
+// NOLINTNEXTLINE(modernize-use-equals-default)
 trikControl::FifoWorker::~FifoWorker()
 {
 	mFifo.reset();
