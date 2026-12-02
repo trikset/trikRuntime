@@ -13,9 +13,11 @@
  * limitations under the License. */
 
 #include "magnetometerSensor.h"
+#include "ellipsoidFit.h"
 
 #include <array>
 #include <cmath>
+#include <vector>
 
 #include <trikKernel/configurer.h>
 #include <trikHal/hardwareAbstractionInterface.h>
@@ -93,6 +95,7 @@ void MagnetometerSensor::calibrate(int msec)
 	{
 		QMutexLocker locker(&mCalibrationLock);
 		mCollectedSamples = 0;
+		mCoveredOctants = 0;
 		mCalibrating = true;
 	}
 
@@ -100,7 +103,7 @@ void MagnetometerSensor::calibrate(int msec)
 	QLOG_INFO() << "Magnetometer: collecting calibration samples";
 }
 
-/// Calibration model and plan.
+/// Calibration model and implementation.
 ///
 /// The magnetometer is affected by two kinds of static magnetic disturbances:
 ///  - hard iron: a permanent magnetic field fixed relative to the sensor, e.g.
@@ -134,21 +137,81 @@ void MagnetometerSensor::calibrate(int msec)
 ///
 /// where x = [x, y, z]^T, M is a symmetric 3x3 matrix of quadratic
 /// coefficients, n is a 3-vector of linear coefficients and d is the constant
-/// coefficient. The first step of calibration is to find M, n and d. The next
-/// step is to find the displacement b (the ellipsoid centre) such that, when
-/// substituted as x = y + b, it removes the linear part of the equation.
+/// coefficient.
 ///
-/// After centering, the equation becomes (x - b)^T M (x - b) = k^2. The final
-/// step is to find a matrix A that maps this centred ellipsoid onto a sphere of
-/// the target radius T, i.e. ||A (x - b)|| = T. This is equivalent to
-/// A^T A = (T^2 / k^2) M, so A is a scaled matrix square root of M. It can be
-/// obtained either from a Cholesky decomposition M = L L^T (A = (T/k) L^T) or
-/// from a symmetric eigendecomposition (A = (T/k) sqrt(M)); the two differ by a
-/// rotation, which does not matter for a sphere.
+/// Implementation:
+///  * the whole calibrate() window is collected (up to kMaxCalibrationSamples,
+///    dropping samples closer than kCalibrationMinDelta LSB), and the direction
+///    octants that were seen are counted to detect poor sphere coverage;
+///  * fitEllipsoid() (ellipsoidFit.h, Eigen) solves, in coordinates normalized
+///    by the mean radius, the linear least-squares problem
+///      a x^2 + b y^2 + c z^2 + 2h xy + 2g xz + 2f yz + p x + q y + r z = 1
+///    with a column-pivoted QR, and rejects the fit when there are too few
+///    finite points, the columns are rank deficient (near-coplanar) or
+///    ill-conditioned, the RMS residual is too large, an eigenvalue is not
+///    positive, or the ellipsoid is too elongated (longest/shortest semi-axis);
+///  * completing the square gives the centre b = -1/2 M^-1 n (the hard iron),
+///    so the surface becomes (x - b)^T M (x - b) = k^2;
+///  * the soft-iron map A with ||A (x - b)|| = T satisfies A^T A = (T^2/k^2) M.
+///    The implementation uses the symmetric eigendecomposition
+///    A = (T/k) sqrt(M) (Eigen SelfAdjointEigenSolver); a Cholesky-based
+///    A = (T/k) L^T (M = L L^T) would differ by a rotation, which does not
+///    matter for a sphere. T is the mean raw radius, so corrected values stay
+///    in the raw-LSB scale;
+///  * setCalibrationValues() stores [0..2] = b and [3..11] = A (row-major), and
+///    applyCalibration() returns A * (raw - b) for every later sample.
 void MagnetometerSensor::calibrateInternal()
 {
-	QVector<double> result {};
-	setCalibrationValues(result);
+	int coveredOctants = 0;
+	std::vector<Eigen::Vector3d> points;
+	{
+		QMutexLocker locker(&mCalibrationLock);
+		points.reserve(static_cast<std::size_t>(mCollectedSamples));
+		for (int i = 0; i < mCollectedSamples; ++i) {
+			const auto &sample = mCalibrationSamples[i];
+			points.emplace_back(static_cast<double>(sample.x), static_cast<double>(sample.y),
+				static_cast<double>(sample.z));
+		}
+
+		for (int octant = 0; octant < kCoverageOctants; ++octant) {
+			if (mCoveredOctants & (1u << octant)) {
+				++coveredOctants;
+			}
+		}
+	}
+
+	if (points.size() < 12) {
+		QLOG_WARN() << "Magnetometer: not enough samples for calibration:" << points.size();
+		setCalibrationValues(QVector<double> {});
+		return;
+	}
+
+	const auto fit = fitEllipsoid(points);
+	if (!fit.valid) {
+		QLOG_WARN() << "Magnetometer: ellipsoid fit failed, keeping the sensor uncalibrated, samples:"
+			    << points.size() << "octants:" << coveredOctants;
+		setCalibrationValues(QVector<double> {});
+		return;
+	}
+
+	if (coveredOctants < kMinCoveredOctants) {
+		QLOG_WARN() << "Magnetometer: poor sphere coverage during calibration, octants:" << coveredOctants << "of"
+			    << kCoverageOctants;
+	}
+
+	QVector<double> values;
+	values.reserve(12);
+	values << fit.center.x() << fit.center.y() << fit.center.z();
+	for (int row = 0; row < 3; ++row) {
+		for (int column = 0; column < 3; ++column) {
+			values << fit.transform(row, column);
+		}
+	}
+
+	setCalibrationValues(values);
+	QLOG_INFO() << "Magnetometer: calibration done, samples:" << fit.usedPoints << "octants:" << coveredOctants
+		    << "rms:" << fit.rmsResidual << "axis ratio:" << fit.axisRatio << "hard iron:" << fit.center.x()
+		    << fit.center.y() << fit.center.z();
 }
 
 void MagnetometerSensor::setCalibrationValues(const QVector<double> &values)
@@ -219,7 +282,7 @@ bool MagnetometerSensor::validateLayout(QString *error)
 
 bool MagnetometerSensor::storeCalibrationSample(const QVector<int> &raw)
 {
-	if (mCollectedSamples >= kCalibrationSamples) {
+	if (mCollectedSamples >= kMaxCalibrationSamples) {
 		return false;
 	}
 
@@ -235,7 +298,16 @@ bool MagnetometerSensor::storeCalibrationSample(const QVector<int> &raw)
 	}
 
 	mCalibrationSamples[mCollectedSamples++] = CalibrationSample {raw.at(0), raw.at(1), raw.at(2)};
+	updateCoverage(raw);
 	return true;
+}
+
+void MagnetometerSensor::updateCoverage(const QVector<int> &raw)
+{
+	const auto octant = static_cast<unsigned>((raw.at(0) < 0 ? 1u : 0u) | (raw.at(1) < 0 ? 2u : 0u)
+		| (raw.at(2) < 0 ? 4u : 0u));
+
+	mCoveredOctants = static_cast<quint8>(mCoveredOctants | (1u << octant));
 }
 
 QVector<int> MagnetometerSensor::applyCalibration(const QVector<int> &raw) const
@@ -280,10 +352,6 @@ void MagnetometerSensor::onNewData(const trikHal::IIOSample &sample)
 		QMutexLocker locker(&mCalibrationLock);
 		if (mCalibrating) {
 			storeCalibrationSample(raw);
-
-			if (mCollectedSamples >= kCalibrationSamples) {
-				mCalibrating = false;
-			}
 		}
 	}
 

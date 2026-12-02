@@ -88,6 +88,9 @@ private:
 	/// Caller must hold mCalibrationLock. Returns true if the sample was stored.
 	bool storeCalibrationSample(const QVector<int> &raw);
 
+	/// Marks the direction octant of a stored sample. Caller must hold mCalibrationLock.
+	void updateCoverage(const QVector<int> &raw);
+
 	/// Internal implementation of the calibration run.
 	void calibrateInternal();
 
@@ -104,12 +107,20 @@ private:
 
 	bool mIsCalibrated = false;
 
-	/// Number of raw samples collected during one calibration run.
-	static constexpr int kCalibrationSamples = 1000;
+	/// Capacity of the raw sample buffer collected during one calibration run.
+	static constexpr int kMaxCalibrationSamples = 2000;
 
 	/// Minimum distance (in raw LSB, per axis) between consecutive stored samples.
 	/// Used to drop near-duplicate samples so the buffer keeps a diverse cloud.
 	static constexpr int kCalibrationMinDelta = 10;
+
+	/// The eight octants of the direction sphere. Used to warn about calibration
+	/// runs that did not rotate through all orientations.
+	static constexpr int kCoverageOctants = 8;
+
+	/// Below this number of populated octants the calibration logs a warning about
+	/// a cloud that may not cover the whole orientation sphere.
+	static constexpr int kMinCoveredOctants = 6;
 
 	/// One raw magnetometer reading collected for calibration.
 	struct CalibrationSample {
@@ -118,8 +129,12 @@ private:
 		qint32 z = 0;
 	};
 
-	std::array<CalibrationSample, kCalibrationSamples> mCalibrationSamples {};
+	std::array<CalibrationSample, kMaxCalibrationSamples> mCalibrationSamples {};
 	int mCollectedSamples = 0;
+
+	/// Bitmask of direction octants seen during the current calibration run.
+	quint8 mCoveredOctants = 0;
+
 	bool mCalibrating = false;
 	QTimer mCalibrationTimer;
 	mutable QMutex mCalibrationLock;

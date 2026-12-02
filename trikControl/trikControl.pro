@@ -138,6 +138,7 @@ HEADERS += \
 	$$PWD/src/shapes/shape.h \
 	$$PWD/src/gyroSensor.h \
 	$$PWD/src/magnetometerSensor.h \
+	$$PWD/src/ellipsoidFit.h \
 	$$PWD/src/qtCameraImplementation.h \
 	$$PWD/src/imitationCameraImplementation.h \
 	$$PWD/src/port/gpioLineLease.h \
@@ -260,6 +261,11 @@ INCLUDEPATH += $$GLOBAL_PWD/mlx90640-library/mlx90640-library/headers
 
 QMAKE_CXXFLAGS += \
         -Wno-error=redundant-decls \
+
+# Header-only Eigen (submodule) for the magnetometer hard/soft-iron ellipsoid
+# fit. Treat it as a system include so its headers are not affected by the
+# project's -Werror flags.
+QMAKE_CXXFLAGS += -isystem $$PWD/../thirdparty/eigen
 
 copyToDestdir( \
 	$$CONFIGS \
