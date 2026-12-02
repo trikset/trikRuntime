@@ -22,17 +22,29 @@
 
 using namespace trikControl;
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) — initialized via .reset() below, QScopedPointer FP
 ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &configurer
 		, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
-	: mDutyFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "deviceFile")))
-	, mPeriodFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "periodFile")))
-	, mRunFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "runFile")))
+	: mDutyFile(nullptr)
+	, mPeriodFile(nullptr)
+	, mRunFile(nullptr)
+	, mPeriod(0)
 	, mCurrentDutyPercent(0)
+	, mMin(0)
+	, mMax(0)
+	, mZero(0)
+	, mStop(0)
+	, mMinControlRange(0)
+	, mMaxControlRange(0)
 	, mInvert(configurer.attributeByPort(port, "invert") == "true")
 	, mCurrentPower(0)
 	, mRun(false)
 	, mState("Servomotor on " + port)
 {
+	mDutyFile.reset(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "deviceFile")));
+	mPeriodFile.reset(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "periodFile")));
+	mRunFile.reset(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "runFile")));
+
 	QString captureFileAttribute = "";
 	captureFileAttribute = configurer.attributeByPort(port, "captureFile", &captureFileAttribute);
 	if (!captureFileAttribute.isEmpty()) {
@@ -81,9 +93,7 @@ ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &config
 	setPeriod(mPeriod / 1000);
 }
 
-ServoMotor::~ServoMotor()
-{
-}
+ServoMotor::~ServoMotor() = default;
 
 ServoMotor::Status ServoMotor::status() const
 {
@@ -107,7 +117,7 @@ int ServoMotor::power() const
 
 int ServoMotor::frequency() const
 {
-	return 1000000000.0 / static_cast<qreal>(mPeriod);
+	return static_cast<int>(1000000000.0 / static_cast<qreal>(mPeriod));
 }
 
 int ServoMotor::duty() const
@@ -134,7 +144,7 @@ void ServoMotor::setPeriod(int uSec)
 	mPeriodFile->write(command);
 }
 
-void ServoMotor::setPower(int power, bool constrain)
+void ServoMotor::setPower(int power, bool constrain) // NOLINT(google-default-arguments) — override matches base MotorInterface default
 {
 	if (!mState.isReady()) {
 		QLOG_ERROR() << "Trying to turn on motor which is not ready, ignoring";

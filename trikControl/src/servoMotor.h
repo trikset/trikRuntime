@@ -47,20 +47,20 @@ public:
 
 	~ServoMotor() override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
-	int minControl() const override;
+	[[nodiscard]] int minControl() const override;
 
-	int maxControl() const override;
+	[[nodiscard]] int maxControl() const override;
 
 public Q_SLOTS:
-	int power() const override;
+	[[nodiscard]] int power() const override;
 
 	/// Returns currently set frequency of PWM signal supplied to the motor.
-	int frequency() const;
+	[[nodiscard]] int frequency() const;
 
 	/// Returns currently set duty of PWM signal supplied to the motor.
-	int duty() const;
+	[[nodiscard]] int duty() const;
 
 	void powerOff() override;
 
@@ -70,11 +70,11 @@ public Q_SLOTS:
 	///        rotation servos --- power, allowed values are from -100 to 100.
 	/// @param constrain - if true, power will be constrained in an interval [-100, 100], if false, "power" value
 	///        will be sent to a motor unaltered.
-	void setPower(int power, bool constrain = true) override;
+	void setPower(int power, bool constrain = true) override; // NOLINT(google-default-arguments) — override matches base MotorInterface default
 
-	void brake(int /* durationMs */ = 0) override { /** Makes no sense, neither for angular servo nor for rotational */}
+	void brake(int /* durationMs */) override { /** Makes no sense, neither for angular servo nor for rotational */}
 
-	void setPeriod(int uSec = 20000) override;
+	void setPeriod(int uSec) override;
 private:
 	QScopedPointer<trikHal::OutputDeviceFileInterface> mDutyFile;
 	QScopedPointer<trikHal::OutputDeviceFileInterface> mPeriodFile;

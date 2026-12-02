@@ -23,9 +23,9 @@ class Rectangle : public Shape
 {
 public:
 	/// Rectangle defined by top left corner (x,y), width and height.
-	Rectangle(int x, int y, int width, int height, QColor color, int penWidth, bool filled);
+	Rectangle(int x, int y, int width, int height, const QColor &color, int penWidth, bool filled);
 
-	void draw(QPainter *painter) override;
+	void draw(QPainter *painter) const override;
 
 	bool equals(const Shape *other) const override;
 

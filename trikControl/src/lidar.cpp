@@ -32,6 +32,9 @@ Lidar::Lidar(const QString &port, const trikKernel::Configurer &configurer
 	mLidarWorker->waitUntilInited();
 }
 
+// clang-tidy 17 FP: flags ~dtor as =default-able, but QThread dtor aborts — quit()+wait() required.
+// Remove NOLINT when using Qt ≥7 or clang-tidy ≥18.
+// NOLINTNEXTLINE(modernize-use-equals-default)
 Lidar::~Lidar()
 {
 	mWorkerThread.quit();

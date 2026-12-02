@@ -253,7 +253,11 @@ void Connection::resetSocket()
 	connect(mSocket.data(), &QTcpSocket::readyRead, this, &Connection::onReadyRead);
 	connect(mSocket.data(), &QTcpSocket::connected, this, &Connection::onConnect);
 	connect(mSocket.data(), &QTcpSocket::disconnected, this, &Connection::onDisconnect);
+	#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 	connect(mSocket.data(), QOverload<QAbstractSocket::SocketError>::of(&QTcpSocket::error)
+#else
+	connect(mSocket.data(), &QTcpSocket::errorOccurred
+#endif
 			, this, &Connection::onError);
 }
 

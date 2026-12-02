@@ -20,11 +20,14 @@
 #include <QtCore/QWaitCondition>
 #include <QtCore/QSet>
 
+#ifndef TRIK_NOQSCRIPT
 #include <QtScript/QScriptEngine>
+#endif
 
 #include <QSemaphore>
 
 #include "scriptExecutionControl.h"
+#include "trikScriptRunnerInterface.h"
 
 namespace trikScriptRunner {
 
@@ -47,17 +50,17 @@ public:
 
 	/// Starts a thread with given threadId.
 	/// @param function - a thread routine
-	Q_INVOKABLE void startThread(const QScriptValue &threadId, const QScriptValue &function);
+	Q_INVOKABLE void startThread(const ScriptValue &threadId, const ScriptValue &function);
 
 	/// Joins a thread with given threadId. Does nothing if there is no thread with such id.
 	Q_INVOKABLE void joinThread(const QString &threadId);
 
 	/// Sends message to a mailbox with given threadId, even if such thread does not exist.
 	/// The message can be accessed in the future by any thread with the same threadId.
-	Q_INVOKABLE void sendMessage(const QString &threadId, const QScriptValue &message);
+	Q_INVOKABLE void sendMessage(const QString &threadId, const ScriptValue &message);
 
 	/// Designed to be called from a thread receiving a message.
-	Q_INVOKABLE QScriptValue receiveMessage(bool waitForMessage = true);
+	Q_INVOKABLE ScriptValue receiveMessage(bool waitForMessage = true);
 
 	/// Stops given thread.
 	Q_INVOKABLE void killThread(const QString &threadId);
@@ -71,6 +74,9 @@ public:
 
 	/// The last error message.
 	QString errorMessage() const;
+
+	/// Returns true if any script threads are currently running.
+	bool hasThreads() const { return !mThreads.isEmpty(); }
 
 	/// Designed to be called from a thread that's finished execution.
 	void threadFinished(const QString &id);
@@ -97,11 +103,11 @@ private:
 	/// Starts a thread with given threadId
 	/// @param engine - script engine that will do the work; it will be owned by a newly created thread
 	/// @param script - exact script to evaluate in new thread
-	void startThread(const QString &threadId, QScriptEngine *engine, const QString &script);
+	void startThread(const QString &threadId, ScriptEngine *engine, const QString &script);
 
 	/// Create new engine and initialize it with a context of given engine
 	/// The caller is responsible for deletion of created engine.
-	QScriptEngine *cloneEngine(QScriptEngine *engine);
+	ScriptEngine *cloneEngine(ScriptEngine *engine);
 
 	/// Utility function which locks reset mutex in case if reset is not started.
 	bool tryLockReset();
@@ -112,7 +118,7 @@ private:
 	QMutex mThreadsMutex;
 	QString mErrorMessage;
 
-	QHash<QString, QQueue<QScriptValue>> mMessageQueues;
+	QHash<QString, QQueue<ScriptValue>> mMessageQueues;
 	QMutex mMessageMutex;
 	QHash<QString, QMutex *> mMessageQueueMutexes;
 	QHash<QString, QWaitCondition *> mMessageQueueConditions;

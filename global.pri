@@ -268,6 +268,12 @@ QMAKE_CXXFLAGS += $$SYSTEM_INCLUDE_PREFIX_OPTION
 
 gcc:versionAtLeast(QT_VERSION, 5.14.2):QMAKE_CXXFLAGS *= -Wno-error=deprecated-declarations
 
+# GCC 14+ false positives in Qt 5.15.2 headers (strlen overread, stringop overflow)
+gcc:versionAtLeast(QMAKE_GCC_MAJOR_VERSION, 14):QMAKE_CXXFLAGS *= -Wno-error=stringop-overread -Wno-error=stringop-overflow
+
+# GCC 14+ / Qt 6.7: _Float16 ODR violation with gold linker
+greaterThan(QT_MAJOR_VERSION, 5):!clang:gcc: QMAKE_LFLAGS *= -Wl,--allow-multiple-definition
+
 false:clang {
 # Problem from Qt system headers
 	QMAKE_CXXFLAGS += -Wno-error=expansion-to-defined -Wno-error=c++98-compat -Wno-error=sign-conversion \

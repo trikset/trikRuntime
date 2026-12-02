@@ -25,8 +25,8 @@ class Shape
 public:
 	/// @param color - color of pen with which a shape must be drawn
 	/// @param penWidth - width of lines
-	Shape(const QColor &color, int penWidth)
-		: mColor(color)
+	Shape(QColor color, int penWidth)
+		: mColor(std::move(color))
 		, mPenWidth(penWidth)
 	{
 	}
@@ -34,7 +34,7 @@ public:
 	virtual ~Shape() = default;
 
 	/// Draws a shape with a given painter.
-	virtual void draw(QPainter *painter) = 0;
+	virtual void draw(QPainter *painter) const = 0;
 
 	/// Checks whether to shapes are equal.
 	virtual bool equals(const Shape *other) const = 0;

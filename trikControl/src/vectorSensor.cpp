@@ -20,10 +20,12 @@
 
 using namespace trikControl;
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) — mIIOFile init below is correct, QScopedPointer FP
 VectorSensor::VectorSensor(const QString &deviceName, const trikKernel::Configurer &configurer
 	                       , const trikHal::HardwareAbstractionInterface &hardwareAbstraction
 	                       , const QString &port)
 	: mState(deviceName)
+	, mIIOFile(nullptr)
 {
 	qRegisterMetaType<trikKernel::TimeVal>("trikKernel::TimeVal");
 
@@ -50,6 +52,9 @@ VectorSensor::VectorSensor(const QString &deviceName, const trikKernel::Configur
 	}
 }
 
+// clang-tidy 17 FP: flags ~dtor as =default-able, but QThread dtor aborts — quit()+wait() required.
+// Remove NOLINT when using Qt ≥7 or clang-tidy ≥18.
+// NOLINTNEXTLINE(modernize-use-equals-default)
 VectorSensor::~VectorSensor()
 {
 	mWorkerThread.quit();

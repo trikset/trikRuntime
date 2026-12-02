@@ -29,8 +29,10 @@ static const int minControlValue = -100;
 PowerMotor::PowerMotor(const QString &port, const trikKernel::Configurer &configurer
 		, MspCommunicatorInterface &communicator)
 	: mCommunicator(communicator)
+	, mMspCommandNumber(0)
 	, mInvert(configurer.attributeByPort(port, "invert") == "false")
 	, mCurrentPower(0)
+	, mCurrentPeriod(0)
 	, mState("Power Motor on" + port)
 {
 	mMspCommandNumber = ConfigurerHelper::configureInt(configurer, mState, port, "i2cCommandNumber");
@@ -44,16 +46,14 @@ PowerMotor::PowerMotor(const QString &port, const trikKernel::Configurer &config
 	mState.ready();
 }
 
-PowerMotor::~PowerMotor()
-{
-}
+PowerMotor::~PowerMotor() = default;
 
 PowerMotor::Status PowerMotor::status() const
 {
 	return combine(mCommunicator, mState.status());
 }
 
-void PowerMotor::setPower(int power, bool constrain)
+void PowerMotor::setPower(int power, bool constrain) // NOLINT(google-default-arguments) — override matches base MotorInterface default
 {
 	if (constrain) {
 		if (power > maxControlValue) {
@@ -92,7 +92,8 @@ void PowerMotor::powerOff()
 	setPower(0, false); // ignore power units translation (linearisation)
 }
 
-void PowerMotor::brake(int durationMs)
+// NOLINTNEXTLINE(misc-no-recursion)
+void PowerMotor::brake(int durationMs) // NOLINT(google-default-arguments) — override matches base MotorInterface default
 {
 	if (durationMs <= 0)
 		brake();
@@ -123,7 +124,7 @@ void PowerMotor::lineariseMotor(const QString &port, const trikKernel::Configure
 	}
 
 	const int graphLength = powerGraph.size();
-	const int maxValue = powerGraph[graphLength - 1].second;
+	const int maxValue = static_cast<int>(powerGraph[graphLength - 1].second);
 
 	for (int i = 0; i < graphLength; i++) {
 		powerGraph[i].second *= maxControlValue;
@@ -146,7 +147,7 @@ void PowerMotor::lineariseMotor(const QString &port, const trikKernel::Configure
 		}
 
 		const double coef = axeDifferenece / measureDifference;
-		const int power = powerGraph[k].first + coef * (i - powerGraph[k].second);
+		const int power = static_cast<int>(powerGraph[k].first + coef * (i - powerGraph[k].second));
 		mPowerMap.append(power);
 	}
 

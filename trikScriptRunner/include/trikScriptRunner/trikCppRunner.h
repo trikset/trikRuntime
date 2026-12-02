@@ -48,10 +48,10 @@ public:
 	~TrikCppRunner() override;
 
 	/// Not applicable for compiled C++ programs.
-	void registerUserFunction(const QString &name, QScriptEngine::FunctionSignature function) override;
+	void registerUserFunction(const QString &name, ScriptFunctionSignature function) override;
 
 	/// Not applicable for compiled C++ programs.
-	void addCustomEngineInitStep(const std::function<void(QScriptEngine *)> &step) override;
+	void addCustomEngineInitStep(const std::function<void(ScriptEngine *)> &step) override;
 
 	QStringList knownMethodNames() const override;
 

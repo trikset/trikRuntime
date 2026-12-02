@@ -14,13 +14,15 @@
 
 #include "audioSynthDevice.h"
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <QtMultimedia/QAudioDeviceInfo>
+#endif
 #include <qmath.h>
 #include <QsLog.h>
 
 AudioSynthDevice::AudioSynthDevice(int sampleRate, int sampleSize, QObject *parent)
 	: QIODevice(parent)
-	, mBuffer(0)
+	, mBuffer()
 	, mPos(0)
 	, mHzFreq(0)
 	, mSampleRate(sampleRate)
@@ -42,14 +44,14 @@ void AudioSynthDevice::start(int hzFreq)
 	mHzFreq = hzFreq;
 
 	mOmega = mHzFreq * M_PI / mSampleRate;
-	mY1 = -std::sin(mOmega) * M;
-	mY2 = -std::sin(2 * mOmega) * M;
-	mB = 2.0 * cos(mOmega) * M;
+	mY1 = static_cast<long long>(-std::sin(mOmega) * M);
+	mY2 = static_cast<long long>(-std::sin(2 * mOmega) * M);
+	mB = static_cast<long long>(2.0 * cos(mOmega) * M);
 
 	if (mBuffered) {
 		const qint64 length = (mSampleRate * (mSampleSize / 8));
-		mBuffer.resize(length);
-		generate(mBuffer.data(), length);
+		mBuffer.resize(static_cast<int>(length));
+		generate(mBuffer.data(), static_cast<int>(length));
 	}
 	Q_EMIT readyRead();
 }
@@ -84,10 +86,10 @@ int AudioSynthDevice::generate(char *data, int length)
 		mY1 = mB * mY2 / M - y0;
 
 		if (mSampleSize == 8) {
-			const qint8 val = static_cast<qint8>(y0 * AMPLITUDE / M);
+			const auto val = static_cast<qint8>(y0 * AMPLITUDE / M);
 			*static_cast<qint8*>(static_cast<void*>(ptr)) = val;
 		} else if(mSampleSize == 16) {
-			const qint16 val = static_cast<qint16>(y0 * AMPLITUDE / M);
+			const auto val = static_cast<qint16>(y0 * AMPLITUDE / M);
 			*static_cast<qint16*>(static_cast<void*>(ptr)) = val;
 		}
 
@@ -110,7 +112,7 @@ qint64 AudioSynthDevice::readData(char *data, qint64 len)
 
 		return total;
 	} else {
-		return generate(data, len);
+		return generate(data, static_cast<int>(len));
 	}
 }
 

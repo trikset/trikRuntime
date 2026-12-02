@@ -15,8 +15,13 @@
 #pragma once
 
 #include <QtCore/QThread>
-#include <QtScript/QScriptEngine>
+#ifndef TRIK_NOQSCRIPT
+#	include <QtScript/QScriptEngine>
+#else
+#	include <QtQml/QJSEngine>
+#endif
 #include "trikScriptRunnerDeclSpec.h"
+#include "trikScriptRunnerInterface.h"
 
 namespace trikScriptRunner {
 
@@ -30,9 +35,9 @@ class TRIKSCRIPTRUNNER_EXPORT ScriptThread : public QThread
 public:
 	/// Constructor
 	/// @param threading - threading manager for this thread
-	/// @param engine - QScriptEngine which will do the work
-	/// @param script - a Qt Script to run
-	ScriptThread(Threading &threading, const QString &id, QScriptEngine *engine, const QString &script);
+	/// @param engine - script engine which will do the work
+	/// @param script - a script to run
+	ScriptThread(Threading &threading, const QString &id, ScriptEngine *engine, const QString &script);
 
 	~ScriptThread() override;
 
@@ -67,7 +72,7 @@ protected:
 private:
 	QString mId;
 
-	QScopedPointer<QScriptEngine> mEngine;
+	QScopedPointer<ScriptEngine> mEngine;
 	QString mScript;
 
 	Threading &mThreading;

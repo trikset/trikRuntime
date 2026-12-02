@@ -19,7 +19,12 @@
 #include <QtCore/QObject>
 #include <QtCore/QScopedPointer>
 #include <QtCore/QThread>
+#include <QtCore/QVector>
+#ifndef TRIK_NOQSCRIPT
 #include <QtScript/QScriptEngine>
+#else
+#include <QtQml/QJSEngine>
+#endif
 
 #include <trikControl/batteryInterface.h>
 #include <trikControl/colorSensorInterface.h>
@@ -93,6 +98,21 @@
 
 namespace trikScriptRunner {
 
+/// Script engine type aliases for dual Qt 5.15/Qt 6 compatibility.
+/// Default (CONFIG-=trik_noqscript): QScriptEngine backend.
+/// CONFIG+=trik_noqscript: QJSEngine backend.
+#ifndef TRIK_NOQSCRIPT
+using ScriptEngine = QScriptEngine;
+using ScriptValue = QScriptValue;
+#else
+#include <QtQml/QJSEngine>
+using ScriptEngine = QJSEngine;
+using ScriptValue = QJSValue;
+#endif
+/// Unified callback: (thisObject, args) -> result.
+/// Adapts QScriptEngine::FunctionSignature and QJSEngine::newFunction to one interface.
+using ScriptFunctionSignature = std::function<ScriptValue(ScriptValue, const QVector<ScriptValue> &)>;
+
 enum class ScriptType { // must be 0, 1, ..
 	UNINITIALIZED = -1,
 	JAVASCRIPT,
@@ -115,10 +135,11 @@ class TRIKSCRIPTRUNNER_EXPORT TrikScriptRunnerInterface : public QObject
 
 public:
 	/// Registers given C++ function as callable from script, with given name.
-	virtual void registerUserFunction(const QString &name, QScriptEngine::FunctionSignature function) = 0;
+	/// Accepts ScriptFunctionSignature — the unified callback type for both QScriptEngine and QJSEngine.
+	virtual void registerUserFunction(const QString &name, ScriptFunctionSignature function) = 0;
 
 	/// Adds custom initialization steps when creating script engine (useful when used from outside of the TrikRuntime).
-	virtual void addCustomEngineInitStep(const std::function<void (QScriptEngine *)> &step) = 0;
+	virtual void addCustomEngineInitStep(const std::function<void (ScriptEngine *)> &step) = 0;
 
 	/// Gets all method names from executive objects (brick, script, etc.) from ScriptEngineWorker
 	/// (useful when used from outside of the TrikRuntime).

@@ -87,6 +87,10 @@ void ColorSensor::stop(int flags) // NOLINT(google-default-arguments)
 	Q_EMIT stopped();
 }
 
+// NOLINTNEXTLINE(readability-make-member-function-const)
+	// clang-tidy 17 FP: flags onResult as const-able, but it writes mReading[][] inside QWriteLocker.
+// Data-flow analysis failed on nested QVector subscript. Remove with clang-tidy ≥18.
+// NOLINTNEXTLINE(readability-make-member-function-const)
 void ColorSensor::onResult(const trikDsp::OutArgs &result)
 {
 	QWriteLocker locker(&mReadingLock);

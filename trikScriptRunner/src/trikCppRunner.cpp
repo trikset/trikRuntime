@@ -107,12 +107,12 @@ void TrikCppRunner::setWorkingDirectory(const QString & /*workingDir*/)
 	// Not applicable: the .so path is absolute and the working dir has no effect.
 }
 
-void TrikCppRunner::registerUserFunction(const QString & /*name*/, QScriptEngine::FunctionSignature /*function*/)
+void TrikCppRunner::registerUserFunction(const QString & /*name*/, ScriptFunctionSignature /*function*/)
 {
 	QLOG_ERROR() << "TrikCppRunner: registerUserFunction is not supported for compiled C++ programs";
 }
 
-void TrikCppRunner::addCustomEngineInitStep(const std::function<void(QScriptEngine *)> & /*step*/)
+void TrikCppRunner::addCustomEngineInitStep(const std::function<void(ScriptEngine *)> & /*step*/)
 {
 	QLOG_ERROR() << "TrikCppRunner: addCustomEngineInitStep is not supported for compiled C++ programs";
 }

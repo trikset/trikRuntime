@@ -43,7 +43,9 @@ public:
 	/// Counts time interval between two packed data of time
 	static int timeInterval(int packedTimeLeft, int packedTimeRight);
 
+	#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 	friend struct QtMetaTypePrivate::QMetaTypeFunctionHelper<TimeVal>;
+#endif
 
 	/// "Minus" operator is for computing time interval between two timestamps, returns value in microsends.
 	/// @param left - a value before sign, usually "time after event".

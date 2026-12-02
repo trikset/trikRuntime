@@ -22,9 +22,12 @@
 
 using namespace trikControl;
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) — mDeviceFile init below is correct, FP against QScopedPointer
 DigitalSensor::DigitalSensor(const QString &port, const trikKernel::Configurer &configurer
 		, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
-	: mDeviceFile(hardwareAbstraction.createInputDeviceFile(configurer.attributeByPort(port, "deviceFile")))
+	: mMin(0)
+	, mMax(0)
+	, mDeviceFile(hardwareAbstraction.createInputDeviceFile(configurer.attributeByPort(port, "deviceFile")))
 	, mState("Digital Sensor on" + port)
 {
 	mMin = ConfigurerHelper::configureInt(configurer, mState, port, "min");
@@ -36,9 +39,7 @@ DigitalSensor::DigitalSensor(const QString &port, const trikKernel::Configurer &
 	read();
 }
 
-DigitalSensor::~DigitalSensor()
-{
-}
+DigitalSensor::~DigitalSensor() = default;
 
 int DigitalSensor::read()
 {
@@ -61,7 +62,7 @@ int DigitalSensor::read()
 
 	const qreal scale = 100.0 / (static_cast<qreal>(mMax - mMin));
 
-	value = (value - mMin) * scale;
+	value = static_cast<int>((value - mMin) * scale);
 
 	return value;
 }

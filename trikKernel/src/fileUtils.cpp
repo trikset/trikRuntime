@@ -32,7 +32,9 @@ QString FileUtils::readFromFile(const QString &fileName)
 
 	QTextStream input;
 	input.setDevice(&file);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 	input.setCodec("UTF-8");
+#endif
 	const QString result = input.readAll();
 	file.close();
 
@@ -49,13 +51,14 @@ void FileUtils::writeToFile(const QString &fileName, const QString &contents, co
 	const QString filePath = dirPath.isEmpty() ? fileName : QString(normalizedDirPath + fileName);
 
 	QFile file(filePath);
-	file.open(QIODevice::WriteOnly | QIODevice::Text);
-	if (!file.isOpen()) {
+	if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
 		throw FailedToOpenFileException(file);
 	}
 
 	QTextStream stream(&file);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 	stream.setCodec("UTF-8");
+#endif
 	stream << contents;
 	file.close();
 }

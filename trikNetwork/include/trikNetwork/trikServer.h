@@ -17,6 +17,7 @@
 #include <functional>
 
 #include <QtCore/QHash>
+#include <QtCore/QSet>
 #include <QtCore/QThread>
 #include <QtNetwork/QTcpServer>
 #include <QtCore/QTimer>

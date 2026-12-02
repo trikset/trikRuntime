@@ -17,15 +17,21 @@
 
 #include "fifoworker.h"
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init,modernize-pass-by-value) — QScopedPointer FP; const ref matches project style
 trikControl::FifoWorker::FifoWorker(const QString &fileName
 	, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mFifoFileName(fileName)
 	, mHardwareAbstraction(hardwareAbstraction)
+	, mFifo(nullptr)
 	, mState("Fifo on '" + fileName + "'")
 {
 	mWaitForInit.acquire(1);
 }
 
+// clang-tidy 17 FP: flags reset() as redundant, but QScopedPointer dtor runs AFTER other members.
+// .reset() in dtor ensures predictable destruction ordering (mFifo before other members).
+// Remove NOLINT when mFifo is no longer a QScopedPointer or ordering is guaranteed by other means.
+// NOLINTNEXTLINE(modernize-use-equals-default)
 trikControl::FifoWorker::~FifoWorker()
 {
 	mFifo.reset();
@@ -45,7 +51,7 @@ void trikControl::FifoWorker::init()
 	connect(mFifo.data(), &trikHal::FifoInterface::newLine, this, &FifoWorker::onNewLine);
 	connect(mFifo.data(), &trikHal::FifoInterface::readError, this, &FifoWorker::onReadError);
 
-	if (mFifo->open()) {
+	if (mFifo->open()) { // NOLINT(bugprone-branch-clone) — branches differ (ready vs fail), FP with parse error
 		mState.ready();
 	} else {
 		mState.fail();

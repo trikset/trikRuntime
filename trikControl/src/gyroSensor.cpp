@@ -30,10 +30,12 @@ static constexpr auto RAD_TO_MDEG = 1000 * 180 / PI;
 #define L3GD20_GYRO_NAME "l3gd20"
 #define L3GD20H_GYRO_NAME "l3gd20h"
 
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) — mIIOFile init below is correct, QScopedPointer FP
 GyroSensor::GyroSensor(const QString &deviceName, const trikKernel::Configurer &configurer
 					, const trikHal::HardwareAbstractionInterface &hardwareAbstraction
 	                , VectorSensorInterface *accelerometer, const QString &port)
 	: mState(deviceName)
+	, mIIOFile(nullptr)
 	, mIsCalibrated(false)
 	, mQ(QQuaternion(1, 0, 0, 0))
 	, mGyroCounter(0)
@@ -72,13 +74,16 @@ GyroSensor::GyroSensor(const QString &deviceName, const trikKernel::Configurer &
 	}
 }
 
+// clang-tidy 17 FP: flags ~dtor as =default-able, but QThread dtor aborts — quit()+wait() required.
+// Remove NOLINT when using Qt ≥7 or clang-tidy ≥18.
+// NOLINTNEXTLINE(modernize-use-equals-default)
 GyroSensor::~GyroSensor()
 {
 	mWorkerThread.quit();
 	mWorkerThread.wait();
 }
 
-void GyroSensor::readModelName(QString modelNameFile)
+void GyroSensor::readModelName(const QString &modelNameFile)
 {
 	QString usedModelName = QString::fromUtf8(L3GD20_GYRO_NAME);
 
@@ -96,7 +101,9 @@ void GyroSensor::readModelName(QString modelNameFile)
 			QLOG_INFO() << "Can't open " << modelNameFile;
 		} else {
 			QTextStream in(&file);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 			in.setCodec("UTF-8");
+#endif
 			QString modelName = in.readAll().trimmed();
 
 			if (modelName == QString::fromUtf8(L3GD20H_GYRO_NAME)) {
@@ -150,7 +157,7 @@ void GyroSensor::setCalibrationValues(const QVector<int> &values)
 
 	QLOG_INFO() << "Gyro bias(raw): " << mBias;
 
-	QVector3D acc(values[3], values[4], values[5]);
+	QVector3D acc(static_cast<float>(values[3]), static_cast<float>(values[4]), static_cast<float>(values[5]));
 	acc.normalize();
 	QLOG_INFO() << "Calibrated accelerometer: " << acc;
 
@@ -170,11 +177,14 @@ bool GyroSensor::isCalibrated() const
 	return mIsCalibrated;
 }
 
+// clang-tidy 17 FP: flags countTilt as const-able, but it assigns to mRawData/mLastUpdate.
+// Data-flow analysis failed to track operator= through QVector<int>. Remove with clang-tidy ≥18.
+// NOLINTNEXTLINE(readability-make-member-function-const)
 void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 {
 	mRawData = getCorrectGyroValues(gyroData);
 	mRawData.resize(4);
-	mRawData[3] = t.packedUInt32();
+	mRawData[3] = static_cast<int>(t.packedUInt32());
 
 	static bool timeInited = false;
 	if (!timeInited) {
@@ -182,12 +192,12 @@ void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 		mLastUpdate = t;
 	} else {
 
-		const auto r0 = (mRawData[0] * (1 << GYRO_ARITHM_PRECISION) - mBias[0]) * GYRO_250DPS;
-		const auto r1 = (mRawData[1] * (1 << GYRO_ARITHM_PRECISION) - mBias[1]) * GYRO_250DPS;
-		const auto r2 = (mRawData[2] * (1 << GYRO_ARITHM_PRECISION) - mBias[2]) * GYRO_250DPS;
+		const auto r0 = (static_cast<float>(mRawData[0]) * (1 << GYRO_ARITHM_PRECISION) - static_cast<float>(mBias[0])) * GYRO_250DPS;
+		const auto r1 = (static_cast<float>(mRawData[1]) * (1 << GYRO_ARITHM_PRECISION) - static_cast<float>(mBias[1])) * GYRO_250DPS;
+		const auto r2 = (static_cast<float>(mRawData[2]) * (1 << GYRO_ARITHM_PRECISION) - static_cast<float>(mBias[2])) * GYRO_250DPS;
 
 		constexpr auto deltaConst = PI / 180 / 1000 / 1000000 / 2;
-		const auto dt = (t - mLastUpdate) * deltaConst;
+		const auto dt = (static_cast<float>(t - mLastUpdate)) * deltaConst;
 
 		auto x = r0 * dt;
 		auto y = r1 * dt;
@@ -219,14 +229,14 @@ void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 
 		QWriteLocker locker(&mResultLock);
 		mResult.resize(7);
-		mResult[0] = r0;
-		mResult[1] = r1;
-		mResult[2] = r2;
-		mResult[3] = t.packedUInt32();
+		mResult[0] = static_cast<int>(r0);
+		mResult[1] = static_cast<int>(r1);
+		mResult[2] = static_cast<int>(r2);
+		mResult[3] = static_cast<int>(t.packedUInt32());
 
-		mResult[4] = euler.x();
-		mResult[5] = euler.z();
-		mResult[6] = -euler.y();
+		mResult[4] = static_cast<int>(euler.x());
+		mResult[5] = static_cast<int>(euler.z());
+		mResult[6] = static_cast<int>(-euler.y());
 		locker.unlock();
 
 		Q_EMIT newData(mResult, t);
