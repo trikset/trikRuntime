@@ -43,21 +43,21 @@ public:
 
 	~PowerMotor() override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
-	int minControl() const override;
+	[[nodiscard]] int minControl() const override;
 
-	int maxControl() const override;
+	[[nodiscard]] int maxControl() const override;
 
 public Q_SLOTS:
 	void setPower(int power, bool constrain = true) override; // NOLINT(google-default-arguments) — override matches base MotorInterface default
 
-	int power() const override;
+	[[nodiscard]] int power() const override;
 
 	void powerOff() override;
 
 	/// Returns currently set period of a motor.
-	int period() const;
+	[[nodiscard]] int period() const;
 
 	/// Sets current motor period.
 	/// Period of pulses is a time interval between two characteristic points of two adjacent pulses.

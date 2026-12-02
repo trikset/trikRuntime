@@ -53,7 +53,7 @@ PowerMotor::Status PowerMotor::status() const
 	return combine(mCommunicator, mState.status());
 }
 
-void PowerMotor::setPower(int power, bool constrain)
+void PowerMotor::setPower(int power, bool constrain) // NOLINT(google-default-arguments) — override matches base MotorInterface default
 {
 	if (constrain) {
 		if (power > maxControlValue) {
@@ -93,7 +93,7 @@ void PowerMotor::powerOff()
 }
 
 // NOLINTNEXTLINE(misc-no-recursion)
-void PowerMotor::brake(int durationMs)
+void PowerMotor::brake(int durationMs) // NOLINT(google-default-arguments) — override matches base MotorInterface default
 {
 	if (durationMs <= 0)
 		brake();

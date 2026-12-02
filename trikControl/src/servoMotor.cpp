@@ -144,7 +144,7 @@ void ServoMotor::setPeriod(int uSec)
 	mPeriodFile->write(command);
 }
 
-void ServoMotor::setPower(int power, bool constrain)
+void ServoMotor::setPower(int power, bool constrain) // NOLINT(google-default-arguments) — override matches base MotorInterface default
 {
 	if (!mState.isReady()) {
 		QLOG_ERROR() << "Trying to turn on motor which is not ready, ignoring";

@@ -47,20 +47,20 @@ public:
 
 	~ServoMotor() override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
-	int minControl() const override;
+	[[nodiscard]] int minControl() const override;
 
-	int maxControl() const override;
+	[[nodiscard]] int maxControl() const override;
 
 public Q_SLOTS:
-	int power() const override;
+	[[nodiscard]] int power() const override;
 
 	/// Returns currently set frequency of PWM signal supplied to the motor.
-	int frequency() const;
+	[[nodiscard]] int frequency() const;
 
 	/// Returns currently set duty of PWM signal supplied to the motor.
-	int duty() const;
+	[[nodiscard]] int duty() const;
 
 	void powerOff() override;
 

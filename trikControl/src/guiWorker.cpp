@@ -25,9 +25,7 @@
 
 using namespace trikControl;
 
-// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) — mImageWidget is QScopedPointer, nullptr by default, init below is correct
-// NOLINTNEXTLINE(modernize-use-equals-default) — QScopedPointer field prevents =default
-GuiWorker::GuiWorker() = default;
+GuiWorker::GuiWorker() = default; // NOLINT(cppcoreguidelines-pro-type-member-init) QScopedPointer FP
 
 void GuiWorker::init()
 {
