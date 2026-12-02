@@ -90,7 +90,7 @@ bool parseScanType(const QString &type, trikHal::IIOChannelFormat *format)
 /// Maps a sysfs channel name (`in_magn_x`, `in_temp`, ...) to a channel id.
 bool parseChannelName(const QString &name, trikHal::IIOChannelId *id)
 {
-	if (name == QLatin1String("in_temp")) {
+	if (name == QLatin1String("in_temp") || name == QLatin1String("in_temp_x")) {
 		id->type = trikHal::IIOChanType::Temp;
 		id->axis = trikHal::IIOAxis::None;
 		return true;
