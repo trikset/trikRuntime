@@ -50,7 +50,7 @@ public:
 	int maxControl() const override;
 
 public Q_SLOTS:
-	void setPower(int power, bool constrain) override;
+	void setPower(int power, bool constrain = true) override; // NOLINT(google-default-arguments) — override matches base MotorInterface default
 
 	int power() const override;
 
@@ -64,7 +64,7 @@ public Q_SLOTS:
 	void setPeriod(int period) override;
 
 	/// Force brake for a short period of time followed by power off
-	void brake(int durationMs) override;
+	void brake(int durationMs = 500) override; // NOLINT(google-default-arguments) — override matches base MotorInterface default
 
 private:
 	void lineariseMotor(const QString &port, const trikKernel::Configurer &configurer);

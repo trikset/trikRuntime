@@ -70,7 +70,7 @@ public Q_SLOTS:
 	///        rotation servos --- power, allowed values are from -100 to 100.
 	/// @param constrain - if true, power will be constrained in an interval [-100, 100], if false, "power" value
 	///        will be sent to a motor unaltered.
-	void setPower(int power, bool constrain) override;
+	void setPower(int power, bool constrain = true) override; // NOLINT(google-default-arguments) — override matches base MotorInterface default
 
 	void brake(int /* durationMs */) override { /** Makes no sense, neither for angular servo nor for rotational */}
 
