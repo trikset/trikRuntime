@@ -58,10 +58,10 @@ public:
 	Q_INVOKABLE virtual QVector<double> getCalibrationValues() = 0;
 
 	/// Returns true if the sensor is calibrated, so read() returns corrected data.
-	Q_INVOKABLE virtual bool isCalibrated() const = 0;
+	[[nodiscard]] Q_INVOKABLE virtual bool isCalibrated() const = 0;
 
 	/// Returns the current uncorrected (raw) reading of the sensor.
-	Q_INVOKABLE virtual QVector<int> readRawData() const = 0;
+	[[nodiscard]] Q_INVOKABLE virtual QVector<int> readRawData() const = 0;
 };
 
 }
