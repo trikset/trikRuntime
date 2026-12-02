@@ -124,11 +124,11 @@ void IrCameraWorkerMLX90640::processFrame()
 
 				for (; j < nextChunkJStart; ++j) {
 					auto index = i * IMG_WIDTH + j;
-					auto val = mFrameBuffer[index];
+					auto val = mFrameBuffer[static_cast<int>(index)];
 					auto param = mParams.offset[index];
 					auto pixel = static_cast<int16_t>(val) - static_cast<int16_t>(param);
-					mSensorProcessBuffer[chunkI * mSensorWidth + chunkJ] += pixel;
-					auto &out = mImage[index];
+					mSensorProcessBuffer[static_cast<int>(chunkI * mSensorWidth + chunkJ)] += pixel;
+					auto &out = mImage[static_cast<int>(index)];
 					if (pixel < -256) {
 						out = 0x000000;
 						continue;
@@ -156,7 +156,7 @@ void IrCameraWorkerMLX90640::processFrame()
 			auto &in = mSensorProcessBuffer[index];
 			const auto avg = in / (hCount * wCount);
 			static constexpr std::array<int16_t, 6> temp = {-120, -80, -20, 20, 90, 200};
-			mSensorData[index] = std::lower_bound(temp.begin(), temp.end(), avg) - temp.begin();
+			mSensorData[static_cast<int>(index)] = std::lower_bound(temp.begin(), temp.end(), avg) - temp.begin();
 			// Probably faster: mSensorData[index] = std::find_if(temp.begin(), temp.end(), [avg](auto x) { return x >= avg; }) - temp.begin();
 			in = 0;
 		}
