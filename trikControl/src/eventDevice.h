@@ -14,7 +14,7 @@
 
 #pragma once
 
-#include <QtCore/QSharedPointer>
+#include <QtCore/QHash>
 #include <QThread>
 
 #include "eventDeviceInterface.h"
@@ -43,7 +43,7 @@ public:
 
 	EventInterface *onEvent(int eventType) override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
 private:
 	/// Actual implementation of event device watcher in separate thread (in case there are too many events).
@@ -57,7 +57,7 @@ private:
 
 	/// A storage for created event objects. They will listen to the events from the moment of first reference
 	/// until event device is shut down.
-	QHash<int, QSharedPointer<EventInterface>> mEvents;
+	QHash<int, EventInterface *> mEvents;
 };
 
 }

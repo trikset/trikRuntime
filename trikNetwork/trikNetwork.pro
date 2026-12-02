@@ -15,6 +15,8 @@
 TEMPLATE = lib
 
 include(../global.pri)
+# QOverload/QConstOverload (needed for overloaded error signal) affected by deprecation define
+DEFINES -= QT_DISABLE_DEPRECATED_BEFORE=0x050F00
 
 PUBLIC_HEADERS += \
 	$$PWD/include/trikNetwork/connection.h \

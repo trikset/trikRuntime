@@ -17,7 +17,7 @@
 #include <QtCore/QScopedPointer>
 #include <QtCore/QThread>
 #include <QtCore/QHash>
-#include <QtCore/QSet>
+#include <set>
 #include <QtCore/QTimer>
 
 #include <trikKernel/configurer.h>
@@ -41,7 +41,7 @@ public:
 
 	~Gamepad() override = default;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
 public Q_SLOTS:
 	void reset() override;
@@ -50,15 +50,15 @@ public Q_SLOTS:
 
 	bool buttonIsPressed(int buttonNumber) override;
 
-	bool isPadPressed(int pad) const override;
+	[[nodiscard]] bool isPadPressed(int pad) const override;
 
-	int padX(int pad) const override;
+	[[nodiscard]] int padX(int pad) const override;
 
-	int padY(int pad) const override;
+	[[nodiscard]] int padY(int pad) const override;
 
-	int wheel() const override;
+	[[nodiscard]] int wheel() const override;
 
-	bool isConnected() const override;
+	[[nodiscard]] bool isConnected() const override;
 
 	bool disconnect() override;
 
@@ -86,11 +86,11 @@ private:
 
 	void handleKeepalive(int waitForMs);
 
-	void handleCustom(const QString &message);
+	void handleCustom(QString message);
 
 	Fifo mUnderlyingFifo;
 
-	QSet<int> mButtonWasPressed;
+	std::set<int> mButtonWasPressed;
 	QHash<int, bool> mButtonState;
 
 	/// Hack for the fact that gamepad does not send button press events, only releases. We count button as "pressed"

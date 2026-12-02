@@ -13,6 +13,7 @@
 # limitations under the License.
 
 include(../global.pri)
+DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x050F00
 
 SOURCES += \
 	$$PWD/trikRunMain.cpp \

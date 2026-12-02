@@ -44,17 +44,21 @@ EventDevice::~EventDevice()
 		mWorkerThread.quit();
 		mWorkerThread.wait();
 	}
+	for (EventInterface *event : mEvents.values()) {
+		delete event;
+	}
+	mEvents.clear();
 }
 
 EventInterface *EventDevice::onEvent(int eventType)
 {
 	if (!mEvents.contains(eventType)) {
-		const QSharedPointer<Event> event(new Event(eventType));
-		connect(this, &EventDevice::on, event.data(), &Event::onEvent);
+		auto *event = new Event(eventType);
+		connect(this, &EventDevice::on, event, &Event::onEvent);
 		mEvents.insert(eventType, event);
 	}
 
-	return mEvents.value(eventType).data();
+	return mEvents.value(eventType);
 }
 
 EventDevice::Status EventDevice::status() const

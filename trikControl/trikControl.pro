@@ -14,6 +14,7 @@
 TEMPLATE = lib
 
 include(../global.pri)
+DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x050F00
 
 PUBLIC_HEADERS += \
 	$$PWD/include/trikControl/batteryInterface.h \
@@ -251,7 +252,8 @@ DEFINES += TRIKCONTROL_LIBRARY
 	SOURCES += $$PWD/src/v4l2CameraImplementation.cpp
 }
 
-QT += xml gui multimedia serialport quick
+QT += xml gui multimedia serialport
+!greaterThan(QT_MAJOR_VERSION, 5): QT += quick
 
 links(trikRuntimeQsLog trikKernel trikHal trik-mlx90640)
 implementationIncludes(trikKernel trikHal)

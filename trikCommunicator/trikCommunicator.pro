@@ -15,6 +15,7 @@
 TEMPLATE = lib
 
 include(../global.pri)
+DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x050F00
 
 PUBLIC_HEADERS += \
 	$$PWD/include/trikCommunicator/trikCommunicator.h \
