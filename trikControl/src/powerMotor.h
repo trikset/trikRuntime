@@ -70,10 +70,10 @@ private:
 	void lineariseMotor(const QString &port, const trikKernel::Configurer &configurer);
 
 	MspCommunicatorInterface &mCommunicator;
-	int mMspCommandNumber;
+	int mMspCommandNumber {};
 	const bool mInvert;
 	int mCurrentPower;
-	int mCurrentPeriod;
+	int mCurrentPeriod {};
 	DeviceState mState;
 	QVector<int> mPowerMap;
 };

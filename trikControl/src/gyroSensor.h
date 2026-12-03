@@ -95,7 +95,7 @@ private:
 	QScopedPointer<trikHal::IIOFileInterface> mIIOFile;
 
 	QTimer mCalibrationTimer;
-	bool mIsCalibrated;
+	bool mIsCalibrated {};
 
 	/// Quaternion that presented current rotation.
 	QQuaternion mQ;
@@ -109,7 +109,7 @@ private:
 	QVector<int> mGyroSum;
 
 	/// Counter for bias sums.
-	int mGyroCounter;
+	int mGyroCounter {};
 
 	/// Result vector consists of:
 	/// [0-2] parameters - angular velocities (3-axis);

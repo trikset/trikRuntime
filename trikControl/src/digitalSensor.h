@@ -57,8 +57,8 @@ public Q_SLOTS:
 	[[nodiscard]] Status status() const override;
 
 private:
-	int mMin;
-	int mMax;
+	int mMin {};
+	int mMax {};
 	QScopedPointer<trikHal::InputDeviceFileInterface> mDeviceFile;
 	DeviceState mState;
 };

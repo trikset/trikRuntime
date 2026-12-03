@@ -64,10 +64,10 @@ private:
 	QScopedPointer<trikHal::InputDeviceFileInterface> mFrequencyFile;
 	QScopedPointer<trikHal::InputDeviceFileInterface> mDutyFile;
 	DeviceState mState;
-	long mMinValue;
-	long mMaxValue;
-	long mMinValueScaled;
-	long mMaxValueScaled;
+	long mMinValue {};
+	long mMaxValue {};
+	long mMinValueScaled {};
+	long mMaxValueScaled {};
 	qreal mK;
 	qreal mB;
 };
