@@ -42,8 +42,8 @@ public:
 	/// Constructor.
 	/// @param port - port on which this motor is configured.
 	/// @param configurer - configurer object containing preparsed XML files with motor parameters.
-	ServoMotor(const QString &port, const trikKernel::Configurer &configurer
-			, const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
+	ServoMotor(const QString &port, const trikKernel::Configurer &configurer,
+		const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 
 	~ServoMotor() override;
 
@@ -70,11 +70,14 @@ public Q_SLOTS:
 	///        rotation servos --- power, allowed values are from -100 to 100.
 	/// @param constrain - if true, power will be constrained in an interval [-100, 100], if false, "power" value
 	///        will be sent to a motor unaltered.
-	void setPower(int power, bool constrain = true) override;
+	void setPower(int power, bool constrain) override;
 
-	void brake(int /* durationMs */ = 0) override { /** Makes no sense, neither for angular servo nor for rotational */}
+	void brake(int /* durationMs */) override
+	{ /** Makes no sense, neither for angular servo nor for rotational */
+	}
 
-	void setPeriod(int uSec = 20000) override;
+	void setPeriod(int uSec) override;
+
 private:
 	QScopedPointer<trikHal::OutputDeviceFileInterface> mDutyFile;
 	QScopedPointer<trikHal::OutputDeviceFileInterface> mPeriodFile;

@@ -46,9 +46,9 @@ public:
 	/// Constructor.
 	/// @param port - port on which this sensor is configured.
 	/// @param configurer - configurer object containing preparsed XML files with sensor parameters.
-	GyroSensor(const QString &deviceName, const trikKernel::Configurer &configurer
-	           , const trikHal::HardwareAbstractionInterface &hardwareAbstraction, VectorSensorInterface *accelerometer
-	           , const QString &port);
+	GyroSensor(const QString &deviceName, const trikKernel::Configurer &configurer,
+		const trikHal::HardwareAbstractionInterface &hardwareAbstraction, VectorSensorInterface *accelerometer,
+		const QString &port);
 
 	~GyroSensor() override;
 
@@ -66,7 +66,6 @@ public:
 
 	Q_SLOT void setCalibrationValues(const QVector<int> &values) override;
 
-
 private Q_SLOTS:
 	/// Counts current angle velocities (3-axis) in mdps, current tilts (3-axis) in mdps
 	/// and packed time of current event.
@@ -75,7 +74,7 @@ private Q_SLOTS:
 	/// Calculates average mean of bias and reset other tilt parameters.
 	void countCalibrationParameters();
 
-	void sumAccelerometer(const QVector<int> &accelerometerData, const trikKernel::TimeVal & t);
+	void sumAccelerometer(const QVector<int> &accelerometerData, const trikKernel::TimeVal &t);
 
 	/// Sums values of bias.
 	void sumGyroscope(const QVector<int> &gyroData, const trikKernel::TimeVal &);
@@ -83,9 +82,9 @@ private Q_SLOTS:
 private:
 	QVector3D getEulerAngles(const QQuaternion &q);
 
-	void readModelName(const QString modelNameFile);
+	void readModelName(const QString &modelNameFile);
 
-	std::function<QVector<int>(const QVector<int>&)> getCorrectGyroValues;
+	std::function<QVector<int>(const QVector<int> &)> getCorrectGyroValues;
 
 	/// Device state, shared with worker.
 	DeviceState mState;
@@ -123,7 +122,7 @@ private:
 	/// Timestamp of last gyroscope data.
 	trikKernel::TimeVal mLastUpdate;
 
-	VectorSensorInterface *mAccelerometer;  // Has no ownership
+	VectorSensorInterface *mAccelerometer; // Has no ownership
 
 	QVector<int> mAccelerometerVector;
 	QVector<int> mAccelerometerSum;

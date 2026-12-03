@@ -39,7 +39,8 @@ public:
 	/// @param port - port on which this motor is configured.
 	/// @param configurer - configurer object containing preparsed XML files with motor parameters.
 	/// @param communicator - I2C communicator to use to query sensor.
-	PowerMotor(const QString &port, const trikKernel::Configurer &configurer, MspCommunicatorInterface &communicator);
+	PowerMotor(const QString &port, const trikKernel::Configurer &configurer,
+		MspCommunicatorInterface &communicator);
 
 	~PowerMotor() override;
 
@@ -50,7 +51,7 @@ public:
 	[[nodiscard]] int maxControl() const override;
 
 public Q_SLOTS:
-	void setPower(int power, bool constrain = true) override;
+	void setPower(int power, bool constrain) override;
 
 	[[nodiscard]] int power() const override;
 
@@ -64,7 +65,7 @@ public Q_SLOTS:
 	void setPeriod(int period) override;
 
 	/// Force brake for a short period of time followed by power off
-	void brake(int durationMs = 500) override;
+	void brake(int durationMs) override;
 
 private:
 	void lineariseMotor(const QString &port, const trikKernel::Configurer &configurer);
@@ -80,4 +81,4 @@ private:
 
 }
 
-Q_DECLARE_METATYPE(trikControl::PowerMotor*)
+Q_DECLARE_METATYPE(trikControl::PowerMotor *)
