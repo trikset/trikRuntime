@@ -44,11 +44,11 @@ public:
 
 	~PwmCapture() override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
-	long minValue() const override;
+	[[nodiscard]] long minValue() const override;
 
-	long maxValue() const override;
+	[[nodiscard]] long maxValue() const override;
 
 public Q_SLOTS:
 	/// Returns three readings of PWM signal frequency.

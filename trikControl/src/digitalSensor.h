@@ -45,16 +45,16 @@ public:
 
 	~DigitalSensor() override;
 
-	int minValue() const override;
+	[[nodiscard]] int minValue() const override;
 
-	int maxValue() const override;
+	[[nodiscard]] int maxValue() const override;
 
 public Q_SLOTS:
 	int read() override;
 
 	int readRawData() override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
 private:
 	int mMin;

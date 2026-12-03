@@ -42,7 +42,7 @@ public:
 	/// For implicit forward declaration
 	~I2cDevice();
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 public Q_SLOTS:
 
 	/// Sends byte/word data to current device, if it is connected.
