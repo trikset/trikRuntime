@@ -27,17 +27,17 @@
 
 using namespace trikControl;
 
-PwmCapture::PwmCapture(const QString &port, const trikKernel::Configurer &configurer
-		, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+PwmCapture::PwmCapture(const QString &port, const trikKernel::Configurer &configurer,
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mFrequencyFile(hardwareAbstraction.createInputDeviceFile(configurer.attributeByPort(port, "frequencyFile")))
 	, mDutyFile(hardwareAbstraction.createInputDeviceFile(configurer.attributeByPort(port, "dutyFile")))
 	, mState("PWM Capture on " + port)
 {
-	QScopedPointer<trikHal::OutputDeviceFileInterface> captureFile
-	    (hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "captureFile")));
+	QScopedPointer<trikHal::OutputDeviceFileInterface> captureFile(
+		hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "captureFile")));
 	if (!captureFile->open()) {
-	    mState.fail();
-	    return;
+		mState.fail();
+		return;
 	}
 	captureFile->write(QString::number(1));
 
@@ -60,16 +60,14 @@ PwmCapture::PwmCapture(const QString &port, const trikKernel::Configurer &config
 		mK = 0;
 		mB = 0;
 	} else {
-		mK = static_cast<qreal>(mMaxValueScaled - mMinValueScaled) / (mMaxValue - mMinValue);
-		mB = mMinValueScaled - mK * mMinValue;
+		mK = static_cast<qreal>(mMaxValueScaled - mMinValueScaled) / static_cast<qreal>(mMaxValue - mMinValue);
+		mB = static_cast<qreal>(mMinValueScaled) - mK * static_cast<qreal>(mMinValue);
 	}
 
 	mState.ready();
 }
 
-PwmCapture::~PwmCapture()
-{
-}
+PwmCapture::~PwmCapture() = default;
 
 PwmCapture::Status PwmCapture::status() const
 {
@@ -98,7 +96,7 @@ long PwmCapture::duty()
 	long data = dutyRaw();
 
 	long result = std::min(mMaxValue, std::max(mMinValue, data));
-	result = mK * result + mB;
+	result = static_cast<long>(mK * static_cast<qreal>(result) + mB);
 
 	return result;
 }
