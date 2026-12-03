@@ -25,9 +25,7 @@
 
 using namespace trikControl;
 
-GuiWorker::GuiWorker()
-{
-}
+GuiWorker::GuiWorker() = default;
 
 void GuiWorker::init()
 {
@@ -36,7 +34,6 @@ void GuiWorker::init()
 	qmlRegisterSingletonInstance<GraphicsWidget>("com.trikGui", 1, 0, "GraphicsWidget", mImageWidget.data());
 	resetBackground();
 }
-
 
 DisplayWidgetInterface &GuiWorker::graphicsWidget()
 {
@@ -62,10 +59,12 @@ void GuiWorker::show(const QVector<int32_t> &array, int width, int height, const
 		QPixmap pixmap(width, height);
 		QPainter painter;
 		painter.begin(&pixmap);
-		painter.fillRect(0, 0, width, height, QBrush(QColor(Qt::GlobalColor::lightGray), Qt::BrushStyle::SolidPattern));
+		painter.fillRect(0, 0, width, height,
+			QBrush(QColor(Qt::GlobalColor::lightGray), Qt::BrushStyle::SolidPattern));
 		QBrush brush(Qt::GlobalColor::red, Qt::BrushStyle::SolidPattern);
-		QPen pen(brush, (width+height)/20+1, Qt::PenStyle::SolidLine
-				, Qt::PenCapStyle::RoundCap, Qt::PenJoinStyle::MiterJoin);
+		const int penWidth = (width + height) / 20 + 1;
+		QPen pen(brush, penWidth, Qt::PenStyle::SolidLine, Qt::PenCapStyle::RoundCap,
+			Qt::PenJoinStyle::MiterJoin);
 		painter.setBrush(brush);
 		painter.setPen(pen);
 		QPainterPath path;

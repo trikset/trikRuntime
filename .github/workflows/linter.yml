@@ -92,7 +92,7 @@ jobs:
         with:
          style: ''
          tidy-checks: ''
-         version: 17
+         version: 18
          database: ${{ env.BUILD_DIR }}
          verbosity: 'info'
          files-changed-only: true

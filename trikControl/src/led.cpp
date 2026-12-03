@@ -26,6 +26,7 @@ Led::Led(const trikKernel::Configurer &configurer, const trikHal::HardwareAbstra
 	, mGreenDeviceFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByDevice("led", "green")))
 	, mState("Led")
 {
+
 	if (!mRedDeviceFile->open()) {
 		mState.fail();
 	}
