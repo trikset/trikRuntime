@@ -18,6 +18,7 @@
 #include <trikKernel/timeVal.h>
 #include <QsLog.h>
 #include <cmath>
+#include <climits>
 
 using namespace trikControl;
 
@@ -29,6 +30,16 @@ static constexpr auto RAD_TO_MDEG = 1000 * 180 / PI;
 
 #define L3GD20_GYRO_NAME "l3gd20"
 #define L3GD20H_GYRO_NAME "l3gd20h"
+
+/// Convert bias-corrected raw gyro value to milli-degrees per second.
+/// L3GD20/L3GD20H sensitivity at ±250 dps: 8.75 mdps/digit = 35/4.
+/// Sensor data is 16-bit; GYRO_ARITHM_PRECISION controls fixed-point scaling.
+constexpr int rawToMdps(int rawDiff) noexcept
+{
+	static_assert((1LL << GYRO_ARITHM_PRECISION) * 70LL * 65536LL <= INT_MAX,
+		"rawToMdps would overflow int — reduce GYRO_ARITHM_PRECISION or use wider type");
+	return (rawDiff * 35) / 4;
+}
 
 GyroSensor::GyroSensor(const QString &deviceName, const trikKernel::Configurer &configurer,
 	const trikHal::HardwareAbstractionInterface &hardwareAbstraction, VectorSensorInterface *accelerometer,
@@ -181,19 +192,19 @@ void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 		mLastUpdate = t;
 	} else {
 
-		const auto r0 =
-			static_cast<float>((mRawData[0] * (1 << GYRO_ARITHM_PRECISION) - mBias[0])) * GYRO_250DPS;
-		const auto r1 =
-			static_cast<float>((mRawData[1] * (1 << GYRO_ARITHM_PRECISION) - mBias[1])) * GYRO_250DPS;
-		const auto r2 =
-			static_cast<float>((mRawData[2] * (1 << GYRO_ARITHM_PRECISION) - mBias[2])) * GYRO_250DPS;
+		const int r0_raw = mRawData[0] * (1 << GYRO_ARITHM_PRECISION) - mBias[0];
+		const int r1_raw = mRawData[1] * (1 << GYRO_ARITHM_PRECISION) - mBias[1];
+		const int r2_raw = mRawData[2] * (1 << GYRO_ARITHM_PRECISION) - mBias[2];
 
 		constexpr auto deltaConst = PI / 180 / 1000 / 1000000 / 2;
-		const auto dt = static_cast<double>(t - mLastUpdate) * deltaConst;
+		const auto dt = static_cast<float>(t - mLastUpdate) * deltaConst;
 
-		auto x = r0 * dt;
-		auto y = r1 * dt;
-		auto z = r2 * dt;
+		// GYRO_250DPS = 8.75 = 35/4; combine with dt for one float multiply
+		const auto gyroDt = GYRO_250DPS * dt;
+
+		auto x = static_cast<float>(r0_raw) * gyroDt;
+		auto y = static_cast<float>(r1_raw) * gyroDt;
+		auto z = static_cast<float>(r2_raw) * gyroDt;
 
 		if (mAxesSwapped) {
 			std::swap(x, z);
@@ -221,9 +232,9 @@ void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 
 		QWriteLocker locker(&mResultLock);
 		mResult.resize(7);
-		mResult[0] = static_cast<int>(r0);
-		mResult[1] = static_cast<int>(r1);
-		mResult[2] = static_cast<int>(r2);
+		mResult[0] = static_cast<int>(rawToMdps(r0_raw));
+		mResult[1] = static_cast<int>(rawToMdps(r1_raw));
+		mResult[2] = static_cast<int>(rawToMdps(r2_raw));
 		mResult[3] = static_cast<int>(t.packedUInt32());
 
 		mResult[4] = static_cast<int>(euler.x());
