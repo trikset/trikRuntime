@@ -57,13 +57,13 @@ public:
 	}
 
 	/// Returns current Destructable status.
-	bool isDestroyed() const
+	[[nodiscard]] bool isDestroyed() const
 	{
 		return mDestroyed;
 	}
 
 	/// Returns pointer to destructable itself.
-	Destructable *destructable() const
+	[[nodiscard]] Destructable *destructable() const
 	{
 		return mDestructable;
 	}
@@ -76,7 +76,7 @@ private:
 TEST(differentOwnerPointertest, foreignPointerTest)
 {
 	TestHelper helper;
-	DifferentOwnerPointer<TestHelper::Destructable> *ptr =
+	auto *ptr =
 		new DifferentOwnerPointer<TestHelper::Destructable>(*helper.destructable());
 
 	delete ptr;
@@ -86,7 +86,7 @@ TEST(differentOwnerPointertest, foreignPointerTest)
 TEST(differentOwnerPointertest, ownPointerTest)
 {
 	TestHelper helper;
-	DifferentOwnerPointer<TestHelper::Destructable> *ptr =
+	auto *ptr =
 		new DifferentOwnerPointer<TestHelper::Destructable>(helper.destructable());
 
 	delete ptr;
@@ -96,7 +96,7 @@ TEST(differentOwnerPointertest, ownPointerTest)
 TEST(differentOwnerPointertest, sharedPointerTest)
 {
 	TestHelper helper;
-	DifferentOwnerPointer<TestHelper::Destructable> *ptr = new DifferentOwnerPointer<TestHelper::Destructable>(
+	auto *ptr = new DifferentOwnerPointer<TestHelper::Destructable>(
 		QSharedPointer<TestHelper::Destructable>(helper.destructable()));
 
 	delete ptr;

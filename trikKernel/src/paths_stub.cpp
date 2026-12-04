@@ -31,7 +31,7 @@ QString Paths::path(const Resource &resource)
 		appPath.cdUp();
 	}
 
-	const QString currentPath = FileUtils::normalizePath(appPath.path());
+	QString currentPath = FileUtils::normalizePath(appPath.path());
 
 	if (resource == Resource::userScripts) {
 		return currentPath + "scripts/";

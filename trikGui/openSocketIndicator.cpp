@@ -29,7 +29,7 @@ void OpenSocketIndicator::changeStatus(bool status)
 	Q_EMIT isConnectedChanged();
 }
 
-bool OpenSocketIndicator::isConnected()
+bool OpenSocketIndicator::isConnected() const
 {
 	return mIsConnected;
 }

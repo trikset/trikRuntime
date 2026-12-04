@@ -41,7 +41,7 @@ public:
 	/// @param port - name of a port which the motor is connected to.
 	/// @param motor - pointer to an instance representing the motor.
 	/// @param parent - pointer to a parent widget.
-	MotorLever(const QString &port, trikControl::MotorInterface &motor, QObject *parent = nullptr);
+	MotorLever(QString port, trikControl::MotorInterface &motor, QObject *parent = nullptr);
 
 	/// Destructor.
 	~MotorLever() override;

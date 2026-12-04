@@ -63,8 +63,6 @@ void TonePlayer::play(int freqHz, int durationMs)
 		mOutput->resume();
 		break;
 	case QAudio::StoppedState:
-		mOutput->start(mDevice);
-		break;
 	case QAudio::IdleState:
 		mOutput->start(mDevice);
 		break;

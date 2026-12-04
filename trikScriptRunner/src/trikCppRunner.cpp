@@ -59,6 +59,7 @@ TrikCppRunner::~TrikCppRunner()
 	}
 }
 
+// NOLINTNEXTLINE(google-default-arguments)
 void TrikCppRunner::run(const QString & /*script*/, const QString &fileName)
 {
 	QLOG_INFO() << "TrikCppRunner: run" << fileName;

@@ -41,7 +41,7 @@ void GamepadIndicator::connected(bool connected)
 	connected ? setOn() : setOff();
 }
 
-bool GamepadIndicator::isConnected()
+bool GamepadIndicator::isConnected() const
 {
 	return mIsConnected;
 }

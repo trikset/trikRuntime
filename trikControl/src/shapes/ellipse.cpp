@@ -16,7 +16,7 @@
 
 using namespace trikControl;
 
-Ellipse::Ellipse(int x, int y, int width, int height, QColor color, int penWidth, bool filled)
+Ellipse::Ellipse(int x, int y, int width, int height, const QColor &color, int penWidth, bool filled)
 	: Shape(color, penWidth)
 	, mCenter(x, y)
 	, mWidth(width)
@@ -40,6 +40,6 @@ void Ellipse::draw(QPainter *painter)
 
 bool Ellipse::equals(const Shape *other) const
 {
-	const Ellipse *ellipse = dynamic_cast<const Ellipse *>(other);
+	const auto *ellipse = dynamic_cast<const Ellipse *>(other);
 	return ellipse && mCenter == ellipse->mCenter && mWidth == ellipse->mWidth && mHeight == ellipse->mHeight;
 }

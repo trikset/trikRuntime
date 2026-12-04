@@ -72,9 +72,7 @@ Sensors::Sensors(trikControl::BrickInterface &brick, const QStringList &ports, S
 	mTimer.start();
 }
 
-Sensors::~Sensors()
-{
-}
+Sensors::~Sensors() = default;
 
 AbstractIndicator *Sensors::produceIndicator(const QString &port, SensorType sensorType)
 {

@@ -72,7 +72,7 @@ public Q_SLOTS:
 	///        will be sent to a motor unaltered.
 	void setPower(int power, bool constrain) override;
 
-\tvoid brake(int /* durationMs */) override
+	void brake(int /* durationMs */) override
 	{ /** Makes no sense, neither for angular servo nor for rotational */
 	}
 

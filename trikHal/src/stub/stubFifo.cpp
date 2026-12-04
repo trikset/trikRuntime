@@ -18,8 +18,8 @@
 
 using namespace trikHal::stub;
 
-StubFifo::StubFifo(const QString &fileName)
-	: mFileName(fileName)
+StubFifo::StubFifo(QString fileName)
+	: mFileName(std::move(fileName))
 {
 }
 

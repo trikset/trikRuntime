@@ -16,7 +16,7 @@
 
 using namespace trikControl;
 
-Point::Point(int x, int y, QColor color, int penWidth)
+Point::Point(int x, int y, const QColor &color, int penWidth)
 	: Shape(color, penWidth)
 	, mCoord(QPoint(x, y))
 {
@@ -30,6 +30,6 @@ void Point::draw(QPainter *painter)
 
 bool Point::equals(const Shape *other) const
 {
-	const Point *point = dynamic_cast<const Point *>(other);
+	const auto *point = dynamic_cast<const Point *>(other);
 	return point && mCoord == point->mCoord;
 }

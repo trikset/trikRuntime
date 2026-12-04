@@ -31,7 +31,7 @@ public:
 	int applyFilter(int data);
 
 private:
-	int getMedian3(int data);
+	int getMedian3(int c);
 
 	std::function<int(int)> mFilterFunction;
 

@@ -32,7 +32,7 @@ public:
 	/// Camera imitation constructor
 	/// @param filter - list of filters to select photo from tempDir
 	/// @param path - directory with prepared images
-	ImitationCameraImplementation(const QStringList &filter, const QString &path);
+	ImitationCameraImplementation(QStringList filter, const QString &path);
 
 	QVector<uint8_t> getPhoto() override;
 

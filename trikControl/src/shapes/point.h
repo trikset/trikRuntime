@@ -23,7 +23,7 @@ class Point : public Shape
 {
 public:
 	/// Point defined by its coordinates (x,y).
-	Point(int x, int y, QColor color, int penWidth);
+	Point(int x, int y, const QColor &color, int penWidth);
 
 	void draw(QPainter *painter) override;
 

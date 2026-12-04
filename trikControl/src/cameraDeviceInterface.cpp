@@ -33,7 +33,7 @@ QVector<uint8_t> CameraDeviceInterface::qImageToQVector(const QImage &imgOrig)
 	const QImage &scaledImg = img.height() == SIZE_X && img.width() == SIZE_Y ? img : img.scaled(SIZE_X, SIZE_Y);
 	auto cb = scaledImg.constBits();
 	auto size = scaledImg.sizeInBytes();
-	QVector<uint8_t> imageByteVector(size);
+	QVector<uint8_t> imageByteVector(static_cast<int>(size));
 	std::copy(cb, cb + size, imageByteVector.begin());
 
 	return imageByteVector;
