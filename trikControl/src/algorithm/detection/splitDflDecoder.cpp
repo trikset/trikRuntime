@@ -23,13 +23,6 @@
 
 #include <QsLog.h>
 
-#if defined(__ARM_NEON) || defined(__ARM_NEON__)
-#	include <arm_neon.h>
-#	define TRIK_SPLIT_DFL_NEON 1
-#else
-#	define TRIK_SPLIT_DFL_NEON 0
-#endif
-
 using namespace trikControl;
 
 namespace {
@@ -130,25 +123,14 @@ ClassResult bestClassAt(const float *classes, trikHal::RknnLayout layout, int cl
 	return result;
 }
 
-/// dst[i] = max(dst[i], src[i]) for @p count elements. Vectorized on NEON so
-/// the class scan issues 128-bit loads instead of scalar float loads.
+/// dst[i] = max(dst[i], src[i]) for @p count elements. Written as a plain loop
+/// on purpose: GCC at -O3 auto-vectorizes it to NEON (fmax over 128-bit lanes),
+/// so there is no hand-written intrinsic code here.
 void maxInto(float *dst, const float *src, int count)
 {
-#if TRIK_SPLIT_DFL_NEON
-	auto i = 0;
-	for (; i + 4 <= count; i += 4) {
-		const auto current = vld1q_f32(dst + i);
-		const auto incoming = vld1q_f32(src + i);
-		vst1q_f32(dst + i, vmaxq_f32(current, incoming));
-	}
-	for (; i < count; ++i) {
-		dst[i] = std::max(dst[i], src[i]);
-	}
-#else
 	for (auto i = 0; i < count; ++i) {
 		dst[i] = std::max(dst[i], src[i]);
 	}
-#endif
 }
 
 /// Recomputes the winning class for one cell of an NCHW class tensor.
