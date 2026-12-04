@@ -133,24 +133,6 @@ void maxInto(float *dst, const float *src, int count)
 	}
 }
 
-/// Recomputes the winning class for one cell of an NCHW class tensor.
-///
-/// Ties keep the lower channel index, matching bestClassAt() and the previous
-/// single-pass scan. Called only for cells above the confidence threshold.
-int argmaxNchw(const float *classes, int classCount, int cellCount, int cell)
-{
-	auto bestScore = classes[cell];
-	auto bestClass = 0;
-	for (auto channel = 1; channel < classCount; ++channel) {
-		const auto score = classes[static_cast<std::size_t>(channel) * cellCount + cell];
-		if (score > bestScore) {
-			bestScore = score;
-			bestClass = channel;
-		}
-	}
-	return bestClass;
-}
-
 /// Decodes the four DFL side distributions for one grid cell.
 std::array<float, dflSides> dflDistancesAt(const float *dfl, trikHal::RknnLayout layout, int gridWidth, int gridHeight,
 	int x, int y)
@@ -203,17 +185,6 @@ float boxIou(const QRectF &left, const QRectF &right)
 	const auto intersectionArea = intersection.width() * intersection.height();
 	const auto unionArea = left.width() * left.height() + right.width() * right.height() - intersectionArea;
 	return unionArea > 0.0 ? static_cast<float>(intersectionArea / unionArea) : 0.0f;
-}
-
-/// Finds an output view by its RKNN index.
-const trikHal::RknnOutputView *findView(const QVector<trikHal::RknnOutputView> &views, int index)
-{
-	for (const auto &view : views) {
-		if (view.index == index) {
-			return &view;
-		}
-	}
-	return nullptr;
 }
 
 /// True when two tensors describe the same spatial grid.
@@ -279,7 +250,6 @@ bool SplitDflDecoder::setup(const QVector<trikHal::RknnTensorInfo> &outputs, con
 	int classCount, const DetectionConfig &config, QString *error)
 {
 	mScales.clear();
-	mInput = input;
 	mClassCount = classCount;
 	mConfig = config;
 
@@ -308,6 +278,8 @@ bool SplitDflDecoder::setupScales(const QVector<trikHal::RknnTensorInfo> &output
 	if (!inputGeometry.valid) {
 		return fail(error, QStringLiteral("split DFL: invalid model input geometry"));
 	}
+	mInputWidth = inputGeometry.width;
+	mInputHeight = inputGeometry.height;
 
 	auto geometries = QVector<TensorGeometry> {};
 	geometries.reserve(outputs.size());
@@ -364,10 +336,6 @@ bool SplitDflDecoder::setupScales(const QVector<trikHal::RknnTensorInfo> &output
 					   .arg(mScales.size()));
 	}
 
-	std::sort(mScales.begin(), mScales.end(), [](const Scale &left, const Scale &right) {
-		return left.width * left.height > right.width * right.height;
-	});
-
 	return true;
 }
 
@@ -376,41 +344,37 @@ bool SplitDflDecoder::decode(const QVector<trikHal::RknnOutputView> &outputs, De
 	out.clear();
 	mCandidates.clear();
 
-	if (mScales.isEmpty() || mClassCount <= 0) {
-		return fail(error, QStringLiteral("split DFL: decoder is not configured"));
-	}
-
-	const auto inputGeometry = geometryOf(mInput);
-	if (!inputGeometry.valid) {
-		return fail(error, QStringLiteral("split DFL: invalid model input geometry"));
-	}
-
 	for (const auto &scale : mScales) {
 		if (!decodeScale(scale, outputs, error)) {
 			return false;
 		}
 	}
 
-	finalizeDetections(inputGeometry.width, inputGeometry.height, out);
+	finalizeDetections(mInputWidth, mInputHeight, out);
 	return true;
 }
 
 bool SplitDflDecoder::decodeScale(const Scale &scale, const QVector<trikHal::RknnOutputView> &outputs, QString *error)
 {
-	const auto *dflView = findView(outputs, scale.dflOutput);
-	const auto *classView = findView(outputs, scale.classOutput);
-	if (!dflView || !dflView->data || !classView || !classView->data) {
+	if (scale.dflOutput < 0 || scale.dflOutput >= outputs.size() || scale.classOutput < 0
+		|| scale.classOutput >= outputs.size()) {
+		return fail(error, QStringLiteral("split DFL: missing output view"));
+	}
+
+	const auto &dflView = outputs[scale.dflOutput];
+	const auto &classView = outputs[scale.classOutput];
+	if (!dflView.data || !classView.data) {
 		return fail(error, QStringLiteral("split DFL: missing output view"));
 	}
 
 	const auto expectedDfl = static_cast<std::size_t>(dflChannels) * scale.width * scale.height;
 	const auto expectedClass = static_cast<std::size_t>(mClassCount) * scale.width * scale.height;
-	if (dflView->count < expectedDfl || classView->count < expectedClass) {
+	if (dflView.count < expectedDfl || classView.count < expectedClass) {
 		return fail(error, QStringLiteral("split DFL: output view is too small"));
 	}
 
-	const auto *dfl = static_cast<const float *>(dflView->data);
-	const auto *classes = static_cast<const float *>(classView->data);
+	const auto *dfl = static_cast<const float *>(dflView.data);
+	const auto *classes = static_cast<const float *>(classView.data);
 	const auto cellCount = scale.width * scale.height;
 
 	mBestScores.resize(cellCount);
@@ -437,7 +401,6 @@ bool SplitDflDecoder::decodeScale(const Scale &scale, const QVector<trikHal::Rkn
 	}
 
 	// Pass 2: only cells above threshold pay for the class index and DFL box.
-	// The index is recomputed only here, with the same tie-breaking as before.
 	const auto *bestScores = mBestScores.constData();
 	for (auto y = 0; y < scale.height; ++y) {
 		for (auto x = 0; x < scale.width; ++x) {
@@ -446,10 +409,9 @@ bool SplitDflDecoder::decodeScale(const Scale &scale, const QVector<trikHal::Rkn
 				continue;
 			}
 
-			const auto classIndex = nchw ? argmaxNchw(classes, mClassCount, cellCount, cell)
-			                             : bestClassAt(classes, scale.classLayout, mClassCount, scale.width,
-							       scale.height, x, y)
-			                                        .classIndex;
+			const auto classIndex =
+				bestClassAt(classes, scale.classLayout, mClassCount, scale.width, scale.height, x, y)
+					.classIndex;
 			const auto distances = dflDistancesAt(dfl, scale.dflLayout, scale.width, scale.height, x, y);
 
 			auto detection = Detection {};

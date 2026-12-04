@@ -75,7 +75,9 @@ private:
 	QVector<float> mBestScores;
 
 	QVector<Scale> mScales;
-	trikHal::RknnTensorInfo mInput;
+	/// Model input size in pixels, taken from the input tensor in setup().
+	int mInputWidth = 0;
+	int mInputHeight = 0;
 	int mClassCount = 0;
 	DetectionConfig mConfig;
 };
