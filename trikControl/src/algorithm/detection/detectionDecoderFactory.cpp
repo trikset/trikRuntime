@@ -18,20 +18,6 @@
 
 using namespace trikControl;
 
-namespace {
-
-std::unique_ptr<DetectionDecoder> createSplitDfl(const QVector<trikHal::RknnTensorInfo> &outputs,
-	const trikHal::RknnTensorInfo &input, int classCount, const DetectionConfig &config, QString *error)
-{
-	auto decoder = std::make_unique<SplitDflDecoder>();
-	if (!decoder->setup(outputs, input, classCount, config, error)) {
-		return nullptr;
-	}
-	return decoder;
-}
-
-} // namespace
-
 std::unique_ptr<DetectionDecoder> trikControl::createDetectionDecoder(const QVector<trikHal::RknnTensorInfo> &outputs,
 	const trikHal::RknnTensorInfo &input, int classCount, const DetectionConfig &config,
 	DetectionModelFormat format, QString *error)
@@ -41,8 +27,13 @@ std::unique_ptr<DetectionDecoder> trikControl::createDetectionDecoder(const QVec
 	}
 
 	switch (format) {
-	case DetectionModelFormat::SplitDfl:
-		return createSplitDfl(outputs, input, classCount, config, error);
+	case DetectionModelFormat::SplitDfl: {
+		auto decoder = std::make_unique<SplitDflDecoder>();
+		if (!decoder->setup(outputs, input, classCount, config, error)) {
+			return nullptr;
+		}
+		return decoder;
+	}
 	}
 
 	if (error) {

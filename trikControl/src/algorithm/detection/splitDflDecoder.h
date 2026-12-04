@@ -20,9 +20,9 @@ namespace trikControl {
 
 /// Decoder for detection models with split heads and DFL boxes.
 ///
-/// Standard YOLOv8 detection exports use this layout, but the decoder is
-/// selected by the output signature rather than by the model name. The model
-/// exposes one or more feature scales (usually P3/P4/P5; P2/P6 variants add
+/// Standard YOLOv8 detection exports use this layout. The decoder is chosen by
+/// the explicit format passed to the factory; setup() then validates that the
+/// loaded model actually matches this signature. The model exposes one or more feature scales (usually P3/P4/P5; P2/P6 variants add
 /// more). On each scale it has a DFL tensor [1,64,S,S] (4 sides x 16 distance
 /// bins), a class tensor [1,C,S,S] and an optional auxiliary tensor
 /// [1,1,S,S]. The decoder treats each grid cell as one anchor-free candidate:

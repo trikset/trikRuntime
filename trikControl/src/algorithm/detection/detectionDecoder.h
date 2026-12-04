@@ -36,8 +36,8 @@ public:
 
 	/// Validates the model input/output metadata and prepares internal state.
 	///
-	/// @param outputs model output descriptions from RknnSession::outputs();
-	/// @param input model input description from RknnSession::input();
+	/// @param outputs model output descriptions from RknnSessionInterface::outputs();
+	/// @param input model input description from RknnSessionInterface::input();
 	/// @param classCount number of classes from the labels file;
 	/// @param config thresholds and result limits;
 	/// @param error receives a human-readable reason on failure.
