@@ -53,9 +53,7 @@ WiFiClient::WiFiClient(TrikWiFi &trikWiFi, QObject *parent)
 	connect(&mConnectionTimeoutTimer, &QTimer::timeout, this, &WiFiClient::onConnectionTimeout);
 }
 
-WiFiClient::~WiFiClient()
-{
-}
+WiFiClient::~WiFiClient() = default;
 
 void WiFiClient::setQmlParent(QObject *parent)
 {

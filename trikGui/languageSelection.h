@@ -33,7 +33,7 @@ public:
 
 	int rowCount(const QModelIndex &parent) const override;
 	QVariant data(const QModelIndex &index, int role) const override;
-	Q_INVOKABLE void switchLanguage(QString targetLanguage);
+	Q_INVOKABLE void switchLanguage(const QString &targetLanguage);
 	Q_INVOKABLE void setQmlParent(QObject *parent);
 
 private:

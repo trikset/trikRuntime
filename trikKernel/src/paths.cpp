@@ -24,7 +24,7 @@ using namespace trikKernel;
 QString Paths::path(const Resource &resource)
 {
 	QString defaultPath;
-	const QString currentPath = FileUtils::normalizePath(QCoreApplication::applicationDirPath());
+	QString currentPath = FileUtils::normalizePath(QCoreApplication::applicationDirPath());
 
 	switch (resource) {
 	case Resource::configs:
@@ -40,8 +40,6 @@ QString Paths::path(const Resource &resource)
 		defaultPath = "/var/log/trikRuntime/";
 		break;
 	case Resource::media:
-		defaultPath = "/usr/share/trikRuntime/";
-		break;
 	case Resource::systemScripts:
 		defaultPath = "/usr/share/trikRuntime/";
 		break;

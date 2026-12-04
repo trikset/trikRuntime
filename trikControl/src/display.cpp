@@ -14,6 +14,8 @@
 
 #include "display.h"
 
+#include <utility>
+
 #include <QtCore/QFileInfo>
 #include <qglobal.h>
 
@@ -27,8 +29,8 @@
 
 #include "src/guiWorker.h"
 
-trikControl::Display::Display(const QString &mediaPath)
-	: mMediaPath(mediaPath)
+trikControl::Display::Display(QString mediaPath)
+	: mMediaPath(std::move(mediaPath))
 	, mGuiWorker(new GuiWorker())
 {
 	mGuiWorker->setParent(this);

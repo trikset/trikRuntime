@@ -43,7 +43,7 @@ bool TrikGuiApplication::eventFilter(QObject *obj, QEvent *event)
 	Q_UNUSED(obj);
 
 	if (event->type() == QEvent::KeyPress) {
-		auto *keyEvent = static_cast<QKeyEvent *>(event);
+		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
 		if (!keyEvent->isAutoRepeat() && isTrikPowerOffKey(keyEvent)) {
 			if (!mPowerButtonPressedTimer.isActive()) {
 				mPowerButtonPressedTimer.start(1500);
@@ -52,7 +52,7 @@ bool TrikGuiApplication::eventFilter(QObject *obj, QEvent *event)
 			forceRepaint();
 		}
 	} else if (event->type() == QEvent::KeyRelease) {
-		auto *keyEvent = static_cast<QKeyEvent *>(event);
+		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
 		if (!keyEvent->isAutoRepeat() && isTrikPowerOffKey(keyEvent)) {
 			mIsShutdownRequested = false;
 		}

@@ -35,10 +35,10 @@ TrikCommunicator::TrikCommunicator(trikScriptRunner::TrikScriptRunner &runner, c
 }
 
 TrikCommunicator::TrikCommunicator(const trikKernel::DifferentOwnerPointer<trikScriptRunner::TrikScriptRunner> &runner,
-	const QString &configVersion)
+	QString configVersion)
 	: trikNetwork::TrikServer([this]() { return connectionFactory(); })
 	, mTrikScriptRunner(runner)
-	, mConfigVersion(configVersion)
+	, mConfigVersion(std::move(configVersion))
 {
 	setObjectName("TrikCommunicator");
 	qRegisterMetaType<trikScriptRunner::TrikScriptRunner *>("trikScriptRunner::TrikScriptRunner *");
@@ -58,7 +58,7 @@ TrikCommunicator::~TrikCommunicator()
 
 Connection *TrikCommunicator::connectionFactory()
 {
-	Connection *const connection = new Connection(*mTrikScriptRunner, mConfigVersion);
+	auto *const connection = new Connection(*mTrikScriptRunner, mConfigVersion);
 	connect(connection, &Connection::stopCommandReceived, this, &TrikCommunicator::stopCommandReceived);
 	return connection;
 }

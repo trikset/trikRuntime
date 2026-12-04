@@ -13,6 +13,7 @@
  * limitations under the License. */
 
 #include "gyroscopeMock.h"
+#include <QRandomGenerator>
 using namespace trikControl;
 using namespace trikGui;
 GyroscopeMock::GyroscopeMock(QObject *parent)
@@ -21,10 +22,11 @@ GyroscopeMock::GyroscopeMock(QObject *parent)
 }
 QVector<int> GyroscopeMock::read() const
 {
-	int x = rand() % 200000 - 100000;
-	int y = rand() % 200000 - 100000;
-	int z = rand() % 200000 - 100000;
-	return QVector<int> {x, y, z};
+	auto *rng = QRandomGenerator::global();
+	int x = rng->bounded(200000) - 100000;
+	int y = rng->bounded(200000) - 100000;
+	int z = rng->bounded(200000) - 100000;
+	return {x, y, z};
 }
 
 void GyroscopeMock::calibrate(int msec)
@@ -33,7 +35,7 @@ void GyroscopeMock::calibrate(int msec)
 }
 QVector<int> GyroscopeMock::getCalibrationValues()
 {
-	return QVector<int>();
+	return {};
 }
 void GyroscopeMock::setCalibrationValues(const QVector<int> &values)
 {
@@ -45,7 +47,7 @@ bool GyroscopeMock::isCalibrated() const
 }
 QVector<int> GyroscopeMock::readRawData() const
 {
-	return QVector<int>();
+	return {};
 }
 
 trikControl::DeviceInterface::Status GyroscopeMock::status() const

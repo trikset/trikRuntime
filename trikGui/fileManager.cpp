@@ -52,10 +52,9 @@ FileManager::FileManager(Controller &controller, SystemSettings::FileManagerRoot
 	loadCurrentDir();
 }
 
-FileManager::~FileManager()
-{
-}
+FileManager::~FileManager() = default;
 
+// NOLINTNEXTLINE(google-default-arguments)
 int FileManager::rowCount(const QModelIndex &parent) const
 {
 	if (parent.isValid()) {
@@ -64,10 +63,11 @@ int FileManager::rowCount(const QModelIndex &parent) const
 	return mEntries.count();
 }
 
+// NOLINTNEXTLINE(google-default-arguments)
 QVariant FileManager::data(const QModelIndex &index, int role) const
 {
 	if (!index.isValid() || index.row() >= mEntries.count()) {
-		return QVariant();
+		return {};
 	}
 
 	const QFileInfo &info = mEntries.at(index.row());
@@ -79,7 +79,7 @@ QVariant FileManager::data(const QModelIndex &index, int role) const
 	case FilePathRole:
 		return info.absoluteFilePath();
 	default:
-		return QVariant();
+		return {};
 	}
 }
 

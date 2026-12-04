@@ -27,15 +27,14 @@ IrCameraWorkerMLX90640::IrCameraWorkerMLX90640(uint8_t i2cAddr, uint16_t m, uint
 	, mSensorWidth(n)
 	, mFrameBuffer(FRAME_SIZE)
 	, mImage(IMG_SIZE)
+	, mParams()
 	, mState("Ir Camera worker")
 {
 	mSensorProcessBuffer.resize(mSensorHeight * mSensorWidth);
 	mSensorData.resize(mSensorHeight * mSensorWidth);
 }
 
-IrCameraWorkerMLX90640::~IrCameraWorkerMLX90640()
-{
-}
+IrCameraWorkerMLX90640::~IrCameraWorkerMLX90640() = default;
 
 void IrCameraWorkerMLX90640::init()
 {
@@ -114,23 +113,23 @@ void IrCameraWorkerMLX90640::processFrame()
 		0xffff00};
 
 	for (auto chunkI = 0u, i = 0u; chunkI < mSensorHeight; ++chunkI) {
-		auto hChunkDivMod = std::ldiv(IMG_HEIGHT - i, mSensorHeight - chunkI);
+		auto hChunkDivMod = std::ldiv(static_cast<long>(IMG_HEIGHT - i), static_cast<long>(mSensorHeight - chunkI));
 		auto nextChunkIStart = i + hChunkDivMod.quot;
 		nextChunkIStart += (hChunkDivMod.rem) ? 1 : 0;
 
 		for (; i < nextChunkIStart; ++i) {
 			for (auto chunkJ = 0u, j = 0u; chunkJ < mSensorWidth; ++chunkJ) {
-				auto wChunkDivMod = std::ldiv(IMG_WIDTH - j, mSensorWidth - chunkJ);
+				auto wChunkDivMod = std::ldiv(static_cast<long>(IMG_WIDTH - j), static_cast<long>(mSensorWidth - chunkJ));
 				auto nextChunkJStart = j + wChunkDivMod.quot;
 				nextChunkJStart += (wChunkDivMod.rem) ? 1 : 0;
 
 				for (; j < nextChunkJStart; ++j) {
-					auto index = i * IMG_WIDTH + j;
+					auto index = static_cast<int>(i * IMG_WIDTH + j);
 					auto val = mFrameBuffer[index];
 					auto param = mParams.offset[index];
 					auto pixel = static_cast<int16_t>(val) - static_cast<int16_t>(param);
-					mSensorProcessBuffer[chunkI * mSensorWidth + chunkJ] += pixel;
-					auto &out = mImage[index];
+					mSensorProcessBuffer[static_cast<int>(chunkI * mSensorWidth + chunkJ)] += pixel;
+					auto &out = mImage[static_cast<int>(index)];
 					if (pixel < -256) {
 						out = 0x000000;
 						continue;
@@ -146,8 +145,8 @@ void IrCameraWorkerMLX90640::processFrame()
 	}
 	Q_EMIT newImage(mImage);
 
-	auto heightsDivMod = std::div(IMG_HEIGHT, mSensorHeight);
-	auto widthsDivMod = std::div(IMG_WIDTH, mSensorWidth);
+	auto heightsDivMod = std::div(static_cast<int>(IMG_HEIGHT), static_cast<int>(mSensorHeight));
+	auto widthsDivMod = std::div(static_cast<int>(IMG_WIDTH), static_cast<int>(mSensorWidth));
 	for (auto i = 0; i < mSensorHeight; ++i) {
 		auto hCount = heightsDivMod.quot;
 		hCount += (i < heightsDivMod.rem) ? 1 : 0;
@@ -158,7 +157,7 @@ void IrCameraWorkerMLX90640::processFrame()
 			auto &in = mSensorProcessBuffer[index];
 			const auto avg = in / (hCount * wCount);
 			static constexpr std::array<int16_t, 6> temp = {-120, -80, -20, 20, 90, 200};
-			mSensorData[index] = std::lower_bound(temp.begin(), temp.end(), avg) - temp.begin();
+			mSensorData[index] = static_cast<int32_t>(std::lower_bound(temp.begin(), temp.end(), avg) - temp.begin());
 			// Probably faster: mSensorData[index] = std::find_if(temp.begin(), temp.end(), [avg](auto x) { return x >= avg; }) - temp.begin();
 			in = 0;
 		}

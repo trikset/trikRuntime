@@ -78,6 +78,7 @@ TrikPythonRunner::~TrikPythonRunner()
 	}
 }
 
+// NOLINTNEXTLINE(google-default-arguments)
 void TrikPythonRunner::run(const QString &script, const QString &fileName)
 {
 	QFileInfo scriptFile = QFileInfo(fileName);

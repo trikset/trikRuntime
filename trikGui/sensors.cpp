@@ -72,9 +72,7 @@ Sensors::Sensors(trikControl::BrickInterface &brick, const QStringList &ports, S
 	mTimer.start();
 }
 
-Sensors::~Sensors()
-{
-}
+Sensors::~Sensors() = default;
 
 AbstractIndicator *Sensors::produceIndicator(const QString &port, SensorType sensorType)
 {
@@ -95,7 +93,7 @@ AbstractIndicator *Sensors::produceIndicator(const QString &port, SensorType sen
 		return new PwmCaptureIndicator(port, *mBrick.pwmCapture(port), this);
 	}
 	case SensorType::Camera: {
-		Camera *camera = new Camera(mBrick);
+		auto *camera = new Camera(mBrick);
 		mEngine->addImageProvider("cameraImageProvider", camera);
 		return camera;
 	}
@@ -111,26 +109,26 @@ AbstractIndicator *Sensors::produceIndicatorMock(const QString &port, SensorType
 {
 	switch (sensorType) {
 	case SensorType::Sensors: {
-		SensorMock *sensorMock = new SensorMock(this);
+		auto *sensorMock = new SensorMock(this);
 		return new SensorIndicator(port, *sensorMock, this);
 	}
 	case SensorType::Encoder: {
-		EncoderMock *encoderMock = new EncoderMock(this);
+		auto *encoderMock = new EncoderMock(this);
 		return new EncoderIndicator(port, *encoderMock, this);
 	}
 	case SensorType::Gyroscope: {
-		GyroscopeMock *gyroscopeMock = new GyroscopeMock(this);
+		auto *gyroscopeMock = new GyroscopeMock(this);
 		return new GyroscopeIndicator(gyroscopeMock, this);
 	}
 	case SensorType::Accelerometer: {
-		AccelerometerMock *accelerometerMock = new AccelerometerMock(this);
+		auto *accelerometerMock = new AccelerometerMock(this);
 		return new Accelerometer(accelerometerMock, this);
 	}
 	case SensorType::PwmCapture: {
 		return new PwmCaptureIndicator(port, *mBrick.pwmCapture(port), this);
 	}
 	case SensorType::Camera: {
-		Camera *camera = new Camera(mBrick);
+		auto *camera = new Camera(mBrick);
 		mEngine->addImageProvider("cameraImageProvider", camera);
 		return camera;
 	}

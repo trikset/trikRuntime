@@ -14,17 +14,19 @@
 
 #include "eventDeviceWorker.h"
 
+#include <utility>
+
 #include <QtCore/QThread>
 
 #include <trikKernel/timeVal.h>
 
 using namespace trikControl;
 
-EventDeviceWorker::EventDeviceWorker(const QString &deviceFilePath, DeviceState &state,
+EventDeviceWorker::EventDeviceWorker(QString deviceFilePath, DeviceState &state,
 	const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mState(state)
 	, mHardwareAbstraction(hardwareAbstraction)
-	, mEventFileName(deviceFilePath)
+	, mEventFileName(std::move(deviceFilePath))
 {
 	mState.start();
 }
@@ -42,5 +44,5 @@ void EventDeviceWorker::init()
 
 void EventDeviceWorker::onNewEvent(int eventType, int code, int value, const trikKernel::TimeVal &eventTime)
 {
-	Q_EMIT newEvent(eventType, code, value, eventTime.packedUInt32());
+	Q_EMIT newEvent(eventType, code, value, static_cast<int>(eventTime.packedUInt32()));
 }

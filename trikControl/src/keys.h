@@ -56,7 +56,7 @@ public Q_SLOTS:
 
 	bool isPressed(int code) override;
 
-	int buttonCode(bool wait = true) override;
+	int buttonCode(bool wait) override;
 
 Q_SIGNALS:
 	/// Emitted when a button's state changed.

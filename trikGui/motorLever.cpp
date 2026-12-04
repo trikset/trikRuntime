@@ -19,7 +19,7 @@
 
 using namespace trikGui;
 
-MotorLever::MotorLever(const QString &port, trikControl::MotorInterface &motor, QObject *parent)
+MotorLever::MotorLever(QString port, trikControl::MotorInterface &motor, QObject *parent)
 	: QObject(parent)
 	, mMotor(motor)
 	, mIsOn(false)
@@ -27,7 +27,7 @@ MotorLever::MotorLever(const QString &port, trikControl::MotorInterface &motor, 
 	, mMinPower(motor.minControl())
 	, mPowerStep(10)
 	, mPower(0)
-	, mNameLabel(port)
+	, mNameLabel(std::move(port))
 {
 	mMotor.powerOff();
 }
@@ -42,19 +42,19 @@ QString MotorLever::nameLabel()
 	return mNameLabel;
 }
 
-int MotorLever::maxPower()
+int MotorLever::maxPower() const
 {
 	return mMaxPower;
 }
-int MotorLever::minPower()
+int MotorLever::minPower() const
 {
 	return mMinPower;
 }
-int MotorLever::powerStep()
+int MotorLever::powerStep() const
 {
 	return mPowerStep;
 }
-int MotorLever::power()
+int MotorLever::power() const
 {
 	return mPower;
 }
@@ -85,7 +85,7 @@ void MotorLever::setIsOn(bool isOn)
 	Q_EMIT isOnChanged();
 }
 
-bool MotorLever::isOn()
+bool MotorLever::isOn() const
 {
 	return mIsOn;
 }

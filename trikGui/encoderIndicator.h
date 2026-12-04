@@ -36,7 +36,7 @@ public:
 	/// @param port - port to which sensor is plugged.
 	/// @param encoder - encoder which we will read.
 	/// @param parent - parent of this widget in Qt widget parent-child system.
-	EncoderIndicator(const QString &port, trikControl::EncoderInterface &encoder, QObject *parent = nullptr);
+	EncoderIndicator(QString port, trikControl::EncoderInterface &encoder, QObject *parent = nullptr);
 
 public Q_SLOTS:
 	void renew() override;
@@ -46,7 +46,7 @@ private:
 	int mValue;
 	QString mNameLabel;
 	QString nameLabel();
-	int value();
+	int value() const;
 Q_SIGNALS:
 	/// Emitted when value changed
 	void valueChanged();

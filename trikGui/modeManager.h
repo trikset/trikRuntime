@@ -28,7 +28,7 @@ public:
 	/// Reads settings and stores current mode. Does NOT touch the engine.
 	/// Call engine->rootContext()->setContextProperty("ThemeMode", ModeManager::getCurrentMode()) after this.
 	static void initMode();
-	Q_INVOKABLE void switchMode(QString mode);
+	Q_INVOKABLE void switchMode(const QString &mode);
 	Q_INVOKABLE void setQmlParent(QObject *parent);
 	Q_INVOKABLE static QString getCurrentMode();
 

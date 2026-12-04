@@ -38,7 +38,7 @@ class DspSensorHelper final
 {
 public:
 	/// Records the sensor identity and the DSP algorithm it drives.
-	DspSensorHelper(const QString &name, const trikKernel::Configurer &configurer, const QString &port,
+	DspSensorHelper(const QString &name, const trikKernel::Configurer &configurer, QString port,
 		trikDsp::Algorithm algo);
 
 	trikDsp::Algorithm algorithm() const

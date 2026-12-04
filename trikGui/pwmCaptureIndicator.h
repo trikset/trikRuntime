@@ -39,7 +39,7 @@ public:
 	/// @param port - port to which PWM input is plugged.
 	/// @param pwmCapture - PWM duty value which we will read.
 	/// @param parent - parent of this widget in Qt widget parent-child system.
-	PwmCaptureIndicator(const QString &port, trikControl::PwmCaptureInterface &pwmCapture,
+	PwmCaptureIndicator(QString port, trikControl::PwmCaptureInterface &pwmCapture,
 		QObject *parent = nullptr);
 
 public Q_SLOTS:
@@ -51,10 +51,10 @@ private:
 	long mMaxValue;
 	long mValue;
 	QString mNameLabel;
-	QString nameLabel();
-	long maxValue();
-	long minValue();
-	long value();
+	QString nameLabel() const;
+	long maxValue() const;
+	long minValue() const;
+	long value() const;
 Q_SIGNALS:
 	/// Emitted when value changed
 	void valueChanged();

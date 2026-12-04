@@ -60,16 +60,14 @@ PwmCapture::PwmCapture(const QString &port, const trikKernel::Configurer &config
 		mK = 0;
 		mB = 0;
 	} else {
-		mK = static_cast<qreal>(mMaxValueScaled - mMinValueScaled) / (mMaxValue - mMinValue);
-		mB = mMinValueScaled - mK * mMinValue;
+		mK = static_cast<qreal>(mMaxValueScaled - mMinValueScaled) / static_cast<qreal>(mMaxValue - mMinValue);
+		mB = static_cast<qreal>(mMinValueScaled) - mK * static_cast<qreal>(mMinValue);
 	}
 
 	mState.ready();
 }
 
-PwmCapture::~PwmCapture()
-{
-}
+PwmCapture::~PwmCapture() = default;
 
 PwmCapture::Status PwmCapture::status() const
 {
@@ -98,7 +96,7 @@ long PwmCapture::duty()
 	long data = dutyRaw();
 
 	long result = std::min(mMaxValue, std::max(mMinValue, data));
-	result = mK * result + mB;
+	result = static_cast<long>(mK * static_cast<qreal>(result) + mB);
 
 	return result;
 }

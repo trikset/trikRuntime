@@ -33,7 +33,7 @@ public:
 	/// Constructor.
 	/// @param guiThread - GUI thread of an application.
 	/// @param mediaPath - path to the directory with media files (it is expected to be ending with "/").
-	explicit Display(const QString &mediaPath);
+	explicit Display(QString mediaPath);
 
 	~Display() override;
 

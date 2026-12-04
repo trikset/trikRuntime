@@ -32,7 +32,7 @@ public:
 	/// Constructor.
 	/// @param fileName - file name (with path, relative or absolute) of an event file.
 	/// @param thread - background thread where all socket events will be processed.
-	TrikEventFile(const QString &fileName);
+	TrikEventFile(QString fileName);
 	~TrikEventFile() override
 	{
 	}

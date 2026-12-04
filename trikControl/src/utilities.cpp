@@ -58,13 +58,13 @@ QImage Utilities::imageFromBytes(const QVector<int32_t> &array, int width, int h
 	}
 
 	if (!formattedData) {
-		return QImage();
+		return {};
 	} else {
 		static auto cleanUp = [](void *p) {
 			if (p)
 				delete[] (static_cast<decltype(formattedData)>(p));
 		};
-		return QImage(formattedData, width, height, fmt, cleanUp, formattedData);
+		return {formattedData, width, height, fmt, cleanUp, formattedData};
 	}
 }
 
