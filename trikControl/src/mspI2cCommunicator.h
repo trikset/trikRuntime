@@ -37,8 +37,8 @@ public:
 	/// @param configurer - contains preparsed XML configuration.
 	MspI2cCommunicator(const trikKernel::Configurer &configurer, trikHal::MspI2cInterface &i2c);
 
-	MspI2cCommunicator(const trikKernel::Configurer &configurer, trikHal::MspI2cInterface &i2c
-				, uint8_t bus, uint8_t deviceId);
+	MspI2cCommunicator(const trikKernel::Configurer &configurer, trikHal::MspI2cInterface &i2c, uint8_t bus,
+		uint8_t deviceId);
 
 	~MspI2cCommunicator() override;
 

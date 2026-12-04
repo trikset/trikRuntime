@@ -28,35 +28,52 @@ namespace trikDsp {
 inline Algorithm fromDspAlgo(enum trik_cv_algorithm a)
 {
 	switch (a) {
-	case TRIK_CV_ALGORITHM_MOTION_SENSOR:     return Algorithm::Motion;
-	case TRIK_CV_ALGORITHM_EDGE_LINE_SENSOR:  return Algorithm::EdgeLine;
-	case TRIK_CV_ALGORITHM_LINE_SENSOR:       return Algorithm::Line;
-	case TRIK_CV_ALGORITHM_OBJECT_SENSOR:     return Algorithm::Object;
-	case TRIK_CV_ALGORITHM_MXN_SENSOR:        return Algorithm::Mxn;
-	case TRIK_CV_ALGORITHM_JPEG_ENCODER:      return Algorithm::Jpeg;
-	default:                                  return Algorithm::None;
+	case TRIK_CV_ALGORITHM_MOTION_SENSOR:
+		return Algorithm::Motion;
+	case TRIK_CV_ALGORITHM_EDGE_LINE_SENSOR:
+		return Algorithm::EdgeLine;
+	case TRIK_CV_ALGORITHM_LINE_SENSOR:
+		return Algorithm::Line;
+	case TRIK_CV_ALGORITHM_OBJECT_SENSOR:
+		return Algorithm::Object;
+	case TRIK_CV_ALGORITHM_MXN_SENSOR:
+		return Algorithm::Mxn;
+	case TRIK_CV_ALGORITHM_JPEG_ENCODER:
+		return Algorithm::Jpeg;
+	default:
+		return Algorithm::None;
 	}
 }
 
 inline enum trik_cv_algorithm toDspAlgo(Algorithm a)
 {
 	switch (a) {
-	case Algorithm::Motion:   return TRIK_CV_ALGORITHM_MOTION_SENSOR;
-	case Algorithm::EdgeLine: return TRIK_CV_ALGORITHM_EDGE_LINE_SENSOR;
-	case Algorithm::Line:     return TRIK_CV_ALGORITHM_LINE_SENSOR;
-	case Algorithm::Object:   return TRIK_CV_ALGORITHM_OBJECT_SENSOR;
-	case Algorithm::Mxn:      return TRIK_CV_ALGORITHM_MXN_SENSOR;
-	case Algorithm::Jpeg:     return TRIK_CV_ALGORITHM_JPEG_ENCODER;
-	default:                  return TRIK_CV_ALGORITHM_NONE;
+	case Algorithm::Motion:
+		return TRIK_CV_ALGORITHM_MOTION_SENSOR;
+	case Algorithm::EdgeLine:
+		return TRIK_CV_ALGORITHM_EDGE_LINE_SENSOR;
+	case Algorithm::Line:
+		return TRIK_CV_ALGORITHM_LINE_SENSOR;
+	case Algorithm::Object:
+		return TRIK_CV_ALGORITHM_OBJECT_SENSOR;
+	case Algorithm::Mxn:
+		return TRIK_CV_ALGORITHM_MXN_SENSOR;
+	case Algorithm::Jpeg:
+		return TRIK_CV_ALGORITHM_JPEG_ENCODER;
+	default:
+		return TRIK_CV_ALGORITHM_NONE;
 	}
 }
 
 inline enum VideoFormat toDspVideoFormat(PixelFormat fmt)
 {
 	switch (fmt) {
-	case PixelFormat::Nv16: return NV16;
-	case PixelFormat::Yuyv: return YUV422;
-	default:                return Unknown;
+	case PixelFormat::Nv16:
+		return NV16;
+	case PixelFormat::Yuyv:
+		return YUV422;
+	default:
+		return Unknown;
 	}
 }
 

@@ -22,7 +22,9 @@
 #include "colorSensorInterface.h"
 #include "dspSensorBase.h"
 
-namespace trikKernel { class Configurer; }
+namespace trikKernel {
+class Configurer;
+}
 
 namespace trikControl {
 
@@ -63,4 +65,3 @@ private:
 };
 
 }
-

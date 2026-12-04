@@ -41,11 +41,12 @@ public:
 	QString getDefaultOrException(QString *defaultValue, const QString &error) const;
 
 	/// Returns value of given attribute of a device on given port.
-	QString attributeByPort(const QString &port, const QString &attributeName, QString *defaultValue = nullptr) const;
+	QString attributeByPort(const QString &port, const QString &attributeName,
+		QString *defaultValue = nullptr) const;
 
 	/// Returns value of given attribute of a child device on given port.
-	QString childAttributeByPort(const QString &port, const QString &childDeviceClass,
-					const QString &attributeName, QString *defaultValue = nullptr) const;
+	QString childAttributeByPort(const QString &port, const QString &childDeviceClass, const QString &attributeName,
+		QString *defaultValue = nullptr) const;
 
 	/// Returns true if device is enabled in current configuration (either explicitly enabled in model configuration
 	/// or can not be disabled at all).
@@ -104,8 +105,8 @@ private:
 	void parseAdditionalConfigurations(const QDomElement &element);
 	void parseModelConfig(const QDomElement &element);
 	QList<QDomElement> parseDeviceClassChildList(const QDomElement &element);
-	QString attribute(const QString &port, const QString &deviceType,
-				const QString &attributeName, QString *defaultValue = nullptr) const;
+	QString attribute(const QString &port, const QString &deviceType, const QString &attributeName,
+		QString *defaultValue = nullptr) const;
 
 	QStringList mInitScripts;
 

@@ -47,8 +47,8 @@ void Frame::release() noexcept
 		if (mToken->refs.fetch_sub(1, std::memory_order_acq_rel) == 1) {
 			auto *owner = mOwner.get();
 			if (owner && mToken->entryId >= 0) {
-				QMetaObject::invokeMethod(owner, [owner,
-					id = mToken->entryId, idx = mToken->bufferIdx]() {
+				QMetaObject::invokeMethod(owner,
+					[owner, id = mToken->entryId, idx = mToken->bufferIdx]() {
 					owner->returnBufferToDriverById(id, idx);
 				}, Qt::QueuedConnection);
 			}

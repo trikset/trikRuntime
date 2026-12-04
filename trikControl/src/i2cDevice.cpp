@@ -19,8 +19,7 @@
 
 using namespace trikControl;
 
-I2cDevice::I2cDevice(const trikKernel::Configurer &configurer,
-		     trikHal::MspI2cInterface *i2c, int bus, int address)
+I2cDevice::I2cDevice(const trikKernel::Configurer &configurer, trikHal::MspI2cInterface *i2c, int bus, int address)
 	: mState("I2cDevice")
 	, mInterface(i2c)
 	, mCommunicator(new MspI2cCommunicator(configurer, *i2c, bus, address))
@@ -28,8 +27,8 @@ I2cDevice::I2cDevice(const trikKernel::Configurer &configurer,
 	mState.ready();
 }
 
-I2cDevice::~I2cDevice() {
-
+I2cDevice::~I2cDevice()
+{
 }
 
 I2cDevice::Status I2cDevice::status() const
@@ -61,7 +60,8 @@ int I2cDevice::send(int reg, int value, const QString &mode)
 	return -1;
 }
 
-int I2cDevice::read(int reg, const QString &mode) {
+int I2cDevice::read(int reg, const QString &mode)
+{
 	QByteArray command;
 
 	command.append(static_cast<char>(reg & 0xFF));
@@ -78,7 +78,8 @@ int I2cDevice::read(int reg, const QString &mode) {
 	return mCommunicator->read(command);
 }
 
-QVector<uint8_t> I2cDevice::readX(int reg, int size) {
+QVector<uint8_t> I2cDevice::readX(int reg, int size)
+{
 	QByteArray command;
 
 	command.append(static_cast<char>(reg & 0xFF));

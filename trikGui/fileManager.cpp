@@ -28,7 +28,8 @@
 using namespace trikGui;
 
 FileManager::FileManager(Controller &controller, SystemSettings::FileManagerRootType fileManagerRoot, QObject *parent)
-	: QAbstractListModel(parent), mController(controller)
+	: QAbstractListModel(parent)
+	, mController(controller)
 {
 	QDir dir(trikKernel::Paths::userScriptsPath());
 
@@ -51,7 +52,9 @@ FileManager::FileManager(Controller &controller, SystemSettings::FileManagerRoot
 	loadCurrentDir();
 }
 
-FileManager::~FileManager() {}
+FileManager::~FileManager()
+{
+}
 
 int FileManager::rowCount(const QModelIndex &parent) const
 {
@@ -178,4 +181,7 @@ void FileManager::loadCurrentDir()
 	Q_EMIT currentPathChanged();
 }
 
-void FileManager::setQmlParent(QObject *parent) { setParent(parent); }
+void FileManager::setQmlParent(QObject *parent)
+{
+	setParent(parent);
+}

@@ -36,9 +36,9 @@ class RangeSensorWorker : public QObject
 public:
 	/// Constructor.
 	/// @param eventFile - event file for this sensor.
-	RangeSensorWorker(const QString &eventFile, DeviceState &state
-			, const trikHal::HardwareAbstractionInterface &hardwareAbstraction
-			, int minValue, int maxValue, const QString &filterName);
+	RangeSensorWorker(const QString &eventFile, DeviceState &state,
+		const trikHal::HardwareAbstractionInterface &hardwareAbstraction, int minValue, int maxValue,
+		const QString &filterName);
 
 	~RangeSensorWorker() override;
 

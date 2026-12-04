@@ -34,7 +34,10 @@ using namespace trikWiFi;
 static const int connectionTimeout = 5000;
 
 WiFiClient::WiFiClient(TrikWiFi &trikWiFi, QObject *parent)
-	: QAbstractListModel(parent), mWiFi(trikWiFi), mConnectionState(ConnectionState::NotConnected) {
+	: QAbstractListModel(parent)
+	, mWiFi(trikWiFi)
+	, mConnectionState(ConnectionState::NotConnected)
+{
 	qmlRegisterUncreatableType<WiFiClient>("WiFiClient", 1, 0, "ConnectionState", "Enum is not a type");
 	connect(&mWiFi, &TrikWiFi::scanFinished, this, &WiFiClient::onNetworksInfoUpdated);
 	connect(&mWiFi, &TrikWiFi::connected, this, &WiFiClient::onConnected);
@@ -50,22 +53,29 @@ WiFiClient::WiFiClient(TrikWiFi &trikWiFi, QObject *parent)
 	connect(&mConnectionTimeoutTimer, &QTimer::timeout, this, &WiFiClient::onConnectionTimeout);
 }
 
-WiFiClient::~WiFiClient() {}
+WiFiClient::~WiFiClient()
+{
+}
 
-void WiFiClient::setQmlParent(QObject *parent) { setParent(parent); }
+void WiFiClient::setQmlParent(QObject *parent)
+{
+	setParent(parent);
+}
 
-void WiFiClient::scanWiFi() {
+void WiFiClient::scanWiFi()
+{
 	mWiFi.statusRequest();
 	mWiFi.scanRequest();
 }
 
-void WiFiClient::onNetworksInfoUpdated() {
+void WiFiClient::onNetworksInfoUpdated()
+{
 	Q_EMIT beginResetModel();
 	mAvailableNetworks.clear();
 
 	mNetworks.clear();
 	for (const ScanResult &result : mWiFi.scanResult()) {
-		NetworkInfo network{result.ssid, result.known, result.security};
+		NetworkInfo network {result.ssid, result.known, result.security};
 		/// If two networks have the same ssid, only last one will be
 		/// shown. Some routers boadcast ssids on different channels
 		/// and they will be shown as different networks if we do not
@@ -85,13 +95,15 @@ void WiFiClient::onNetworksInfoUpdated() {
 	Q_EMIT endResetModel();
 }
 
-void WiFiClient::onConnected() {
+void WiFiClient::onConnected()
+{
 	mConnectionTimeoutTimer.stop();
 	const trikWiFi::Status connectionStatus = mWiFi.statusResult();
 	setConnectionStatus(ConnectionState::Connected, connectionStatus.ipAddress, connectionStatus.ssid);
 }
 
-void WiFiClient::onDisconnected(DisconnectReason reason) {
+void WiFiClient::onDisconnected(DisconnectReason reason)
+{
 
 	if (reason == DisconnectReason::unplanned) {
 		// Maybe disconnect was caused by network going out of range, so
@@ -103,26 +115,33 @@ void WiFiClient::onDisconnected(DisconnectReason reason) {
 	// Anyway, we are disconnected, so if we are already connecting, we will
 	// probably be connected sometime, in other cases we shall report
 	// disconnect.
-	setConnectionStatus(
-		mConnectionState == ConnectionState::Connecting ? mConnectionState : ConnectionState::NotConnected, "", "");
+	setConnectionStatus(mConnectionState == ConnectionState::Connecting ? mConnectionState
+									    : ConnectionState::NotConnected,
+		"", "");
 }
 
-void WiFiClient::onStatusUpdated() {
+void WiFiClient::onStatusUpdated()
+{
 	const trikWiFi::Status connectionStatus = mWiFi.statusResult();
 	setConnectionStatus(connectionStatus.connected ? ConnectionState::Connected : ConnectionState::NotConnected,
-				connectionStatus.ipAddress, connectionStatus.ssid);
+		connectionStatus.ipAddress, connectionStatus.ssid);
 }
 
-void WiFiClient::onError(const QString &message) {
+void WiFiClient::onError(const QString &message)
+{
 	QLOG_ERROR() << message;
 	if (message == "statusRequest") {
 		setConnectionStatus(ConnectionState::Errored, "", "");
 	}
 }
 
-void WiFiClient::onConnectionTimeout() { setConnectionStatus(ConnectionState::Errored, "", ""); }
+void WiFiClient::onConnectionTimeout()
+{
+	setConnectionStatus(ConnectionState::Errored, "", "");
+}
 
-void WiFiClient::setConnectionStatus(ConnectionState state, const QString &ip, const QString &ssid) {
+void WiFiClient::setConnectionStatus(ConnectionState state, const QString &ip, const QString &ssid)
+{
 	mConnectionState = state;
 	mCurrentSsid = "";
 
@@ -134,7 +153,8 @@ void WiFiClient::setConnectionStatus(ConnectionState state, const QString &ip, c
 	Q_EMIT currentSsidChanged();
 }
 
-void WiFiClient::connectToSelectedNetwork(QString ssid) {
+void WiFiClient::connectToSelectedNetwork(QString ssid)
+{
 	if (ssid == mCurrentSsid) {
 		return;
 	}
@@ -156,26 +176,40 @@ void WiFiClient::connectToSelectedNetwork(QString ssid) {
 	}
 }
 
-int WiFiClient::rowCount(const QModelIndex &parent) const {
+int WiFiClient::rowCount(const QModelIndex &parent) const
+{
 	if (parent.isValid()) {
 		return -1;
 	}
 	return mAvailableNetworks.size();
 }
 
-QVariant WiFiClient::data(const QModelIndex &index, int role) const {
+QVariant WiFiClient::data(const QModelIndex &index, int role) const
+{
 	if (!index.isValid() || role != Qt::DisplayRole) {
 		return {};
 	}
 
-	const int index_row{static_cast<int>(index.row())};
+	const int index_row {static_cast<int>(index.row())};
 	return QVariant::fromValue(mAvailableNetworks[index_row]);
 }
 
-QVector<trikGui::NetworkInfo> WiFiClient::availableNetworks() { return mAvailableNetworks; }
+QVector<trikGui::NetworkInfo> WiFiClient::availableNetworks()
+{
+	return mAvailableNetworks;
+}
 
-WiFiClient::ConnectionState WiFiClient::connectionState() { return mConnectionState; }
+WiFiClient::ConnectionState WiFiClient::connectionState()
+{
+	return mConnectionState;
+}
 
-QString WiFiClient::currentSsid() { return mCurrentSsid; }
+QString WiFiClient::currentSsid()
+{
+	return mCurrentSsid;
+}
 
-QString WiFiClient::ipValue() { return mIpValue; }
+QString WiFiClient::ipValue()
+{
+	return mIpValue;
+}

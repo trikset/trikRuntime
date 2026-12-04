@@ -35,8 +35,7 @@ TrikGuiApplication::TrikGuiApplication(int &argc, char **argv)
 
 static bool isTrikPowerOffKey(const QKeyEvent *ke)
 {
-	return ke->key() == Qt::Key_PowerOff
-		|| (ke->key() == Qt::Key_W && (ke->modifiers() & Qt::ControlModifier));
+	return ke->key() == Qt::Key_PowerOff || (ke->key() == Qt::Key_W && (ke->modifiers() & Qt::ControlModifier));
 }
 
 bool TrikGuiApplication::eventFilter(QObject *obj, QEvent *event)

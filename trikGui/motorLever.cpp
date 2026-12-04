@@ -20,21 +20,47 @@
 using namespace trikGui;
 
 MotorLever::MotorLever(const QString &port, trikControl::MotorInterface &motor, QObject *parent)
-	: QObject(parent), mMotor(motor), mIsOn(false), mMaxPower(motor.maxControl()), mMinPower(motor.minControl()),
-	  mPowerStep(10), mPower(0), mNameLabel(port) {
+	: QObject(parent)
+	, mMotor(motor)
+	, mIsOn(false)
+	, mMaxPower(motor.maxControl())
+	, mMinPower(motor.minControl())
+	, mPowerStep(10)
+	, mPower(0)
+	, mNameLabel(port)
+{
 	mMotor.powerOff();
 }
 
-MotorLever::~MotorLever() { mMotor.powerOff(); }
+MotorLever::~MotorLever()
+{
+	mMotor.powerOff();
+}
 
-QString MotorLever::nameLabel() { return mNameLabel; }
+QString MotorLever::nameLabel()
+{
+	return mNameLabel;
+}
 
-int MotorLever::maxPower() { return mMaxPower; }
-int MotorLever::minPower() { return mMinPower; }
-int MotorLever::powerStep() { return mPowerStep; }
-int MotorLever::power() { return mPower; }
+int MotorLever::maxPower()
+{
+	return mMaxPower;
+}
+int MotorLever::minPower()
+{
+	return mMinPower;
+}
+int MotorLever::powerStep()
+{
+	return mPowerStep;
+}
+int MotorLever::power()
+{
+	return mPower;
+}
 
-void MotorLever::setPower(int power) {
+void MotorLever::setPower(int power)
+{
 
 	if (power > mMaxPower || power < mMinPower) {
 		return;
@@ -48,7 +74,8 @@ void MotorLever::setPower(int power) {
 	Q_EMIT powerChanged();
 }
 
-void MotorLever::setIsOn(bool isOn) {
+void MotorLever::setIsOn(bool isOn)
+{
 	mIsOn = isOn;
 	if (mIsOn) {
 		mMotor.setPower(mPower);
@@ -58,4 +85,7 @@ void MotorLever::setIsOn(bool isOn) {
 	Q_EMIT isOnChanged();
 }
 
-bool MotorLever::isOn() { return mIsOn; }
+bool MotorLever::isOn()
+{
+	return mIsOn;
+}

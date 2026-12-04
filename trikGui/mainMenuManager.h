@@ -30,7 +30,8 @@ class MainMenuManager : public QObject
 	QML_UNCREATABLE("Use MainMenuManager singleton")
 public:
 	/// Constructor
-	explicit MainMenuManager(const QString &configPath, QQmlApplicationEngine *engine, TrikGuiApplication *trikGuiApp);
+	explicit MainMenuManager(const QString &configPath, QQmlApplicationEngine *engine,
+		TrikGuiApplication *trikGuiApp);
 	~MainMenuManager() override;
 	enum class AppType {
 		Files,
@@ -47,7 +48,10 @@ public:
 	Q_ENUM(AppType)
 	Q_INVOKABLE void createApp(AppType appType);
 
-	trikControl::BrickInterface &brick() { return mController.brick(); }
+	trikControl::BrickInterface &brick()
+	{
+		return mController.brick();
+	}
 
 private Q_SLOTS:
 	void changeFileManagerRoot(SystemSettings::FileManagerRootType const &path);

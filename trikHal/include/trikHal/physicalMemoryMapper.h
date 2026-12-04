@@ -37,14 +37,26 @@ public:
 	void reset();
 
 	/// Usable pointer (page-offset into the mapped region), or nullptr.
-	uint8_t *data() const { return mData; }
+	uint8_t *data() const
+	{
+		return mData;
+	}
 	/// Page-aligned mmap base.
-	void *base() const { return mBase; }
+	void *base() const
+	{
+		return mBase;
+	}
 	/// Total mapped length in bytes.
-	size_t length() const { return mLength; }
+	size_t length() const
+	{
+		return mLength;
+	}
 
 	/// Whether the mapping succeeded.
-	explicit operator bool() const { return mData != nullptr; }
+	explicit operator bool() const
+	{
+		return mData != nullptr;
+	}
 
 private:
 	friend TRIKHAL_EXPORT MappedMemory mapPhysicalMemory(uintptr_t physAddr, size_t length);

@@ -49,7 +49,7 @@ private:
 	QString mProgramName;
 	QString mError;
 	Controller &mController;
-	int mScriptId{-1};
+	int mScriptId {-1};
 Q_SIGNALS:
 	/// Emitted when it is necessary to show the widget of running script
 	void showRunningCodeComponent(const QString &programName);

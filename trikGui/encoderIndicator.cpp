@@ -21,12 +21,24 @@
 using namespace trikGui;
 
 EncoderIndicator::EncoderIndicator(const QString &port, trikControl::EncoderInterface &encoder, QObject *parent)
-	: AbstractIndicator(parent), mEncoder(encoder), mValue(0), mNameLabel(port) {}
+	: AbstractIndicator(parent)
+	, mEncoder(encoder)
+	, mValue(0)
+	, mNameLabel(port)
+{
+}
 
-void EncoderIndicator::renew() {
+void EncoderIndicator::renew()
+{
 	mValue = mEncoder.read();
 	Q_EMIT valueChanged();
 }
 
-int EncoderIndicator::value() { return mValue; }
-QString EncoderIndicator::nameLabel() { return mNameLabel; }
+int EncoderIndicator::value()
+{
+	return mValue;
+}
+QString EncoderIndicator::nameLabel()
+{
+	return mNameLabel;
+}

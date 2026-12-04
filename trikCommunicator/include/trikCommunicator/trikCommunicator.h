@@ -48,9 +48,7 @@ public:
 	/// Constructor that creates its own instance of a script runner.
 	/// @param brick - reference to robot brick.
 	/// @param mailbox - mailbox object used to communicate with other robots.
-	TrikCommunicator(trikControl::BrickInterface &brick
-			, trikNetwork::MailboxInterface * mailbox
-			);
+	TrikCommunicator(trikControl::BrickInterface &brick, trikNetwork::MailboxInterface *mailbox);
 
 	/// Constructor that accepts external script runner and issues commands to it.
 	/// @param runner - script runner that shall be used to execute commands.
@@ -65,8 +63,8 @@ Q_SIGNALS:
 	void stopCommandReceived();
 
 private:
-	TrikCommunicator(const trikKernel::DifferentOwnerPointer<trikScriptRunner::TrikScriptRunner> &runner
-			, const QString &configVersion);
+	TrikCommunicator(const trikKernel::DifferentOwnerPointer<trikScriptRunner::TrikScriptRunner> &runner,
+		const QString &configVersion);
 
 	Connection *connectionFactory();
 

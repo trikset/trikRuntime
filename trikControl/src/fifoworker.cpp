@@ -17,8 +17,8 @@
 
 #include "fifoworker.h"
 
-trikControl::FifoWorker::FifoWorker(const QString &fileName
-	, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+trikControl::FifoWorker::FifoWorker(const QString &fileName,
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mFifoFileName(fileName)
 	, mHardwareAbstraction(hardwareAbstraction)
 	, mState("Fifo on '" + fileName + "'")

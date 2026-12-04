@@ -25,24 +25,24 @@
 namespace trikNetwork {
 
 /// Connection protocol variants.
-enum class Protocol
-{
+enum class Protocol {
 	/// Message is in form "<data length in bytes>:<data>".
 	messageLength
 
 	/// Message is in form "<data>\n".
-	, endOfLineSeparator
+	,
+	endOfLineSeparator
 };
 
 /// Heartbeat protocol option.
-enum class Heartbeat
-{
+enum class Heartbeat {
 	/// Wait for a packet every N milliseconds, if none is received, assume connection lost and close socket.
 	use
 
 	/// Do not use heartbeat, keep socket open until TCP protocol detects disconnect (which may take a while,
 	/// so we will not be able to detect hardware network failures).
-	, dontUse
+	,
+	dontUse
 };
 
 /// Abstract class that serves one client of TrikServer. Meant to work in separate thread. Creates its own socket and
@@ -81,7 +81,7 @@ public:
 	Q_INVOKABLE void send(const QByteArray &data);
 
 	/// Ip and port setter
-	void preinitConnection(const QHostAddress& ip, int port);
+	void preinitConnection(const QHostAddress &ip, int port);
 
 	/// Ip getter
 	QHostAddress getIp() const;
@@ -174,13 +174,12 @@ private:
 	QScopedPointer<QTcpSocket> mSocket;
 
 	/// The port that is stored for working with connection before its main initialization (it can be obtained later with connection->peerPort())
-	int mPort{};
+	int mPort {};
 
 	/// The ip address that is stored for working with connection before its main initialization (it can be obtained later with connection->peerAddress())
-	QHostAddress mIp{};
+	QHostAddress mIp {};
 
 	/// It is used to determine the situation when connection->thread() is running, but the connection is invalid
 	bool isStarted = false;
-
 };
 }

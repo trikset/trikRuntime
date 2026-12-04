@@ -52,8 +52,7 @@ void VideoSensorManager::subscribeToResults<JpegEncoderSensor>(JpegEncoderSensor
 }
 
 VideoSensorManager::VideoSensorManager(const trikKernel::Configurer &configurer,
-	const trikHal::HardwareAbstractionInterface &hardwareAbstraction,
-	QSharedPointer<CameraManager> cameraManager)
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction, QSharedPointer<CameraManager> cameraManager)
 	: mConfigurer(configurer)
 	, mHardwareAbstractionInterface(hardwareAbstraction)
 	, mCameraManager(std::move(cameraManager))

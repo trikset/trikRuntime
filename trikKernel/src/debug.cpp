@@ -24,7 +24,8 @@ Debugger::Debugger(const QString &methodName)
 	: mMethodName(methodName)
 {
 	const QString indent(mIndent[thread()], ' ');
-	const QString str = QString("%1(Thread %2) Entering %3")
+	const QString str =
+		QString("%1(Thread %2) Entering %3")
 			.arg(indent)
 			.arg(reinterpret_cast<quintptr>(thread()), QT_POINTER_SIZE * 2, 16, QLatin1Char('0'))
 			.arg(mMethodName);
@@ -37,7 +38,8 @@ Debugger::~Debugger()
 {
 	--mIndent[thread()];
 	const QString indent(mIndent[thread()], ' ');
-	const QString str = QString("%1(Thread %2) Exiting %3")
+	const QString str =
+		QString("%1(Thread %2) Exiting %3")
 			.arg(indent)
 			.arg(reinterpret_cast<quintptr>(thread()), QT_POINTER_SIZE * 2, 16, QLatin1Char('0'))
 			.arg(mMethodName);

@@ -28,7 +28,9 @@
 
 using namespace trikGui;
 
-WiFiAP::WiFiAP(QObject *parent) : QObject(parent) {
+WiFiAP::WiFiAP(QObject *parent)
+	: QObject(parent)
+{
 	const QString name = trikKernel::FileUtils::readFromFile(trikKernel::Paths::hostnameName()).trimmed();
 	if (!name.isEmpty()) {
 		mNetworkName = name;
@@ -77,9 +79,24 @@ WiFiAP::WiFiAP(QObject *parent) : QObject(parent) {
 	}
 }
 
-QString WiFiAP::networkName() { return mNetworkName; }
-QString WiFiAP::password() { return mPassword; }
-QString WiFiAP::ipValue() { return mIpValue; }
-void WiFiAP::setQmlParent(QObject *parent) { setParent(parent); }
+QString WiFiAP::networkName()
+{
+	return mNetworkName;
+}
+QString WiFiAP::password()
+{
+	return mPassword;
+}
+QString WiFiAP::ipValue()
+{
+	return mIpValue;
+}
+void WiFiAP::setQmlParent(QObject *parent)
+{
+	setParent(parent);
+}
 
-QString WiFiAP::nameImage() { return mNameImage; }
+QString WiFiAP::nameImage()
+{
+	return mNameImage;
+}

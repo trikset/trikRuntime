@@ -42,9 +42,9 @@ private:
 	QString ip();
 	QString hullNumber();
 
-	QString mHostName{""};
-	QString mIp{""};
-	QString mHullNumber{""};
+	QString mHostName {""};
+	QString mIp {""};
+	QString mHullNumber {""};
 
 	QTimer mUpdateTimer;
 Q_SIGNALS:

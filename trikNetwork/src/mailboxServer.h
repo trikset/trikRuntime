@@ -87,7 +87,6 @@ public:
 	/// Sets hull number of this robot and connects to robot by IP and port.
 	Q_INVOKABLE void joinNetwork(const QString &ip = "", int port = -1, int hullNumber = -1);
 
-
 Q_SIGNALS:
 	/// Emitted when new message was received from a robot with given hull number.
 	void newMessage(int senderHullNumber, const QString &message);
@@ -102,7 +101,7 @@ private:
 
 	MailboxConnection *connectionFactory();
 
-	void connectConnection(MailboxConnection * connection);
+	void connectConnection(MailboxConnection *connection);
 
 	static QHostAddress determineMyIp();
 
@@ -127,16 +126,15 @@ private:
 	quint16 mMyPort;
 	/// IP of leader robot to which we connected last
 	QHostAddress mServerIp;
-	int mServerPort{};
-
+	int mServerPort {};
 
 	inline uint qHash(const Endpoint &key)
 	{
 		return ::qHash(key.ip.toString()) ^ static_cast<uint>(key.serverPort);
 	}
 
-	friend bool operator ==(const MailboxServer::Endpoint &left, const MailboxServer::Endpoint &right);
-	friend inline QDebug operator <<(QDebug dbg, const Endpoint &endpoint);
+	friend bool operator==(const MailboxServer::Endpoint &left, const MailboxServer::Endpoint &right);
+	friend inline QDebug operator<<(QDebug dbg, const Endpoint &endpoint);
 
 	QMultiHash<int, Endpoint> mKnownRobots;
 
@@ -147,12 +145,12 @@ private:
 	QReadWriteLock mAuxiliaryInformationLock;
 };
 
-inline bool operator ==(const MailboxServer::Endpoint &left, const MailboxServer::Endpoint &right)
+inline bool operator==(const MailboxServer::Endpoint &left, const MailboxServer::Endpoint &right)
 {
 	return left.ip == right.ip && left.serverPort == right.serverPort;
 }
 
-inline QDebug operator <<(QDebug dbg, const MailboxServer::Endpoint &endpoint)
+inline QDebug operator<<(QDebug dbg, const MailboxServer::Endpoint &endpoint)
 {
 	dbg.nospace() << endpoint.ip << ":" << endpoint.serverPort << ":" << endpoint.connectedPort;
 	return dbg.space();

@@ -46,26 +46,25 @@ public:
 	/// Constructor.
 	/// @param port - port on which this sensor is configured.
 	/// @param configurer - configurer object containing preparsed XML files with sensor parameters.
-	GyroSensor(const QString &deviceName, const trikKernel::Configurer &configurer
-	           , const trikHal::HardwareAbstractionInterface &hardwareAbstraction, VectorSensorInterface *accelerometer
-	           , const QString &port);
+	GyroSensor(const QString &deviceName, const trikKernel::Configurer &configurer,
+		const trikHal::HardwareAbstractionInterface &hardwareAbstraction, VectorSensorInterface *accelerometer,
+		const QString &port);
 
 	~GyroSensor() override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
-	Q_INVOKABLE QVector<int> read() const override;
+	Q_INVOKABLE [[nodiscard]] QVector<int> read() const override;
 
-	Q_INVOKABLE QVector<int> readRawData() const override;
+	Q_INVOKABLE [[nodiscard]] QVector<int> readRawData() const override;
 
 	Q_INVOKABLE QVector<int> getCalibrationValues() override;
 
-	Q_INVOKABLE bool isCalibrated() const override;
+	Q_INVOKABLE [[nodiscard]] bool isCalibrated() const override;
 
 	Q_SLOT void calibrate(int msec) override;
 
 	Q_SLOT void setCalibrationValues(const QVector<int> &values) override;
-
 
 private Q_SLOTS:
 	/// Counts current angle velocities (3-axis) in mdps, current tilts (3-axis) in mdps
@@ -75,7 +74,7 @@ private Q_SLOTS:
 	/// Calculates average mean of bias and reset other tilt parameters.
 	void countCalibrationParameters();
 
-	void sumAccelerometer(const QVector<int> &accelerometerData, const trikKernel::TimeVal & t);
+	void sumAccelerometer(const QVector<int> &accelerometerData, const trikKernel::TimeVal &t);
 
 	/// Sums values of bias.
 	void sumGyroscope(const QVector<int> &gyroData, const trikKernel::TimeVal &);
@@ -83,9 +82,9 @@ private Q_SLOTS:
 private:
 	QVector3D getEulerAngles(const QQuaternion &q);
 
-	void readModelName(const QString modelNameFile);
+	void readModelName(const QString &modelNameFile);
 
-	std::function<QVector<int>(const QVector<int>&)> getCorrectGyroValues;
+	std::function<QVector<int>(const QVector<int> &)> getCorrectGyroValues;
 
 	/// Device state, shared with worker.
 	DeviceState mState;
@@ -95,7 +94,7 @@ private:
 	QScopedPointer<trikHal::IIOFileInterface> mIIOFile;
 
 	QTimer mCalibrationTimer;
-	bool mIsCalibrated;
+	bool mIsCalibrated {};
 
 	/// Quaternion that presented current rotation.
 	QQuaternion mQ;
@@ -109,7 +108,7 @@ private:
 	QVector<int> mGyroSum;
 
 	/// Counter for bias sums.
-	int mGyroCounter;
+	int mGyroCounter {};
 
 	/// Result vector consists of:
 	/// [0-2] parameters - angular velocities (3-axis);
@@ -123,7 +122,7 @@ private:
 	/// Timestamp of last gyroscope data.
 	trikKernel::TimeVal mLastUpdate;
 
-	VectorSensorInterface *mAccelerometer;  // Has no ownership
+	VectorSensorInterface *mAccelerometer; // Has no ownership
 
 	QVector<int> mAccelerometerVector;
 	QVector<int> mAccelerometerSum;

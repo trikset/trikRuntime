@@ -22,8 +22,12 @@
 namespace trikControl {
 
 IrCameraWorkerMLX90640::IrCameraWorkerMLX90640(uint8_t i2cAddr, uint16_t m, uint16_t n)
-	: mI2cAddr(i2cAddr), mSensorHeight(m), mSensorWidth(n)
-	, mFrameBuffer(FRAME_SIZE), mImage(IMG_SIZE), mState("Ir Camera worker")
+	: mI2cAddr(i2cAddr)
+	, mSensorHeight(m)
+	, mSensorWidth(n)
+	, mFrameBuffer(FRAME_SIZE)
+	, mImage(IMG_SIZE)
+	, mState("Ir Camera worker")
 {
 	mSensorProcessBuffer.resize(mSensorHeight * mSensorWidth);
 	mSensorData.resize(mSensorHeight * mSensorWidth);
@@ -105,12 +109,9 @@ void IrCameraWorkerMLX90640::processFrame()
 		return;
 	}
 
-	static constexpr std::array<int32_t, 16> color_map = {
-		0x00003d, 0x00009e, 0x0000ff, 0x006cef
-		, 0x0097c6, 0x00b4a1, 0x00d444, 0x00ff00
-		, 0x99917e, 0xb270b3, 0xfb00ff, 0xff0082
-		, 0xff0000, 0xfc814e, 0xffd800, 0xffff00
-	};
+	static constexpr std::array<int32_t, 16> color_map = {0x00003d, 0x00009e, 0x0000ff, 0x006cef, 0x0097c6,
+		0x00b4a1, 0x00d444, 0x00ff00, 0x99917e, 0xb270b3, 0xfb00ff, 0xff0082, 0xff0000, 0xfc814e, 0xffd800,
+		0xffff00};
 
 	for (auto chunkI = 0u, i = 0u; chunkI < mSensorHeight; ++chunkI) {
 		auto hChunkDivMod = std::ldiv(IMG_HEIGHT - i, mSensorHeight - chunkI);

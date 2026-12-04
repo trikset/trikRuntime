@@ -24,11 +24,18 @@
 using namespace trikGui;
 
 PwmCaptureIndicator::PwmCaptureIndicator(const QString &port, trikControl::PwmCaptureInterface &pwmCapture,
-					 QObject *parent)
-	: AbstractIndicator(parent), mPwmCapture(pwmCapture), mMinValue(pwmCapture.minValue()),
-	  mMaxValue(pwmCapture.maxValue()), mValue(0), mNameLabel(port) {}
+	QObject *parent)
+	: AbstractIndicator(parent)
+	, mPwmCapture(pwmCapture)
+	, mMinValue(pwmCapture.minValue())
+	, mMaxValue(pwmCapture.maxValue())
+	, mValue(0)
+	, mNameLabel(port)
+{
+}
 
-void PwmCaptureIndicator::renew() {
+void PwmCaptureIndicator::renew()
+{
 	long value = mPwmCapture.duty();
 
 	value = std::max(value, mMinValue);
@@ -37,7 +44,19 @@ void PwmCaptureIndicator::renew() {
 	Q_EMIT valueChanged();
 }
 
-long PwmCaptureIndicator::maxValue() { return mMaxValue; }
-long PwmCaptureIndicator::minValue() { return mMinValue; }
-long PwmCaptureIndicator::value() { return mValue; }
-QString PwmCaptureIndicator::nameLabel() { return mNameLabel; }
+long PwmCaptureIndicator::maxValue()
+{
+	return mMaxValue;
+}
+long PwmCaptureIndicator::minValue()
+{
+	return mMinValue;
+}
+long PwmCaptureIndicator::value()
+{
+	return mValue;
+}
+QString PwmCaptureIndicator::nameLabel()
+{
+	return mNameLabel;
+}

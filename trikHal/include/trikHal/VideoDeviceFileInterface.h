@@ -31,7 +31,10 @@ class TRIKHAL_EXPORT VideoDeviceFileInterface : public QObject
 	Q_OBJECT
 
 public:
-	explicit VideoDeviceFileInterface(QObject *parent = nullptr) : QObject(parent) {}
+	explicit VideoDeviceFileInterface(QObject *parent = nullptr)
+		: QObject(parent)
+	{
+	}
 	~VideoDeviceFileInterface() override = default;
 
 	virtual bool open() = 0;

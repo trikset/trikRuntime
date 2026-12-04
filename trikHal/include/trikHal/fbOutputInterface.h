@@ -31,7 +31,10 @@ class TRIKHAL_EXPORT FbOutputInterface : public QObject
 	Q_OBJECT
 
 public:
-	explicit FbOutputInterface(QObject *parent = nullptr) : QObject(parent) {}
+	explicit FbOutputInterface(QObject *parent = nullptr)
+		: QObject(parent)
+	{
+	}
 	~FbOutputInterface() override = default;
 
 	/// Open /dev/fb0, mmap, and prepare for writing.

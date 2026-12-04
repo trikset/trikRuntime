@@ -35,10 +35,8 @@ class TRIKSCRIPTRUNNER_EXPORT CppEngineWorker : public QObject
 	Q_OBJECT
 
 public:
-	CppEngineWorker(trikControl::BrickInterface *brick
-			, trikNetwork::MailboxInterface *mailbox
-			, TrikScriptControlInterface *scriptControl
-			);
+	CppEngineWorker(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *mailbox,
+		TrikScriptControlInterface *scriptControl);
 
 	/// Signals the running program to stop and invalidates any queued run requests.
 	/// Safe to call from any thread.
@@ -60,15 +58,15 @@ private:
 	/// @param runId - sequence number; if stale (a newer run was queued), this invocation is skipped.
 	void doRun(const QString &fileName, int scriptId, int runId);
 
-	trikControl::BrickInterface   *mBrick;         // no ownership
-	trikNetwork::MailboxInterface *mMailbox;        // no ownership
-	TrikScriptControlInterface    *mScriptControl;  // no ownership
+	trikControl::BrickInterface *mBrick; // no ownership
+	trikNetwork::MailboxInterface *mMailbox; // no ownership
+	TrikScriptControlInterface *mScriptControl; // no ownership
 
-	std::atomic<bool> mIsTerminate { false };
+	std::atomic<bool> mIsTerminate {false};
 
 	/// Incremented by stopScript() and run() to invalidate stale queued invocations.
 	/// Accessed from both the calling thread and the worker thread — must be atomic.
-	std::atomic<int> mCurrentRunId { 0 };
+	std::atomic<int> mCurrentRunId {0};
 };
 
 } // namespace trikScriptRunner
