@@ -29,7 +29,7 @@ class TrikIIOFile : public IIOFileInterface
 public:
 	/// Constructor.
 	/// @param fileName - file name (with path, relative or absolute) of an IIO file.
-	TrikIIOFile(const QString &fileName, const QString &scanType);
+	TrikIIOFile(QString fileName, const QString &scanType);
 
 	/// Destructor.
 	/// Closes file descriptor.

@@ -20,6 +20,7 @@
 
 using namespace trikScriptRunner;
 
+// NOLINTNEXTLINE(misc-no-recursion)
 QScriptValue Utils::clone(const QScriptValue &prototype, QScriptEngine *const engine)
 {
 	QScriptValue copy;
@@ -75,6 +76,7 @@ bool Utils::hasProperty(const QScriptValue &object, const QString &property)
 	return false;
 }
 
+// NOLINTNEXTLINE(misc-no-recursion)
 void Utils::copyRecursivelyTo(const QScriptValue &prototype, QScriptValue &target, QScriptEngine *engine)
 {
 	QScriptValueIterator iterator(prototype);

@@ -46,6 +46,7 @@ Mailbox::~Mailbox()
 	}
 }
 
+// NOLINTNEXTLINE(google-default-arguments)
 void Mailbox::joinNetwork(const QString &ip, int port, int hullNumber)
 {
 	QMetaObject::invokeMethod(mWorker.data(), [=]() { mWorker->joinNetwork(ip, port, hullNumber); });
@@ -140,6 +141,7 @@ void Mailbox::connect(const QString &ip)
 	QMetaObject::invokeMethod(mWorker.data(), [=]() { mWorker->connectTo(ip); });
 }
 
+// NOLINTNEXTLINE(google-default-arguments)
 void Mailbox::send(int hullNumber, const QString &message)
 {
 	QMetaObject::invokeMethod(mWorker.data(), [=]() { mWorker->send(hullNumber, message); });
@@ -158,6 +160,7 @@ bool Mailbox::hasMessages()
 	return res;
 }
 
+// NOLINTNEXTLINE(google-default-arguments)
 QString Mailbox::receive(bool wait)
 {
 	QString result;

@@ -111,7 +111,7 @@ public:
 	enum class ConnectionState { NotConnected, Connecting, Connected, Errored };
 	Q_ENUM(ConnectionState)
 	/// Tries to connect to currently selected network.
-	Q_INVOKABLE void connectToSelectedNetwork(QString ssid);
+	Q_INVOKABLE void connectToSelectedNetwork(const QString &ssid);
 
 	Q_INVOKABLE void setQmlParent(QObject *parent);
 	/// Send mock requests for scanning

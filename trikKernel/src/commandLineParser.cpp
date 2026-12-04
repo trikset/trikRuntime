@@ -84,7 +84,7 @@ bool CommandLineParser::process(const QCoreApplication &app)
 				return false;
 			}
 
-			const QString optionValue = args[i + 1];
+			const auto &optionValue = args[i + 1];
 			mOptionValues.insert(currentArg, optionValue);
 			++i;
 		} else if (mFlagDescriptions.contains(currentArg)) {

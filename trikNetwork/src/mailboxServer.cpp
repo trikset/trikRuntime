@@ -186,7 +186,7 @@ QHostAddress MailboxServer::determineMyIp()
 		}
 	}
 
-	return QHostAddress(); // Total fail
+	return {}; // Total fail
 }
 
 MailboxConnection *MailboxServer::prepareConnection(Endpoint &endpoint)

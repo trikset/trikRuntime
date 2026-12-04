@@ -27,9 +27,7 @@ I2cDevice::I2cDevice(const trikKernel::Configurer &configurer, trikHal::MspI2cIn
 	mState.ready();
 }
 
-I2cDevice::~I2cDevice()
-{
-}
+I2cDevice::~I2cDevice() = default;
 
 I2cDevice::Status I2cDevice::status() const
 {

@@ -72,7 +72,7 @@ uint32_t hex2num(char *string, uint16_t pos, uint16_t numsize)
 	uint32_t tmpnum = 0;
 	char c = 0;
 	for (uint16_t i = 0; i < numsize; i++) {
-		c = toupper(string[pos + i]);
+		c = static_cast<char>(toupper(string[pos + i]));
 		tmpnum = c > '9' ? c - 'A' + 10 : c - '0';
 		resnum |= (tmpnum << ((numsize - i - 1) * 4));
 	}
@@ -181,7 +181,7 @@ uint32_t sendUSBPacket(char *in_msp_packet, char *out_msp_packet)
 	// Write packet
 	n_write = strlen(in_msp_packet);
 	strcpy(s1, in_msp_packet);
-	n_written = write(usb_out_descr, s1, n_write);
+	n_written = static_cast<uint32_t>(::write(usb_out_descr, s1, n_write));
 	if (n_written != strlen(s1)) {
 		QLOG_ERROR() << "Error writing: " << strerror(errno);
 		return PACKET_ERROR;
@@ -191,7 +191,7 @@ uint32_t sendUSBPacket(char *in_msp_packet, char *out_msp_packet)
 	// Read packet
 	memset(&s1, '\0', MAX_STRING_LENGTH);
 	do {
-		n_read = read(usb_out_descr, &s1, MAX_STRING_LENGTH);
+		n_read = static_cast<int32_t>(::read(usb_out_descr, &s1, MAX_STRING_LENGTH));
 		tout++;
 	} while ((n_read < RECV_PACK_LEN) && (tout < TIME_OUT));
 	tcflush(usb_out_descr, TCIFLUSH);
@@ -215,7 +215,7 @@ uint32_t init_motors_USBMSP()
 	char s1[MAX_STRING_LENGTH]; // Temp string
 
 	if (DEF_MOT_PER > 0) {
-		mper = (uint16_t)(24 / 8 * (float)DEF_MOT_PER);
+		mper = static_cast<uint16_t>(DEF_MOT_PER * 24 / 8);
 		if (mper < 1)
 			mper = 1;
 	} else {
@@ -491,7 +491,7 @@ uint32_t power_Motor(QByteArray const &i2c_data)
 			mtmp = -100;
 		if (mtmp > 100)
 			mtmp = 100;
-		mdut = uint16_t(float(abs(mtmp)) * (mper - 1) / 100);
+		mdut = uint16_t(std::abs(static_cast<double>(mtmp)) * (mper - 1) / 100);
 
 		makeWriteRegPacket(s1, addr_table_i2c_usb[dev_address], MMDUT, mdut);
 		sendUSBPacket(s1, s1);
@@ -551,7 +551,7 @@ uint32_t freq_Motor(QByteArray const &i2c_data)
 		|| (dev_address == i2cPWMMOT4)) {
 		// qDebug() << "Dev address (freq_motor): " << dev_address << " " << reg_value;
 		if (reg_value > 0) {
-			mper = (uint16_t)(24 / 8 * (float)reg_value);
+			mper = static_cast<uint16_t>(reg_value * 24 / 8);
 			if (mper < 1)
 				mper = 1;
 		} else {

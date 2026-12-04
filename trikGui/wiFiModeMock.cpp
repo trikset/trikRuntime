@@ -26,19 +26,20 @@ using namespace trikGui;
 WiFiModeMock::WiFiModeMock(QQmlApplicationEngine *engine, QObject *parent)
 	: QObject(parent)
 	, mEngine(engine)
+	, mCurrentMode(Mode::Unknown)
 {
 }
 
 void WiFiModeMock::createWiFiClient()
 {
-	WiFiClientMock *wiFiClient = new WiFiClientMock(this);
+	auto *wiFiClient = new WiFiClientMock(this);
 	mEngine->rootContext()->setContextProperty("WiFiClientServer", wiFiClient);
 	wiFiClient->scanWiFi();
 }
 
 void WiFiModeMock::createWiFiAP()
 {
-	WiFiAPMock *wiFiAP = new WiFiAPMock(this);
+	auto *wiFiAP = new WiFiAPMock(this);
 	mEngine->rootContext()->setContextProperty("WiFiAPServer", wiFiAP);
 }
 

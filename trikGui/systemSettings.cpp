@@ -18,28 +18,17 @@
 using namespace trikGui;
 
 SystemSettings::SystemSettings(FileManagerRootType fileManagerRoot, QObject *parent)
-	: QObject(parent)
-	, mFileManagerRootType(fileManagerRoot)
-{
+	: QObject(parent), mFileManagerRootType(fileManagerRoot) {
 	qmlRegisterUncreatableType<SystemSettings>("SystemSettings", 1, 0, "RootType", "Enum is not a type");
 }
 
-SystemSettings::~SystemSettings()
-{
-}
-SystemSettings::FileManagerRootType SystemSettings::fileManagerRootType()
-{
-	return mFileManagerRootType;
-}
+SystemSettings::~SystemSettings() = default;
+SystemSettings::FileManagerRootType SystemSettings::fileManagerRootType() { return mFileManagerRootType; }
 
-void SystemSettings::setFileManagerRootType(FileManagerRootType fileManagerRootType)
-{
+void SystemSettings::setFileManagerRootType(FileManagerRootType fileManagerRootType) {
 	mFileManagerRootType = fileManagerRootType;
 	Q_EMIT fileManagerRootTypeChanged();
 	Q_EMIT currentFilesDirPath(fileManagerRootType);
 }
 
-void SystemSettings::setQmlParent(QObject *parent)
-{
-	setParent(parent);
-}
+void SystemSettings::setQmlParent(QObject *parent) { setParent(parent); }

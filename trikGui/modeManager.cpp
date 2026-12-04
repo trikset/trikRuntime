@@ -36,7 +36,7 @@ void ModeManager::initMode()
 	ModeManager::mCurrentMode = mode;
 }
 
-void ModeManager::switchMode(QString mode)
+void ModeManager::switchMode(const QString &mode)
 {
 	if (ModeManager::mCurrentMode != mode) {
 		QSettings settings(trikKernel::Paths::localSettings(), QSettings::IniFormat);

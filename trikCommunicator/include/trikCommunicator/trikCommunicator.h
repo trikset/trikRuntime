@@ -64,7 +64,7 @@ Q_SIGNALS:
 
 private:
 	TrikCommunicator(const trikKernel::DifferentOwnerPointer<trikScriptRunner::TrikScriptRunner> &runner,
-		const QString &configVersion);
+		QString configVersion);
 
 	Connection *connectionFactory();
 

@@ -19,11 +19,11 @@
 
 namespace trikControl {
 
-DspSensorHelper::DspSensorHelper(const QString &name, const trikKernel::Configurer &configurer, const QString &port,
-	trikDsp::Algorithm algo) // NOLINT(modernize-pass-by-value)
+DspSensorHelper::DspSensorHelper(const QString &name, const trikKernel::Configurer &configurer, QString port,
+	trikDsp::Algorithm algo)
 	: mState(name)
 	, mConfigurer(configurer)
-	, mPort(port)
+	, mPort(std::move(port))
 	, mAlgo(algo)
 {
 }

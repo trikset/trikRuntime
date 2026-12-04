@@ -24,21 +24,19 @@ using namespace trikGui;
 Motors::Motors(trikControl::BrickInterface &brick, QStringList ports, QObject *parent)
 	: QAbstractListModel(parent)
 	, mBrick(brick)
-	, mPorts(ports)
+	, mPorts(std::move(ports))
 	, mLevers(mPorts.size())
 {
 
 	int i = 0;
 	for (const QString &port : mPorts) {
-		MotorLever *lever = new MotorLever(port, *mBrick.motor(port), this);
+		auto *lever = new MotorLever(port, *mBrick.motor(port), this);
 		mLevers[i] = lever;
 		++i;
 	}
 }
 
-Motors::~Motors()
-{
-}
+Motors::~Motors() = default;
 
 int Motors::rowCount(const QModelIndex &parent) const
 {

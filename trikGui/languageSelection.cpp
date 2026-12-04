@@ -44,7 +44,7 @@ void LanguageSelection::loadLocales()
 			QString baseName = localeInfo.baseName();
 			if (!baseName.isEmpty() && baseName.contains('_')) {
 				QStringList parts = baseName.split('_');
-				QString langCode = parts.at(1);
+				const QString &langCode = parts.at(1);
 				if (langCode != "") {
 					mAvailableLocales.push_back(langCode);
 				}
@@ -76,7 +76,7 @@ QVector<QString> LanguageSelection::availableLocales()
 	return mAvailableLocales;
 }
 
-void LanguageSelection::switchLanguage(QString targetLanguage)
+void LanguageSelection::switchLanguage(const QString &targetLanguage)
 {
 	QSettings settings(trikKernel::Paths::localSettings(), QSettings::IniFormat);
 	settings.setValue("locale", targetLanguage);

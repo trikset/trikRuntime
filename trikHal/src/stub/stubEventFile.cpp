@@ -18,8 +18,8 @@
 
 using namespace trikHal::stub;
 
-StubEventFile::StubEventFile(const QString &fileName)
-	: mFileName(fileName)
+StubEventFile::StubEventFile(QString fileName)
+	: mFileName(std::move(fileName))
 {
 }
 

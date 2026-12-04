@@ -77,5 +77,5 @@ void TestingManager::setQmlParent(QObject *parent)
 
 bool TestingManager::checkPwmCapture()
 {
-	return mController.brick().pwmCapturePorts().length() != 0;
+	return !mController.brick().pwmCapturePorts().isEmpty();
 }

@@ -21,8 +21,8 @@
 
 #include <trikKernel/timeVal.h>
 
-trikHal::trik::TrikIIOFile::TrikIIOFile(const QString &fileName, const QString &scanType)
-	: mFileName(fileName)
+trikHal::trik::TrikIIOFile::TrikIIOFile(QString fileName, const QString &scanType)
+	: mFileName(std::move(fileName))
 {
 	if (scanType == "be:s14/16>>2") {
 		mScanType = ScanType::Accel;
@@ -98,7 +98,7 @@ void trikHal::trik::TrikIIOFile::readFile()
 		uint64_t timestamp;
 		memcpy(&timestamp, &buffer[8], sizeof(timestamp));
 		const uint64_t timestamp_mcsec = timestamp / 1000;
-		trikKernel::TimeVal eventTime(timestamp_mcsec / 1000000, timestamp_mcsec % 1000000);
+		trikKernel::TimeVal eventTime(static_cast<int>(timestamp_mcsec / 1000000), static_cast<int>(timestamp_mcsec % 1000000));
 
 		QVector<int> sensorValues;
 		if (mScanType == ScanType::Accel) {
@@ -115,7 +115,7 @@ void trikHal::trik::TrikIIOFile::readFile()
 			};
 		} else {
 			size_t len = sizeof(buffer) / sizeof(buffer[0]);
-			sensorValues.resize(len);
+			sensorValues.resize(static_cast<int>(len));
 			std::copy(buffer, buffer + len, sensorValues.begin());
 		}
 

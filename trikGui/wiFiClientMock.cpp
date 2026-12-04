@@ -39,9 +39,7 @@ WiFiClientMock::WiFiClientMock(QObject *parent)
 	const QString name = trikKernel::FileUtils::readFromFile(trikKernel::Paths::hostnameName()).trimmed();
 }
 
-WiFiClientMock::~WiFiClientMock()
-{
-}
+WiFiClientMock::~WiFiClientMock() = default;
 
 void WiFiClientMock::setQmlParent(QObject *parent)
 {
@@ -101,7 +99,7 @@ void WiFiClientMock::setConnectionStatus(ConnectionState state, const QString &i
 	Q_EMIT currentSsidChanged();
 }
 
-void WiFiClientMock::connectToSelectedNetwork(QString ssid)
+void WiFiClientMock::connectToSelectedNetwork(const QString &ssid)
 {
 	if (ssid == mCurrentSsid) {
 		return;

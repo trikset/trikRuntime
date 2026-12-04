@@ -233,7 +233,7 @@ void Threading::sendMessage(const QString &threadId, const QScriptValue &message
 QScriptValue Threading::receiveMessage(bool waitForMessage)
 {
 	if (!tryLockReset()) {
-		return QScriptValue();
+		return {};
 	}
 
 	QString threadId = qobject_cast<ScriptThread *>(QThread::currentThread())->id();
@@ -253,13 +253,13 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 		mResetMutex.unlock();
 		if (!waitForMessage) {
 			mutex->unlock();
-			return QScriptValue("");
+			return {QString()};
 		}
 
 		condition->wait(mutex);
 		if (!tryLockReset()) {
 			mutex->unlock();
-			return QScriptValue();
+			return {};
 		}
 	}
 

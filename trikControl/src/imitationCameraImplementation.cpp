@@ -15,6 +15,8 @@
 #include "imitationCameraImplementation.h"
 #include "cameraDeviceInterface.h"
 
+#include <utility>
+
 #include <QtCore/QDir>
 #include <QtGui/QImage>
 
@@ -22,9 +24,9 @@
 
 using namespace trikControl;
 
-ImitationCameraImplementation::ImitationCameraImplementation(const QStringList &filter,
-	const QString &path) // NOLINT(modernize-pass-by-value)
-	: mFilters(filter)
+ImitationCameraImplementation::ImitationCameraImplementation(QStringList filter,
+	const QString &path)
+	: mFilters(std::move(filter))
 {
 	setTempDir(path);
 	mFiles = QDir(getTempDir())

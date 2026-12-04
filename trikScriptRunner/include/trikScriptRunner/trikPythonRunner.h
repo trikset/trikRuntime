@@ -51,6 +51,7 @@ public:
 	bool wasError() override;
 
 public Q_SLOTS:
+	// NOLINTNEXTLINE(google-default-arguments)
 	void run(const QString &script, const QString &fileName = "") override;
 	void runDirectCommand(const QString &command) override;
 	void abort() override;

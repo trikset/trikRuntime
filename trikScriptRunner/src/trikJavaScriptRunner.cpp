@@ -98,6 +98,7 @@ void TrikJavaScriptRunner::setWorkingDirectory(const QString &workingDir)
 		[this, workingDir]() { mScriptEngineWorker->setWorkingDir(workingDir); });
 }
 
+// NOLINTNEXTLINE(google-default-arguments)
 void TrikJavaScriptRunner::run(const QString &script, const QString &fileName)
 {
 	const int scriptId = mMaxScriptId++;

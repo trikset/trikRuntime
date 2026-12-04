@@ -18,13 +18,13 @@
 
 using namespace trikGui;
 
-SensorIndicator::SensorIndicator(const QString &port, trikControl::SensorInterface &sensor, QObject *parent)
+SensorIndicator::SensorIndicator(QString port, trikControl::SensorInterface &sensor, QObject *parent)
 	: AbstractIndicator(parent)
 	, mSensor(sensor)
 	, mMinValue(sensor.minValue())
 	, mMaxValue(sensor.maxValue())
 	, mValue(0)
-	, mNameLabel(port)
+	, mNameLabel(std::move(port))
 {
 }
 
@@ -34,19 +34,19 @@ void SensorIndicator::renew()
 	Q_EMIT valueChanged();
 }
 
-int SensorIndicator::maxValue()
+int SensorIndicator::maxValue() const
 {
 	return mMaxValue;
 }
-int SensorIndicator::minValue()
+int SensorIndicator::minValue() const
 {
 	return mMinValue;
 }
-int SensorIndicator::value()
+int SensorIndicator::value() const
 {
 	return mValue;
 }
-QString SensorIndicator::nameLabel()
+QString SensorIndicator::nameLabel() const
 {
 	return mNameLabel;
 }

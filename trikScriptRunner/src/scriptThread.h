@@ -32,7 +32,7 @@ public:
 	/// @param threading - threading manager for this thread
 	/// @param engine - QScriptEngine which will do the work
 	/// @param script - a Qt Script to run
-	ScriptThread(Threading &threading, const QString &id, QScriptEngine *engine, const QString &script);
+	ScriptThread(Threading &threading, QString id, QScriptEngine *engine, QString script);
 
 	~ScriptThread() override;
 

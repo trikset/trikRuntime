@@ -76,9 +76,7 @@ ApplicationInitHelper::ApplicationInitHelper(QCoreApplication &app)
 #endif
 }
 
-ApplicationInitHelper::~ApplicationInitHelper()
-{
-}
+ApplicationInitHelper::~ApplicationInitHelper() = default;
 
 trikKernel::CommandLineParser &ApplicationInitHelper::commandLineParser()
 {

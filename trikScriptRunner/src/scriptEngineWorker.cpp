@@ -48,7 +48,7 @@ QScriptValue include(QScriptContext *context, QScriptEngine *engine)
 		}, connection);
 	}
 
-	return QScriptValue();
+	return {};
 }
 
 QScriptValue print(QScriptContext *context, QScriptEngine *engine)
@@ -241,7 +241,7 @@ void ScriptEngineWorker::run(const QString &script, int scriptId)
 {
 	QMutexLocker locker(&mScriptStateMutex);
 	startScriptEvaluation(scriptId);
-	QMetaObject::invokeMethod(this, std::bind(&ScriptEngineWorker::doRun, this, script));
+	QMetaObject::invokeMethod(this, [this, script]() { doRun(script); });
 }
 
 void ScriptEngineWorker::doRun(const QString &script)
@@ -265,7 +265,7 @@ void ScriptEngineWorker::runDirect(const QString &command, int scriptId)
 		stopScript();
 	}
 
-	QMetaObject::invokeMethod(this, std::bind(&ScriptEngineWorker::doRunDirect, this, command, scriptId));
+	QMetaObject::invokeMethod(this, [this, command, scriptId]() { doRunDirect(command, scriptId); });
 }
 
 void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
@@ -343,7 +343,7 @@ static void timeValFromScriptValue(const QScriptValue &object, trikKernel::TimeV
 
 QScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 {
-	QScriptEngine *engine = new QScriptEngine();
+	auto *engine = new QScriptEngine();
 	QLOG_INFO() << "New script engine" << engine << ", thread:" << QThread::currentThread();
 
 	REGISTER_DEVICES_WITH_TEMPLATE(REGISTER_METATYPE_FOR_ENGINE)

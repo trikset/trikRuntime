@@ -20,8 +20,8 @@ using namespace trikKernel;
 
 QHash<QThread *, int> Debugger::mIndent;
 
-Debugger::Debugger(const QString &methodName)
-	: mMethodName(methodName)
+Debugger::Debugger(QString methodName)
+	: mMethodName(std::move(methodName))
 {
 	const QString indent(mIndent[thread()], ' ');
 	const QString str =

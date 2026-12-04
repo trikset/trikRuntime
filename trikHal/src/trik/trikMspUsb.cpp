@@ -21,18 +21,16 @@
 
 using namespace trikHal::trik;
 
-TrikMspUsb::~TrikMspUsb()
-{
-}
+TrikMspUsb::~TrikMspUsb() = default;
 
 int TrikMspUsb::send(const QByteArray &data)
 {
-	return send_USBMSP(data);
+	return static_cast<int>(send_USBMSP(data));
 }
 
 int TrikMspUsb::read(const QByteArray &data)
 {
-	return read_USBMSP(data);
+	return static_cast<int>(read_USBMSP(data));
 }
 
 bool TrikMspUsb::connect()
