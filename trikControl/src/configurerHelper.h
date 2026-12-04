@@ -31,51 +31,51 @@ class ConfigurerHelper
 {
 public:
 	/// Reads integer parameter from configurer, modifies device state. Returns 0 if parameter is incorrect.
-	inline static int configureInt(const trikKernel::Configurer &configurer, DeviceState &state
-			, const QString &port, const QString &parameterName)
+	inline static int configureInt(const trikKernel::Configurer &configurer, DeviceState &state,
+		const QString &port, const QString &parameterName)
 	{
-		return configure<int>(state, parameterName
-				, [&]() { return configurer.attributeByPort(port, parameterName); });
+		return configure<int>(state, parameterName,
+			[&]() { return configurer.attributeByPort(port, parameterName); });
 	}
 
 	/// Reads long integer parameter from configurer, modifies device state. Returns 0 if parameter is incorrect.
-	inline static long configureLong(const trikKernel::Configurer &configurer, DeviceState &state
-			, const QString &port, const QString &parameterName)
+	inline static long configureLong(const trikKernel::Configurer &configurer, DeviceState &state,
+		const QString &port, const QString &parameterName)
 	{
-		return configure<long>(state, parameterName
-				, [&]() { return configurer.attributeByPort(port, parameterName); });
+		return configure<long>(state, parameterName,
+			[&]() { return configurer.attributeByPort(port, parameterName); });
 	}
 
 	/// Reads real parameter from configurer, modifies device state. Returns 0.0 if parameter is incorrect.
-	inline static qreal configureReal(const trikKernel::Configurer &configurer, DeviceState &state
-			, const QString &port, const QString &parameterName)
+	inline static qreal configureReal(const trikKernel::Configurer &configurer, DeviceState &state,
+		const QString &port, const QString &parameterName)
 	{
-		return configure<qreal>(state, parameterName
-				, [&]() { return configurer.attributeByPort(port, parameterName); });
+		return configure<qreal>(state, parameterName,
+			[&]() { return configurer.attributeByPort(port, parameterName); });
 	}
 
 	/// Reads integer child parameter by port, modifies device state. Returns 0 if parameter is incorrect.
-	inline static int configureChildInt(const trikKernel::Configurer &configurer, DeviceState &state
-			, const QString &port, const QString &childDeviceClass, const QString &parameterName)
+	inline static int configureChildInt(const trikKernel::Configurer &configurer, DeviceState &state,
+		const QString &port, const QString &childDeviceClass, const QString &parameterName)
 	{
-		return configure<int>(state, parameterName
-				, [&]() { return configurer.childAttributeByPort(port, childDeviceClass, parameterName); });
+		return configure<int>(state, parameterName,
+			[&]() { return configurer.childAttributeByPort(port, childDeviceClass, parameterName); });
 	}
 
 	/// Reads long integer child parameter by port, modifies device state. Returns 0 if parameter is incorrect.
-	inline static long configureChildLong(const trikKernel::Configurer &configurer, DeviceState &state
-			, const QString &port, const QString &childDeviceClass, const QString &parameterName)
+	inline static long configureChildLong(const trikKernel::Configurer &configurer, DeviceState &state,
+		const QString &port, const QString &childDeviceClass, const QString &parameterName)
 	{
-		return configure<long>(state, parameterName
-				, [&]() { return configurer.childAttributeByPort(port, childDeviceClass, parameterName); });
+		return configure<long>(state, parameterName,
+			[&]() { return configurer.childAttributeByPort(port, childDeviceClass, parameterName); });
 	}
 
 	/// Reads real child parameter by port, modifies device state. Returns 0.0 if parameter is incorrect.
-	inline static qreal configureChildReal(const trikKernel::Configurer &configurer, DeviceState &state
-			, const QString &port, const QString &childDeviceClass, const QString &parameterName)
+	inline static qreal configureChildReal(const trikKernel::Configurer &configurer, DeviceState &state,
+		const QString &port, const QString &childDeviceClass, const QString &parameterName)
 	{
-		return configure<qreal>(state, parameterName
-				, [&]() { return configurer.childAttributeByPort(port, childDeviceClass, parameterName); });
+		return configure<qreal>(state, parameterName,
+			[&]() { return configurer.childAttributeByPort(port, childDeviceClass, parameterName); });
 	}
 
 	/// Reads parameter via a callable, modifies device state.
@@ -84,7 +84,7 @@ public:
 	/// @param query - callable returning QString, captures configurer internally if needed.
 	/// @param args - arguments forwarded to the callable.
 	template<typename T, typename Fn, typename... Args>
-	static T configure(DeviceState &state, const QString &parameterName, Fn &&query, Args&&... args)
+	static T configure(DeviceState &state, const QString &parameterName, Fn &&query, Args &&...args)
 	{
 		try {
 			const QString raw = std::forward<Fn>(query)(std::forward<Args>(args)...);
@@ -92,7 +92,7 @@ public:
 			T parameter = convert<T>(raw, ok);
 			if (!ok) {
 				QLOG_ERROR() << QString(R"(Incorrect configuration for parameter "%1": "%2")")
-						.arg(parameterName, raw);
+							.arg(parameterName, raw);
 				state.fail();
 				return {};
 			}
@@ -106,22 +106,19 @@ public:
 
 private:
 	template<typename T>
-	static typename std::enable_if<std::is_same<T, int>::value, T>::type
-	convert(const QString &s, bool &ok)
+	static typename std::enable_if<std::is_same<T, int>::value, T>::type convert(const QString &s, bool &ok)
 	{
 		return s.toInt(&ok, 0);
 	}
 
 	template<typename T>
-	static typename std::enable_if<std::is_same<T, long>::value, T>::type
-	convert(const QString &s, bool &ok)
+	static typename std::enable_if<std::is_same<T, long>::value, T>::type convert(const QString &s, bool &ok)
 	{
 		return s.toLong(&ok, 0);
 	}
 
 	template<typename T>
-	static typename std::enable_if<std::is_same<T, qreal>::value, T>::type
-	convert(const QString &s, bool &ok)
+	static typename std::enable_if<std::is_same<T, qreal>::value, T>::type convert(const QString &s, bool &ok)
 	{
 		return s.toDouble(&ok);
 	}

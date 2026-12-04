@@ -25,10 +25,8 @@
 
 using namespace trikScriptRunner;
 
-TrikJavaScriptRunner::TrikJavaScriptRunner(trikControl::BrickInterface *brick
-										   , trikNetwork::MailboxInterface * mailbox
-										   , TrikScriptControlInterface *scriptControl
-										   )
+TrikJavaScriptRunner::TrikJavaScriptRunner(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *mailbox,
+	TrikScriptControlInterface *scriptControl)
 	: mScriptController(scriptControl)
 	, mScriptEngineWorker(new ScriptEngineWorker(brick, mailbox, mScriptController))
 	, mMaxScriptId(0)
@@ -40,13 +38,13 @@ TrikJavaScriptRunner::TrikJavaScriptRunner(trikControl::BrickInterface *brick
 	connect(mScriptEngineWorker, &ScriptEngineWorker::completed, this, &TrikJavaScriptRunner::completed);
 	connect(mScriptEngineWorker, &ScriptEngineWorker::startedScript, this, &TrikJavaScriptRunner::onScriptStart);
 
-	connect(mScriptController, &TrikScriptControlInterface::textInStdOut
-			, this, &TrikJavaScriptRunner::textInStdOut);
+	connect(mScriptController, &TrikScriptControlInterface::textInStdOut, this,
+		&TrikJavaScriptRunner::textInStdOut);
 
-	connect(mVariablesServer.data(), &TrikVariablesServer::getVariables
-		, mScriptEngineWorker, &ScriptEngineWorker::getVariables);
-	connect(mScriptEngineWorker, &ScriptEngineWorker::variablesReady
-		, mVariablesServer.data(), &TrikVariablesServer::sendHTTPResponse);
+	connect(mVariablesServer.data(), &TrikVariablesServer::getVariables, mScriptEngineWorker,
+		&ScriptEngineWorker::getVariables);
+	connect(mScriptEngineWorker, &ScriptEngineWorker::variablesReady, mVariablesServer.data(),
+		&TrikVariablesServer::sendHTTPResponse);
 
 	QLOG_INFO() << "Starting TrikJavaScriptRunner worker thread" << &mWorkerThread;
 
@@ -68,10 +66,10 @@ TrikJavaScriptRunner::~TrikJavaScriptRunner()
 	constexpr auto POLITE_TIMEOUT = 100;
 	if (!mWorkerThread.wait(POLITE_TIMEOUT)) {
 		QLOG_WARN() << "JS thread failed to exit gracefully in" << POLITE_TIMEOUT
-					 << "ms, re-trying with 3x timeout";
-		if (!mWorkerThread.wait(3*POLITE_TIMEOUT)) {
+			    << "ms, re-trying with 3x timeout";
+		if (!mWorkerThread.wait(3 * POLITE_TIMEOUT)) {
 			QLOG_ERROR() << "JS thread failed to exit gracefully in 3x timeout,"
-						 << " next attempt is unlimited timeout and may hang";
+				     << " next attempt is unlimited timeout and may hang";
 			mWorkerThread.wait();
 		} else {
 			QLOG_INFO() << "JS thread succeeded to shutdown with 3x timeout";
@@ -84,7 +82,7 @@ void TrikJavaScriptRunner::registerUserFunction(const QString &name, QScriptEngi
 	mScriptEngineWorker->registerUserFunction(name, function);
 }
 
-void TrikJavaScriptRunner::addCustomEngineInitStep(const std::function<void (QScriptEngine *)> &step)
+void TrikJavaScriptRunner::addCustomEngineInitStep(const std::function<void(QScriptEngine *)> &step)
 {
 	mScriptEngineWorker->addCustomEngineInitStep(step);
 }
@@ -96,8 +94,8 @@ void TrikJavaScriptRunner::brickBeep()
 
 void TrikJavaScriptRunner::setWorkingDirectory(const QString &workingDir)
 {
-	QMetaObject::invokeMethod(mScriptEngineWorker, [this, workingDir]()
-				{mScriptEngineWorker->setWorkingDir(workingDir);});
+	QMetaObject::invokeMethod(mScriptEngineWorker,
+		[this, workingDir]() { mScriptEngineWorker->setWorkingDir(workingDir); });
 }
 
 void TrikJavaScriptRunner::run(const QString &script, const QString &fileName)
@@ -122,7 +120,7 @@ void TrikJavaScriptRunner::runDirectCommand(const QString &command)
 void TrikJavaScriptRunner::abort()
 {
 	// Ugly and unsafe to call these methods from an incorrect thread, but who cares ...
-	if (mScriptEngineWorker && !mFinishing ) {
+	if (mScriptEngineWorker && !mFinishing) {
 		mScriptEngineWorker->stopScript();
 		mScriptEngineWorker->resetBrick();
 	}
@@ -141,5 +139,3 @@ QStringList TrikJavaScriptRunner::knownMethodNames() const
 {
 	return mScriptEngineWorker->knownMethodNames();
 }
-
-

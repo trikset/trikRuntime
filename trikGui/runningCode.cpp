@@ -16,7 +16,10 @@
 
 using namespace trikGui;
 
-RunningCode::RunningCode(Controller &controller, QObject *parent) : QObject(parent), mController(controller) {
+RunningCode::RunningCode(Controller &controller, QObject *parent)
+	: QObject(parent)
+	, mController(controller)
+{
 	connect(&mController, &Controller::showRunningWidget, this, &RunningCode::showRunningCode);
 
 	connect(&mController, &Controller::showError, this, &RunningCode::showError);
@@ -24,7 +27,8 @@ RunningCode::RunningCode(Controller &controller, QObject *parent) : QObject(pare
 	connect(&mController, &Controller::hideScriptWidgets, this, &RunningCode::hideScript);
 }
 
-void RunningCode::showError(const QString &error, int scriptId) {
+void RunningCode::showError(const QString &error, int scriptId)
+{
 	if (mScriptId != scriptId) {
 		return;
 	}
@@ -32,7 +36,8 @@ void RunningCode::showError(const QString &error, int scriptId) {
 	Q_EMIT showErrorRunningCodeComponent(error);
 }
 
-void RunningCode::setProgram(const QString &programName, int scriptId) {
+void RunningCode::setProgram(const QString &programName, int scriptId)
+{
 	mProgramName = programName;
 	mScriptId = scriptId;
 }
@@ -41,19 +46,27 @@ void RunningCode::abortScript()
 	mController.abortExecution();
 }
 
-int RunningCode::scriptId() const { return mScriptId; }
+int RunningCode::scriptId() const
+{
+	return mScriptId;
+}
 
-void RunningCode::showRunningCode(const QString &fileName, int scriptId) {
+void RunningCode::showRunningCode(const QString &fileName, int scriptId)
+{
 	setProgram(fileName, scriptId);
 
 	Q_EMIT showRunningCodeComponent(fileName);
 }
 
-void RunningCode::hideRunningCode(int scriptId) {
+void RunningCode::hideRunningCode(int scriptId)
+{
 	if (mScriptId != scriptId) {
 		return;
 	}
 	Q_EMIT hideRunningCodeComponent();
 }
 
-void RunningCode::hideScript() { Q_EMIT hideScriptComponent(); }
+void RunningCode::hideScript()
+{
+	Q_EMIT hideScriptComponent();
+}

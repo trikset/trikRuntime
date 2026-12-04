@@ -28,7 +28,8 @@ public:
 	{
 		Q_DISABLE_COPY(Destructable)
 	public:
-		explicit Destructable(TestHelper &parent) : mParent(parent)
+		explicit Destructable(TestHelper &parent)
+			: mParent(parent)
 		{
 		}
 
@@ -44,8 +45,7 @@ public:
 	TestHelper() = default;
 	~TestHelper()
 	{
-		if (!mDestroyed)
-		{
+		if (!mDestroyed) {
 			delete mDestructable;
 		}
 	}
@@ -76,8 +76,8 @@ private:
 TEST(differentOwnerPointertest, foreignPointerTest)
 {
 	TestHelper helper;
-	DifferentOwnerPointer<TestHelper::Destructable> *ptr
-			= new DifferentOwnerPointer<TestHelper::Destructable>(*helper.destructable());
+	DifferentOwnerPointer<TestHelper::Destructable> *ptr =
+		new DifferentOwnerPointer<TestHelper::Destructable>(*helper.destructable());
 
 	delete ptr;
 	ASSERT_FALSE(helper.isDestroyed());
@@ -86,8 +86,8 @@ TEST(differentOwnerPointertest, foreignPointerTest)
 TEST(differentOwnerPointertest, ownPointerTest)
 {
 	TestHelper helper;
-	DifferentOwnerPointer<TestHelper::Destructable> *ptr
-			= new DifferentOwnerPointer<TestHelper::Destructable>(helper.destructable());
+	DifferentOwnerPointer<TestHelper::Destructable> *ptr =
+		new DifferentOwnerPointer<TestHelper::Destructable>(helper.destructable());
 
 	delete ptr;
 	ASSERT_TRUE(helper.isDestroyed());
@@ -96,10 +96,8 @@ TEST(differentOwnerPointertest, ownPointerTest)
 TEST(differentOwnerPointertest, sharedPointerTest)
 {
 	TestHelper helper;
-	DifferentOwnerPointer<TestHelper::Destructable> *ptr
-			= new DifferentOwnerPointer<TestHelper::Destructable>(
-					QSharedPointer<TestHelper::Destructable>(helper.destructable())
-			);
+	DifferentOwnerPointer<TestHelper::Destructable> *ptr = new DifferentOwnerPointer<TestHelper::Destructable>(
+		QSharedPointer<TestHelper::Destructable>(helper.destructable()));
 
 	delete ptr;
 	ASSERT_TRUE(helper.isDestroyed());

@@ -21,13 +21,16 @@
 
 using namespace trikGui;
 
-WiFiInit::WiFiInit(QObject *parent) : QObject(parent) {
+WiFiInit::WiFiInit(QObject *parent)
+	: QObject(parent)
+{
 	connect(&mProcess, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
 		&WiFiInit::onProcessFinished);
 	connect(&mProcess, &QProcess::errorOccurred, this, &WiFiInit::onProcessError);
 }
 
-WiFiInit::~WiFiInit() {
+WiFiInit::~WiFiInit()
+{
 	if (mProcess.state() != QProcess::NotRunning) {
 		// Should not happen: init() waits for the process via event loop.
 		QLOG_ERROR() << "WiFiInit destroyed with running process";
@@ -36,7 +39,8 @@ WiFiInit::~WiFiInit() {
 	}
 }
 
-WiFiInit::Result WiFiInit::init(WiFiMode::Mode mode) {
+WiFiInit::Result WiFiInit::init(WiFiMode::Mode mode)
+{
 	const QString command = "/etc/trik/set_wifi_mode.sh";
 	QStringList arguments;
 
@@ -64,7 +68,8 @@ WiFiInit::Result WiFiInit::init(WiFiMode::Mode mode) {
 	return static_cast<Result>(code);
 }
 
-void WiFiInit::exit() {
+void WiFiInit::exit()
+{
 	if (mProcess.state() != QProcess::NotRunning) {
 		mRestoring = true;
 		Q_EMIT restoringChanged();
@@ -74,7 +79,8 @@ void WiFiInit::exit() {
 	}
 }
 
-void WiFiInit::onProcessFinished(int exitCode, QProcess::ExitStatus exitStatus) {
+void WiFiInit::onProcessFinished(int exitCode, QProcess::ExitStatus exitStatus)
+{
 	mProcess.disconnect();
 
 	if (exitStatus == QProcess::CrashExit) {
@@ -99,12 +105,14 @@ void WiFiInit::onProcessFinished(int exitCode, QProcess::ExitStatus exitStatus) 
 	}
 }
 
-void WiFiInit::onProcessError(QProcess::ProcessError error) {
+void WiFiInit::onProcessError(QProcess::ProcessError error)
+{
 	mProcess.disconnect();
 	QLOG_ERROR() << "set_wifi_mode.sh process error: " << error;
 	mEventLoop.exit(static_cast<int>(Result::fail));
 }
 
-void WiFiInit::setQmlParent(QObject *parent) {
+void WiFiInit::setQmlParent(QObject *parent)
+{
 	setParent(parent);
 }

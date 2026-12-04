@@ -31,16 +31,16 @@ constexpr auto EXIT_SCRIPT_SUCCESS = EXIT_SUCCESS;
 
 void TrikPyRunnerTest::SetUp()
 {
-	mBrick.reset(trikControl::BrickFactory::create("./test-system-config.xml"
-				   , "./test-model-config.xml", "./media/"));
+	mBrick.reset(
+		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media/"));
 	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*mBrick, nullptr));
 	mScriptRunner->setDefaultRunner(trikScriptRunner::ScriptType::PYTHON);
-	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::textInStdOut,
-					 &*mScriptRunner, [this](const QString &m) {
+	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::textInStdOut, &*mScriptRunner,
+		[this](const QString &m) {
 		std::cout << "Incoming:" << m.toStdString() << std::endl;
 		mStdOut += m;
 	});
-// TODO:	mScriptRunner->registerUserFunction("assert", scriptAssert);
+	// TODO:	mScriptRunner->registerUserFunction("assert", scriptAssert);
 }
 
 void TrikPyRunnerTest::TearDown()
@@ -53,15 +53,15 @@ int TrikPyRunnerTest::run(const QString &script)
 {
 	QEventLoop l;
 	QTimer::singleShot(SCRIPT_EXECUTION_TIMEOUT, &l, std::bind(&QEventLoop::exit, &l, EXIT_TIMEOUT));
-	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::completed
-					 , &l, [&l](const QString &e) {
+	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::completed, &l,
+		[&l](const QString &e) {
 		auto rc = EXIT_SCRIPT_SUCCESS;
 		if (!e.isEmpty()) {
 			rc = EXIT_SCRIPT_ERROR;
 			std::cerr << qPrintable(e) << std::endl;
 		}
 		l.exit(rc);
-	}, Qt::QueuedConnection ) ; // prevent `exit` before `exec` via QueuedConnection
+	}, Qt::QueuedConnection); // prevent `exit` before `exec` via QueuedConnection
 	mStdOut.clear();
 	mScriptRunner->run(script, "_.py");
 	auto code = l.exec();
@@ -73,11 +73,10 @@ int TrikPyRunnerTest::run(const QString &script)
 int TrikPyRunnerTest::runDirectCommandAndWaitForQuit(const QString &script)
 {
 	QEventLoop l;
-	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::completed
-					 , &l, [&l](const QString &e) {
-			l.exit(e.isEmpty() ? EXIT_SCRIPT_SUCCESS
-									   : (qDebug() << e, EXIT_SCRIPT_ERROR));
-	}, Qt::QueuedConnection ) ; // prevent `exit` before `exec` via QueuedConnection
+	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::completed, &l,
+		[&l](const QString &e) {
+		l.exit(e.isEmpty() ? EXIT_SCRIPT_SUCCESS : (qDebug() << e, EXIT_SCRIPT_ERROR));
+	}, Qt::QueuedConnection); // prevent `exit` before `exec` via QueuedConnection
 	mStdOut.clear();
 	mScriptRunner->runDirectCommand(script);
 	auto code = l.exec();
@@ -140,8 +139,8 @@ TEST_F(TrikPyRunnerTest, abortWhileTrue)
 	t.setInterval(1000);
 	t.setSingleShot(true);
 	using trikScriptRunner::TrikScriptRunnerInterface;
-	QObject::connect(&scriptRunner(), &TrikScriptRunnerInterface::startedScript
-					 , &t, QOverload<>::of(&QTimer::start));
+	QObject::connect(&scriptRunner(), &TrikScriptRunnerInterface::startedScript, &t,
+		QOverload<>::of(&QTimer::start));
 	QObject::connect(&t, &QTimer::timeout, &scriptRunner(), &TrikScriptRunnerInterface::abort);
 	auto err = run("print('before')\nwhile True: pass\nprint('after')");
 	ASSERT_EQ(mStdOut.toStdString(), "before\n");
@@ -152,11 +151,9 @@ TEST_F(TrikPyRunnerTest, abortWhileTrue)
 TEST_F(TrikPyRunnerTest, scriptWait)
 {
 	constexpr auto timeout = 500;
-	auto err = runDirectCommandAndWaitForQuit(QString("timeout=%1;").arg(timeout)
-			+ "from TRIK_PQT.Qt import QElapsedTimer as T;"
-			+ "t = T(); t.start();"
-			+ "script.wait(timeout);"
-			+ "elapsed = t.elapsed();");
+	auto err = runDirectCommandAndWaitForQuit(
+		QString("timeout=%1;").arg(timeout) + "from TRIK_PQT.Qt import QElapsedTimer as T;"
+		+ "t = T(); t.start();" + "script.wait(timeout);" + "elapsed = t.elapsed();");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 	err = runDirectCommandAndWaitForQuit("print('Elapsed %d ms with expected %d ms' % (elapsed, timeout));");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);

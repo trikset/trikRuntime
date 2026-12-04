@@ -47,17 +47,14 @@
 
 #include "trikScriptControlInterface.h"
 
-
 #ifdef ENGINES_INIT_INTERNAL_TYPES
-#include <trikControl/displayWidgetInterface.h>
-#define OPTIONAL_DEVICES(TEMPLATE) \
-	TEMPLATE(trikControl::DisplayWidgetInterface)
+#	include <trikControl/displayWidgetInterface.h>
+#	define OPTIONAL_DEVICES(TEMPLATE) TEMPLATE(trikControl::DisplayWidgetInterface)
 #else
-	#define OPTIONAL_DEVICES(TEMPLATE)
+#	define OPTIONAL_DEVICES(TEMPLATE)
 #endif
 
-#define REGISTER_METATYPE(TYPE) \
-	qRegisterMetaType<TYPE*>(TYPE::staticMetaObject.className());
+#define REGISTER_METATYPE(TYPE) qRegisterMetaType<TYPE *>(TYPE::staticMetaObject.className());
 
 /// Here we define a convenient template that registers all devices used in trik.
 /// When creating a new device(interface), you should append it to this list.
@@ -89,7 +86,7 @@
 	TEMPLATE(trikControl::VectorSensorInterface) \
 	TEMPLATE(trikNetwork::MailboxInterface) \
 	TEMPLATE(trikControl::LidarInterface) \
-	TEMPLATE(trikControl::PwmCaptureInterface) \
+	TEMPLATE(trikControl::PwmCaptureInterface)
 
 namespace trikScriptRunner {
 
@@ -118,20 +115,18 @@ public:
 	virtual void registerUserFunction(const QString &name, QScriptEngine::FunctionSignature function) = 0;
 
 	/// Adds custom initialization steps when creating script engine (useful when used from outside of the TrikRuntime).
-	virtual void addCustomEngineInitStep(const std::function<void (QScriptEngine *)> &step) = 0;
+	virtual void addCustomEngineInitStep(const std::function<void(QScriptEngine *)> &step) = 0;
 
 	/// Gets all method names from executive objects (brick, script, etc.) from ScriptEngineWorker
 	/// (useful when used from outside of the TrikRuntime).
 	virtual QStringList knownMethodNames() const = 0;
 
-	struct Helper
-	{
+	struct Helper {
 		/// Helper function collects all methods names from given metaObject.
 		/// If the returnType of given method name is registered in metaobject system,
 		/// newMetaObject is constructed and procedure is called recursively for it.
 		static void collectMethodNames(QSet<QString> &result, const QMetaObject *obj);
 	};
-
 
 	/// Get status of last direct command/script
 	virtual bool wasError() = 0;
@@ -151,7 +146,6 @@ public Q_SLOTS:
 	// TODO: The default parameter is part of the public API. Consider backward compatibility
 	// NOLINTNEXTLINE(google-default-arguments)
 	virtual void run(const QString &script, const QString &fileName = "") = 0;
-
 
 	/// Executes given script as direct command, so it will use existing script execution environment (or create one
 	/// if needed) and will not reset execution state before or after execution. Sequence of direct commands counts

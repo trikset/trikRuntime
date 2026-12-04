@@ -39,1320 +39,1456 @@
 #include <trikControl/videoSensorStopFlags.h>
 #include <trikKernel/timeVal.h>
 
-
-
-const QMetaObject*  PythonQtWrapper_trikControl__BatteryInterface::metaObject(trikControl::BatteryInterface* theWrappedObject) const
+const QMetaObject *PythonQtWrapper_trikControl__BatteryInterface::metaObject(
+	trikControl::BatteryInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->metaObject());
 }
 
-void*  PythonQtWrapper_trikControl__BatteryInterface::qt_metacast(trikControl::BatteryInterface* theWrappedObject, const char*  arg__1)
+void *PythonQtWrapper_trikControl__BatteryInterface::qt_metacast(trikControl::BatteryInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-float  PythonQtWrapper_trikControl__BatteryInterface::readRawDataVoltage(trikControl::BatteryInterface* theWrappedObject)
+float PythonQtWrapper_trikControl__BatteryInterface::readRawDataVoltage(trikControl::BatteryInterface *theWrappedObject)
 {
-  return ( theWrappedObject->readRawDataVoltage());
+	return (theWrappedObject->readRawDataVoltage());
 }
 
-float  PythonQtWrapper_trikControl__BatteryInterface::readVoltage(trikControl::BatteryInterface* theWrappedObject)
+float PythonQtWrapper_trikControl__BatteryInterface::readVoltage(trikControl::BatteryInterface *theWrappedObject)
 {
-  return ( theWrappedObject->readVoltage());
+	return (theWrappedObject->readVoltage());
 }
 
-QString  PythonQtWrapper_trikControl__BatteryInterface::static_trikControl__BatteryInterface_tr(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__BatteryInterface::static_trikControl__BatteryInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::BatteryInterface::tr(s, c, n));
+	return (trikControl::BatteryInterface::tr(s, c, n));
 }
 
-QString  PythonQtWrapper_trikControl__BatteryInterface::static_trikControl__BatteryInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__BatteryInterface::static_trikControl__BatteryInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::BatteryInterface::trUtf8(s, c, n));
+	return (trikControl::BatteryInterface::trUtf8(s, c, n));
 }
-
 
-
-trikControl::VectorSensorInterface*  PythonQtWrapper_trikControl__BrickInterface::accelerometer(trikControl::BrickInterface* theWrappedObject)
+trikControl::VectorSensorInterface *PythonQtWrapper_trikControl__BrickInterface::accelerometer(
+	trikControl::BrickInterface *theWrappedObject)
 {
-  return ( theWrappedObject->accelerometer());
+	return (theWrappedObject->accelerometer());
 }
 
-trikControl::BatteryInterface*  PythonQtWrapper_trikControl__BrickInterface::battery(trikControl::BrickInterface* theWrappedObject)
+trikControl::BatteryInterface *PythonQtWrapper_trikControl__BrickInterface::battery(
+	trikControl::BrickInterface *theWrappedObject)
 {
-  return ( theWrappedObject->battery());
+	return (theWrappedObject->battery());
 }
 
-trikControl::ColorSensorInterface*  PythonQtWrapper_trikControl__BrickInterface::colorSensor(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+trikControl::ColorSensorInterface *PythonQtWrapper_trikControl__BrickInterface::colorSensor(
+	trikControl::BrickInterface *theWrappedObject, const QString &port)
 {
-  return ( theWrappedObject->colorSensor(port));
+	return (theWrappedObject->colorSensor(port));
 }
 
-QString  PythonQtWrapper_trikControl__BrickInterface::configVersion(trikControl::BrickInterface* theWrappedObject) const
+QString PythonQtWrapper_trikControl__BrickInterface::configVersion(trikControl::BrickInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->configVersion());
+	return (theWrappedObject->configVersion());
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::configure(trikControl::BrickInterface* theWrappedObject, const QString&  portName, const QString&  deviceName)
+void PythonQtWrapper_trikControl__BrickInterface::configure(trikControl::BrickInterface *theWrappedObject,
+	const QString &portName, const QString &deviceName)
 {
-  ( theWrappedObject->configure(portName, deviceName));
+	(theWrappedObject->configure(portName, deviceName));
 }
 
-trikControl::DisplayInterface*  PythonQtWrapper_trikControl__BrickInterface::display(trikControl::BrickInterface* theWrappedObject)
+trikControl::DisplayInterface *PythonQtWrapper_trikControl__BrickInterface::display(
+	trikControl::BrickInterface *theWrappedObject)
 {
-  return ( theWrappedObject->display());
+	return (theWrappedObject->display());
 }
 
-trikControl::EncoderInterface*  PythonQtWrapper_trikControl__BrickInterface::encoder(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+trikControl::EncoderInterface *PythonQtWrapper_trikControl__BrickInterface::encoder(
+	trikControl::BrickInterface *theWrappedObject, const QString &port)
 {
-  return ( theWrappedObject->encoder(port));
+	return (theWrappedObject->encoder(port));
 }
 
-QStringList  PythonQtWrapper_trikControl__BrickInterface::encoderPorts(trikControl::BrickInterface* theWrappedObject) const
+QStringList PythonQtWrapper_trikControl__BrickInterface::encoderPorts(
+	trikControl::BrickInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->encoderPorts());
+	return (theWrappedObject->encoderPorts());
 }
 
-trikControl::EventDeviceInterface*  PythonQtWrapper_trikControl__BrickInterface::eventDevice(trikControl::BrickInterface* theWrappedObject, const QString&  deviceFile)
+trikControl::EventDeviceInterface *PythonQtWrapper_trikControl__BrickInterface::eventDevice(
+	trikControl::BrickInterface *theWrappedObject, const QString &deviceFile)
 {
-  return ( theWrappedObject->eventDevice(deviceFile));
+	return (theWrappedObject->eventDevice(deviceFile));
 }
 
-trikControl::FifoInterface*  PythonQtWrapper_trikControl__BrickInterface::fifo(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+trikControl::FifoInterface *PythonQtWrapper_trikControl__BrickInterface::fifo(
+	trikControl::BrickInterface *theWrappedObject, const QString &port)
 {
-  return ( theWrappedObject->fifo(port));
+	return (theWrappedObject->fifo(port));
 }
 
-trikControl::GamepadInterface*  PythonQtWrapper_trikControl__BrickInterface::gamepad(trikControl::BrickInterface* theWrappedObject)
+trikControl::GamepadInterface *PythonQtWrapper_trikControl__BrickInterface::gamepad(
+	trikControl::BrickInterface *theWrappedObject)
 {
-  return ( theWrappedObject->gamepad());
+	return (theWrappedObject->gamepad());
 }
 
-QVector<uint8_t >  PythonQtWrapper_trikControl__BrickInterface::getStillImage(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+QVector<uint8_t> PythonQtWrapper_trikControl__BrickInterface::getStillImage(
+	trikControl::BrickInterface *theWrappedObject, const QString &port)
 {
-  return ( theWrappedObject->getStillImage(port));
+	return (theWrappedObject->getStillImage(port));
 }
 
-trikControl::GyroSensorInterface*  PythonQtWrapper_trikControl__BrickInterface::gyroscope(trikControl::BrickInterface* theWrappedObject)
+trikControl::GyroSensorInterface *PythonQtWrapper_trikControl__BrickInterface::gyroscope(
+	trikControl::BrickInterface *theWrappedObject)
 {
-  return ( theWrappedObject->gyroscope());
+	return (theWrappedObject->gyroscope());
 }
 
-trikControl::I2cDeviceInterface*  PythonQtWrapper_trikControl__BrickInterface::i2c(trikControl::BrickInterface* theWrappedObject, int  bus, int  address, int  regSize)
+trikControl::I2cDeviceInterface *PythonQtWrapper_trikControl__BrickInterface::i2c(
+	trikControl::BrickInterface *theWrappedObject, int bus, int address, int regSize)
 {
-  return ( theWrappedObject->i2c(bus, address, regSize));
+	return (theWrappedObject->i2c(bus, address, regSize));
 }
 
-trikControl::IrCameraInterface*  PythonQtWrapper_trikControl__BrickInterface::irCamera(trikControl::BrickInterface* theWrappedObject)
+trikControl::IrCameraInterface *PythonQtWrapper_trikControl__BrickInterface::irCamera(
+	trikControl::BrickInterface *theWrappedObject)
 {
-  return ( theWrappedObject->irCamera());
+	return (theWrappedObject->irCamera());
 }
 
-trikControl::KeysInterface*  PythonQtWrapper_trikControl__BrickInterface::keys(trikControl::BrickInterface* theWrappedObject)
+trikControl::KeysInterface *PythonQtWrapper_trikControl__BrickInterface::keys(
+	trikControl::BrickInterface *theWrappedObject)
 {
-  return ( theWrappedObject->keys());
+	return (theWrappedObject->keys());
 }
 
-trikControl::LedInterface*  PythonQtWrapper_trikControl__BrickInterface::led(trikControl::BrickInterface* theWrappedObject)
+trikControl::LedInterface *PythonQtWrapper_trikControl__BrickInterface::led(
+	trikControl::BrickInterface *theWrappedObject)
 {
-  return ( theWrappedObject->led());
+	return (theWrappedObject->led());
 }
 
-trikControl::LidarInterface*  PythonQtWrapper_trikControl__BrickInterface::lidar(trikControl::BrickInterface* theWrappedObject)
+trikControl::LidarInterface *PythonQtWrapper_trikControl__BrickInterface::lidar(
+	trikControl::BrickInterface *theWrappedObject)
 {
-  return ( theWrappedObject->lidar());
+	return (theWrappedObject->lidar());
 }
 
-trikControl::LineSensorInterface*  PythonQtWrapper_trikControl__BrickInterface::lineSensor(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+trikControl::LineSensorInterface *PythonQtWrapper_trikControl__BrickInterface::lineSensor(
+	trikControl::BrickInterface *theWrappedObject, const QString &port)
 {
-  return ( theWrappedObject->lineSensor(port));
+	return (theWrappedObject->lineSensor(port));
 }
 
-trikControl::MarkerInterface*  PythonQtWrapper_trikControl__BrickInterface::marker(trikControl::BrickInterface* theWrappedObject)
+trikControl::MarkerInterface *PythonQtWrapper_trikControl__BrickInterface::marker(
+	trikControl::BrickInterface *theWrappedObject)
 {
-  return ( theWrappedObject->marker());
+	return (theWrappedObject->marker());
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__BrickInterface::metaObject(trikControl::BrickInterface* theWrappedObject) const
+const QMetaObject *PythonQtWrapper_trikControl__BrickInterface::metaObject(
+	trikControl::BrickInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->metaObject());
 }
 
-trikControl::MotorInterface*  PythonQtWrapper_trikControl__BrickInterface::motor(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+trikControl::MotorInterface *PythonQtWrapper_trikControl__BrickInterface::motor(
+	trikControl::BrickInterface *theWrappedObject, const QString &port)
 {
-  return ( theWrappedObject->motor(port));
+	return (theWrappedObject->motor(port));
 }
 
-QStringList  PythonQtWrapper_trikControl__BrickInterface::motorPorts(trikControl::BrickInterface* theWrappedObject, trikControl::MotorInterface::Type  type) const
+QStringList PythonQtWrapper_trikControl__BrickInterface::motorPorts(trikControl::BrickInterface *theWrappedObject,
+	trikControl::MotorInterface::Type type) const
 {
-  return ( theWrappedObject->motorPorts(type));
+	return (theWrappedObject->motorPorts(type));
 }
 
-trikControl::ObjectSensorInterface*  PythonQtWrapper_trikControl__BrickInterface::objectSensor(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+trikControl::ObjectSensorInterface *PythonQtWrapper_trikControl__BrickInterface::objectSensor(
+	trikControl::BrickInterface *theWrappedObject, const QString &port)
 {
-  return ( theWrappedObject->objectSensor(port));
+	return (theWrappedObject->objectSensor(port));
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::playSound(trikControl::BrickInterface* theWrappedObject, const QString&  soundFileName)
+void PythonQtWrapper_trikControl__BrickInterface::playSound(trikControl::BrickInterface *theWrappedObject,
+	const QString &soundFileName)
 {
-  ( theWrappedObject->playSound(soundFileName));
+	(theWrappedObject->playSound(soundFileName));
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::playTone(trikControl::BrickInterface* theWrappedObject, int  hzFreq, int  msDuration)
+void PythonQtWrapper_trikControl__BrickInterface::playTone(trikControl::BrickInterface *theWrappedObject, int hzFreq,
+	int msDuration)
 {
-  ( theWrappedObject->playTone(hzFreq, msDuration));
+	(theWrappedObject->playTone(hzFreq, msDuration));
 }
 
-trikControl::PwmCaptureInterface*  PythonQtWrapper_trikControl__BrickInterface::pwmCapture(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+trikControl::PwmCaptureInterface *PythonQtWrapper_trikControl__BrickInterface::pwmCapture(
+	trikControl::BrickInterface *theWrappedObject, const QString &port)
 {
-  return ( theWrappedObject->pwmCapture(port));
+	return (theWrappedObject->pwmCapture(port));
 }
 
-QStringList  PythonQtWrapper_trikControl__BrickInterface::pwmCapturePorts(trikControl::BrickInterface* theWrappedObject) const
+QStringList PythonQtWrapper_trikControl__BrickInterface::pwmCapturePorts(
+	trikControl::BrickInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->pwmCapturePorts());
+	return (theWrappedObject->pwmCapturePorts());
 }
 
-void*  PythonQtWrapper_trikControl__BrickInterface::qt_metacast(trikControl::BrickInterface* theWrappedObject, const char*  arg__1)
+void *PythonQtWrapper_trikControl__BrickInterface::qt_metacast(trikControl::BrickInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::reset(trikControl::BrickInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__BrickInterface::reset(trikControl::BrickInterface *theWrappedObject)
 {
-  ( theWrappedObject->reset());
+	(theWrappedObject->reset());
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::resetCompleted(trikControl::BrickInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__BrickInterface::resetCompleted(trikControl::BrickInterface *theWrappedObject)
 {
-  ( theWrappedObject->resetCompleted());
+	(theWrappedObject->resetCompleted());
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::say(trikControl::BrickInterface* theWrappedObject, const QString&  text)
+void PythonQtWrapper_trikControl__BrickInterface::say(trikControl::BrickInterface *theWrappedObject,
+	const QString &text)
 {
-  ( theWrappedObject->say(text));
+	(theWrappedObject->say(text));
 }
 
-trikControl::SensorInterface*  PythonQtWrapper_trikControl__BrickInterface::sensor(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+trikControl::SensorInterface *PythonQtWrapper_trikControl__BrickInterface::sensor(
+	trikControl::BrickInterface *theWrappedObject, const QString &port)
 {
-  return ( theWrappedObject->sensor(port));
+	return (theWrappedObject->sensor(port));
 }
 
-QStringList  PythonQtWrapper_trikControl__BrickInterface::sensorPorts(trikControl::BrickInterface* theWrappedObject, trikControl::SensorInterface::Type  type) const
+QStringList PythonQtWrapper_trikControl__BrickInterface::sensorPorts(trikControl::BrickInterface *theWrappedObject,
+	trikControl::SensorInterface::Type type) const
 {
-  return ( theWrappedObject->sensorPorts(type));
+	return (theWrappedObject->sensorPorts(type));
 }
 
-trikControl::I2cDeviceInterface*  PythonQtWrapper_trikControl__BrickInterface::smBusI2c(trikControl::BrickInterface* theWrappedObject, int  bus, int  address)
+trikControl::I2cDeviceInterface *PythonQtWrapper_trikControl__BrickInterface::smBusI2c(
+	trikControl::BrickInterface *theWrappedObject, int bus, int address)
 {
-  return ( theWrappedObject->smBusI2c(bus, address));
+	return (theWrappedObject->smBusI2c(bus, address));
 }
 
-trikControl::SoundSensorInterface*  PythonQtWrapper_trikControl__BrickInterface::soundSensor(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+trikControl::SoundSensorInterface *PythonQtWrapper_trikControl__BrickInterface::soundSensor(
+	trikControl::BrickInterface *theWrappedObject, const QString &port)
 {
-  return ( theWrappedObject->soundSensor(port));
+	return (theWrappedObject->soundSensor(port));
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::startVideoTranslation(trikControl::BrickInterface* theWrappedObject, const QString&  port, const QVariant&  params)
+void PythonQtWrapper_trikControl__BrickInterface::startVideoTranslation(trikControl::BrickInterface *theWrappedObject,
+	const QString &port, const QVariant &params)
 {
-  ( theWrappedObject->startVideoTranslation(port, params));
+	(theWrappedObject->startVideoTranslation(port, params));
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::stop(trikControl::BrickInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__BrickInterface::stop(trikControl::BrickInterface *theWrappedObject)
 {
-  ( theWrappedObject->stop());
+	(theWrappedObject->stop());
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::stopEventDevice(trikControl::BrickInterface* theWrappedObject, const QString&  deviceFile)
+void PythonQtWrapper_trikControl__BrickInterface::stopEventDevice(trikControl::BrickInterface *theWrappedObject,
+	const QString &deviceFile)
 {
-  ( theWrappedObject->stopEventDevice(deviceFile));
+	(theWrappedObject->stopEventDevice(deviceFile));
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::stopVideoTranslation(trikControl::BrickInterface* theWrappedObject, const QString&  port)
+void PythonQtWrapper_trikControl__BrickInterface::stopVideoTranslation(trikControl::BrickInterface *theWrappedObject,
+	const QString &port)
 {
-  ( theWrappedObject->stopVideoTranslation(port));
+	(theWrappedObject->stopVideoTranslation(port));
 }
 
-void PythonQtWrapper_trikControl__BrickInterface::stopped(trikControl::BrickInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__BrickInterface::stopped(trikControl::BrickInterface *theWrappedObject)
 {
-  ( theWrappedObject->stopped());
+	(theWrappedObject->stopped());
 }
 
-QString  PythonQtWrapper_trikControl__BrickInterface::static_trikControl__BrickInterface_tr(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__BrickInterface::static_trikControl__BrickInterface_tr(const char *s, const char *c,
+	int n)
 {
-  return (trikControl::BrickInterface::tr(s, c, n));
+	return (trikControl::BrickInterface::tr(s, c, n));
 }
 
-QString  PythonQtWrapper_trikControl__BrickInterface::static_trikControl__BrickInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__BrickInterface::static_trikControl__BrickInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::BrickInterface::trUtf8(s, c, n));
+	return (trikControl::BrickInterface::trUtf8(s, c, n));
 }
-
 
-
-QVector<uint8_t >  PythonQtWrapper_trikControl__CameraDeviceInterface::getPhoto(trikControl::CameraDeviceInterface* theWrappedObject)
+QVector<uint8_t> PythonQtWrapper_trikControl__CameraDeviceInterface::getPhoto(
+	trikControl::CameraDeviceInterface *theWrappedObject)
 {
-  return ( theWrappedObject->getPhoto());
+	return (theWrappedObject->getPhoto());
 }
 
-QVector<uint8_t >  PythonQtWrapper_trikControl__CameraDeviceInterface::static_trikControl__CameraDeviceInterface_qImageToQVector(const QImage&  imgOrig)
+QVector<uint8_t>
+PythonQtWrapper_trikControl__CameraDeviceInterface::static_trikControl__CameraDeviceInterface_qImageToQVector(
+	const QImage &imgOrig)
 {
-  return (trikControl::CameraDeviceInterface::qImageToQVector(imgOrig));
+	return (trikControl::CameraDeviceInterface::qImageToQVector(imgOrig));
 }
-
 
-
-void PythonQtWrapper_trikControl__ColorSensorInterface::init(trikControl::ColorSensorInterface* theWrappedObject, bool  showOnDisplay)
+void PythonQtWrapper_trikControl__ColorSensorInterface::init(trikControl::ColorSensorInterface *theWrappedObject,
+	bool showOnDisplay)
 {
-  ( theWrappedObject->init(showOnDisplay));
+	(theWrappedObject->init(showOnDisplay));
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__ColorSensorInterface::metaObject(trikControl::ColorSensorInterface* theWrappedObject) const
+const QMetaObject *PythonQtWrapper_trikControl__ColorSensorInterface::metaObject(
+	trikControl::ColorSensorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->metaObject());
 }
 
-void*  PythonQtWrapper_trikControl__ColorSensorInterface::qt_metacast(trikControl::ColorSensorInterface* theWrappedObject, const char*  arg__1)
+void *PythonQtWrapper_trikControl__ColorSensorInterface::qt_metacast(
+	trikControl::ColorSensorInterface *theWrappedObject, const char *arg__1)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QVector<int >  PythonQtWrapper_trikControl__ColorSensorInterface::read(trikControl::ColorSensorInterface* theWrappedObject, int  m, int  n)
+QVector<int> PythonQtWrapper_trikControl__ColorSensorInterface::read(
+	trikControl::ColorSensorInterface *theWrappedObject, int m, int n)
 {
-  return ( theWrappedObject->read(m, n));
+	return (theWrappedObject->read(m, n));
 }
 
-void PythonQtWrapper_trikControl__ColorSensorInterface::stop(trikControl::ColorSensorInterface* theWrappedObject, int  flags)
+void PythonQtWrapper_trikControl__ColorSensorInterface::stop(trikControl::ColorSensorInterface *theWrappedObject,
+	int flags)
 {
-  ( theWrappedObject->stop(flags));
+	(theWrappedObject->stop(flags));
 }
 
-void PythonQtWrapper_trikControl__ColorSensorInterface::stopped(trikControl::ColorSensorInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__ColorSensorInterface::stopped(trikControl::ColorSensorInterface *theWrappedObject)
 {
-  ( theWrappedObject->stopped());
+	(theWrappedObject->stopped());
 }
 
-QString  PythonQtWrapper_trikControl__ColorSensorInterface::static_trikControl__ColorSensorInterface_tr(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__ColorSensorInterface::static_trikControl__ColorSensorInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::ColorSensorInterface::tr(s, c, n));
+	return (trikControl::ColorSensorInterface::tr(s, c, n));
 }
 
-QString  PythonQtWrapper_trikControl__ColorSensorInterface::static_trikControl__ColorSensorInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__ColorSensorInterface::static_trikControl__ColorSensorInterface_trUtf8(
+	const char *s, const char *c, int n)
 {
-  return (trikControl::ColorSensorInterface::trUtf8(s, c, n));
+	return (trikControl::ColorSensorInterface::trUtf8(s, c, n));
 }
-
-
 
-trikControl::DeviceInterface::Status  PythonQtWrapper_trikControl__DeviceInterface::static_trikControl__DeviceInterface_combine(const trikControl::DeviceInterface&  underlying, const trikControl::DeviceInterface::Status&  dependent)
+trikControl::DeviceInterface::Status
+PythonQtWrapper_trikControl__DeviceInterface::static_trikControl__DeviceInterface_combine(
+	const trikControl::DeviceInterface &underlying, const trikControl::DeviceInterface::Status &dependent)
 {
-  return (trikControl::DeviceInterface::combine(underlying, dependent));
+	return (trikControl::DeviceInterface::combine(underlying, dependent));
 }
 
-trikControl::DeviceInterface::Status  PythonQtWrapper_trikControl__DeviceInterface::status(trikControl::DeviceInterface* theWrappedObject) const
+trikControl::DeviceInterface::Status PythonQtWrapper_trikControl__DeviceInterface::status(
+	trikControl::DeviceInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->status());
+	return (theWrappedObject->status());
 }
 
-
-
-void PythonQtWrapper_trikControl__DisplayInterface::addLabel(trikControl::DisplayInterface* theWrappedObject, const QString&  text, int  x, int  y, int  fontSize)
+void PythonQtWrapper_trikControl__DisplayInterface::addLabel(trikControl::DisplayInterface *theWrappedObject,
+	const QString &text, int x, int y, int fontSize)
 {
-  ( theWrappedObject->addLabel(text, x, y, fontSize));
+	(theWrappedObject->addLabel(text, x, y, fontSize));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::clear(trikControl::DisplayInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__DisplayInterface::clear(trikControl::DisplayInterface *theWrappedObject)
 {
-  ( theWrappedObject->clear());
+	(theWrappedObject->clear());
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::drawArc(trikControl::DisplayInterface* theWrappedObject, int  x, int  y, int  width, int  height, int  startAngle, int  spanAngle)
+void PythonQtWrapper_trikControl__DisplayInterface::drawArc(trikControl::DisplayInterface *theWrappedObject, int x,
+	int y, int width, int height, int startAngle, int spanAngle)
 {
-  ( theWrappedObject->drawArc(x, y, width, height, startAngle, spanAngle));
+	(theWrappedObject->drawArc(x, y, width, height, startAngle, spanAngle));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::drawEllipse(trikControl::DisplayInterface* theWrappedObject, int  x, int  y, int  width, int  height, bool  filled)
+void PythonQtWrapper_trikControl__DisplayInterface::drawEllipse(trikControl::DisplayInterface *theWrappedObject, int x,
+	int y, int width, int height, bool filled)
 {
-  ( theWrappedObject->drawEllipse(x, y, width, height, filled));
+	(theWrappedObject->drawEllipse(x, y, width, height, filled));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::drawLine(trikControl::DisplayInterface* theWrappedObject, int  x1, int  y1, int  x2, int  y2)
+void PythonQtWrapper_trikControl__DisplayInterface::drawLine(trikControl::DisplayInterface *theWrappedObject, int x1,
+	int y1, int x2, int y2)
 {
-  ( theWrappedObject->drawLine(x1, y1, x2, y2));
+	(theWrappedObject->drawLine(x1, y1, x2, y2));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::drawPoint(trikControl::DisplayInterface* theWrappedObject, int  x, int  y)
+void PythonQtWrapper_trikControl__DisplayInterface::drawPoint(trikControl::DisplayInterface *theWrappedObject, int x,
+	int y)
 {
-  ( theWrappedObject->drawPoint(x, y));
+	(theWrappedObject->drawPoint(x, y));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::drawRect(trikControl::DisplayInterface* theWrappedObject, int  x, int  y, int  width, int  height, bool  filled)
+void PythonQtWrapper_trikControl__DisplayInterface::drawRect(trikControl::DisplayInterface *theWrappedObject, int x,
+	int y, int width, int height, bool filled)
 {
-  ( theWrappedObject->drawRect(x, y, width, height, filled));
+	(theWrappedObject->drawRect(x, y, width, height, filled));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::hide(trikControl::DisplayInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__DisplayInterface::hide(trikControl::DisplayInterface *theWrappedObject)
 {
-  ( theWrappedObject->hide());
+	(theWrappedObject->hide());
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__DisplayInterface::metaObject(trikControl::DisplayInterface* theWrappedObject) const
+const QMetaObject *PythonQtWrapper_trikControl__DisplayInterface::metaObject(
+	trikControl::DisplayInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->metaObject());
 }
 
-void*  PythonQtWrapper_trikControl__DisplayInterface::qt_metacast(trikControl::DisplayInterface* theWrappedObject, const char*  arg__1)
+void *PythonQtWrapper_trikControl__DisplayInterface::qt_metacast(trikControl::DisplayInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::redraw(trikControl::DisplayInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__DisplayInterface::redraw(trikControl::DisplayInterface *theWrappedObject)
 {
-  ( theWrappedObject->redraw());
+	(theWrappedObject->redraw());
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::removeLabels(trikControl::DisplayInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__DisplayInterface::removeLabels(trikControl::DisplayInterface *theWrappedObject)
 {
-  ( theWrappedObject->removeLabels());
+	(theWrappedObject->removeLabels());
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::reset(trikControl::DisplayInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__DisplayInterface::reset(trikControl::DisplayInterface *theWrappedObject)
 {
-  ( theWrappedObject->reset());
+	(theWrappedObject->reset());
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::setBackground(trikControl::DisplayInterface* theWrappedObject, const QString&  color)
+void PythonQtWrapper_trikControl__DisplayInterface::setBackground(trikControl::DisplayInterface *theWrappedObject,
+	const QString &color)
 {
-  ( theWrappedObject->setBackground(color));
+	(theWrappedObject->setBackground(color));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::setPainterColor(trikControl::DisplayInterface* theWrappedObject, const QString&  color)
+void PythonQtWrapper_trikControl__DisplayInterface::setPainterColor(trikControl::DisplayInterface *theWrappedObject,
+	const QString &color)
 {
-  ( theWrappedObject->setPainterColor(color));
+	(theWrappedObject->setPainterColor(color));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::setPainterWidth(trikControl::DisplayInterface* theWrappedObject, int  penWidth)
+void PythonQtWrapper_trikControl__DisplayInterface::setPainterWidth(trikControl::DisplayInterface *theWrappedObject,
+	int penWidth)
 {
-  ( theWrappedObject->setPainterWidth(penWidth));
+	(theWrappedObject->setPainterWidth(penWidth));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::show(trikControl::DisplayInterface* theWrappedObject, const QVector<int32_t >&  array, int  width, int  height, const QString&  format)
+void PythonQtWrapper_trikControl__DisplayInterface::show(trikControl::DisplayInterface *theWrappedObject,
+	const QVector<int32_t> &array, int width, int height, const QString &format)
 {
-  ( theWrappedObject->show(array, width, height, format));
+	(theWrappedObject->show(array, width, height, format));
 }
 
-void PythonQtWrapper_trikControl__DisplayInterface::showImage(trikControl::DisplayInterface* theWrappedObject, const QString&  fileName)
+void PythonQtWrapper_trikControl__DisplayInterface::showImage(trikControl::DisplayInterface *theWrappedObject,
+	const QString &fileName)
 {
-  ( theWrappedObject->showImage(fileName));
+	(theWrappedObject->showImage(fileName));
 }
 
-QString  PythonQtWrapper_trikControl__DisplayInterface::static_trikControl__DisplayInterface_tr(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__DisplayInterface::static_trikControl__DisplayInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::DisplayInterface::tr(s, c, n));
+	return (trikControl::DisplayInterface::tr(s, c, n));
 }
 
-QString  PythonQtWrapper_trikControl__DisplayInterface::static_trikControl__DisplayInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__DisplayInterface::static_trikControl__DisplayInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::DisplayInterface::trUtf8(s, c, n));
+	return (trikControl::DisplayInterface::trUtf8(s, c, n));
 }
-
-
 
-const QMetaObject*  PythonQtWrapper_trikControl__EncoderInterface::metaObject(trikControl::EncoderInterface* theWrappedObject) const
+const QMetaObject *PythonQtWrapper_trikControl__EncoderInterface::metaObject(
+	trikControl::EncoderInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->metaObject());
 }
 
-void*  PythonQtWrapper_trikControl__EncoderInterface::qt_metacast(trikControl::EncoderInterface* theWrappedObject, const char*  arg__1)
+void *PythonQtWrapper_trikControl__EncoderInterface::qt_metacast(trikControl::EncoderInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-int  PythonQtWrapper_trikControl__EncoderInterface::read(trikControl::EncoderInterface* theWrappedObject)
+int PythonQtWrapper_trikControl__EncoderInterface::read(trikControl::EncoderInterface *theWrappedObject)
 {
-  return ( theWrappedObject->read());
+	return (theWrappedObject->read());
 }
 
-int  PythonQtWrapper_trikControl__EncoderInterface::readRawData(trikControl::EncoderInterface* theWrappedObject)
+int PythonQtWrapper_trikControl__EncoderInterface::readRawData(trikControl::EncoderInterface *theWrappedObject)
 {
-  return ( theWrappedObject->readRawData());
+	return (theWrappedObject->readRawData());
 }
 
-void PythonQtWrapper_trikControl__EncoderInterface::reset(trikControl::EncoderInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__EncoderInterface::reset(trikControl::EncoderInterface *theWrappedObject)
 {
-  ( theWrappedObject->reset());
+	(theWrappedObject->reset());
 }
 
-QString  PythonQtWrapper_trikControl__EncoderInterface::static_trikControl__EncoderInterface_tr(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__EncoderInterface::static_trikControl__EncoderInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::EncoderInterface::tr(s, c, n));
+	return (trikControl::EncoderInterface::tr(s, c, n));
 }
 
-QString  PythonQtWrapper_trikControl__EncoderInterface::static_trikControl__EncoderInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__EncoderInterface::static_trikControl__EncoderInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::EncoderInterface::trUtf8(s, c, n));
+	return (trikControl::EncoderInterface::trUtf8(s, c, n));
 }
 
-
-
-trikControl::EventCodeInterface* PythonQtWrapper_trikControl__EventCodeInterface::new_trikControl__EventCodeInterface()
-{ 
-return new trikControl::EventCodeInterface(); }
-
-const QMetaObject*  PythonQtWrapper_trikControl__EventCodeInterface::metaObject(trikControl::EventCodeInterface* theWrappedObject) const
+trikControl::EventCodeInterface *PythonQtWrapper_trikControl__EventCodeInterface::new_trikControl__EventCodeInterface()
 {
-  return ( theWrappedObject->metaObject());
+	return new trikControl::EventCodeInterface();
 }
 
-void PythonQtWrapper_trikControl__EventCodeInterface::on(trikControl::EventCodeInterface* theWrappedObject, int  value, int  eventTime)
+const QMetaObject *PythonQtWrapper_trikControl__EventCodeInterface::metaObject(
+	trikControl::EventCodeInterface *theWrappedObject) const
 {
-  ( theWrappedObject->on(value, eventTime));
+	return (theWrappedObject->metaObject());
 }
 
-void*  PythonQtWrapper_trikControl__EventCodeInterface::qt_metacast(trikControl::EventCodeInterface* theWrappedObject, const char*  arg__1)
+void PythonQtWrapper_trikControl__EventCodeInterface::on(trikControl::EventCodeInterface *theWrappedObject, int value,
+	int eventTime)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	(theWrappedObject->on(value, eventTime));
 }
 
-QString  PythonQtWrapper_trikControl__EventCodeInterface::static_trikControl__EventCodeInterface_tr(const char*  s, const char*  c, int  n)
+void *PythonQtWrapper_trikControl__EventCodeInterface::qt_metacast(trikControl::EventCodeInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return (trikControl::EventCodeInterface::tr(s, c, n));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QString  PythonQtWrapper_trikControl__EventCodeInterface::static_trikControl__EventCodeInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__EventCodeInterface::static_trikControl__EventCodeInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::EventCodeInterface::trUtf8(s, c, n));
+	return (trikControl::EventCodeInterface::tr(s, c, n));
 }
 
-
-
-const QMetaObject*  PythonQtWrapper_trikControl__EventDeviceInterface::metaObject(trikControl::EventDeviceInterface* theWrappedObject) const
+QString PythonQtWrapper_trikControl__EventCodeInterface::static_trikControl__EventCodeInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return ( theWrappedObject->metaObject());
+	return (trikControl::EventCodeInterface::trUtf8(s, c, n));
 }
 
-void PythonQtWrapper_trikControl__EventDeviceInterface::on(trikControl::EventDeviceInterface* theWrappedObject, int  event, int  code, int  value, int  eventTime)
+const QMetaObject *PythonQtWrapper_trikControl__EventDeviceInterface::metaObject(
+	trikControl::EventDeviceInterface *theWrappedObject) const
 {
-  ( theWrappedObject->on(event, code, value, eventTime));
+	return (theWrappedObject->metaObject());
 }
 
-trikControl::EventInterface*  PythonQtWrapper_trikControl__EventDeviceInterface::onEvent(trikControl::EventDeviceInterface* theWrappedObject, int  eventType)
+void PythonQtWrapper_trikControl__EventDeviceInterface::on(trikControl::EventDeviceInterface *theWrappedObject,
+	int event, int code, int value, int eventTime)
 {
-  return ( theWrappedObject->onEvent(eventType));
+	(theWrappedObject->on(event, code, value, eventTime));
 }
 
-void*  PythonQtWrapper_trikControl__EventDeviceInterface::qt_metacast(trikControl::EventDeviceInterface* theWrappedObject, const char*  arg__1)
+trikControl::EventInterface *PythonQtWrapper_trikControl__EventDeviceInterface::onEvent(
+	trikControl::EventDeviceInterface *theWrappedObject, int eventType)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->onEvent(eventType));
 }
 
-QString  PythonQtWrapper_trikControl__EventDeviceInterface::static_trikControl__EventDeviceInterface_tr(const char*  s, const char*  c, int  n)
+void *PythonQtWrapper_trikControl__EventDeviceInterface::qt_metacast(
+	trikControl::EventDeviceInterface *theWrappedObject, const char *arg__1)
 {
-  return (trikControl::EventDeviceInterface::tr(s, c, n));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QString  PythonQtWrapper_trikControl__EventDeviceInterface::static_trikControl__EventDeviceInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__EventDeviceInterface::static_trikControl__EventDeviceInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::EventDeviceInterface::trUtf8(s, c, n));
+	return (trikControl::EventDeviceInterface::tr(s, c, n));
 }
-
-
 
-trikControl::EventCodeInterface*  PythonQtWrapper_trikControl__EventInterface::code(trikControl::EventInterface* theWrappedObject, int  code)
+QString PythonQtWrapper_trikControl__EventDeviceInterface::static_trikControl__EventDeviceInterface_trUtf8(
+	const char *s, const char *c, int n)
 {
-  return ( theWrappedObject->code(code));
+	return (trikControl::EventDeviceInterface::trUtf8(s, c, n));
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__EventInterface::metaObject(trikControl::EventInterface* theWrappedObject) const
+trikControl::EventCodeInterface *PythonQtWrapper_trikControl__EventInterface::code(
+	trikControl::EventInterface *theWrappedObject, int code)
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->code(code));
 }
 
-void PythonQtWrapper_trikControl__EventInterface::on(trikControl::EventInterface* theWrappedObject, int  code, int  value, int  eventTime)
+const QMetaObject *PythonQtWrapper_trikControl__EventInterface::metaObject(
+	trikControl::EventInterface *theWrappedObject) const
 {
-  ( theWrappedObject->on(code, value, eventTime));
+	return (theWrappedObject->metaObject());
 }
 
-void*  PythonQtWrapper_trikControl__EventInterface::qt_metacast(trikControl::EventInterface* theWrappedObject, const char*  arg__1)
+void PythonQtWrapper_trikControl__EventInterface::on(trikControl::EventInterface *theWrappedObject, int code, int value,
+	int eventTime)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	(theWrappedObject->on(code, value, eventTime));
 }
 
-QString  PythonQtWrapper_trikControl__EventInterface::static_trikControl__EventInterface_tr(const char*  s, const char*  c, int  n)
+void *PythonQtWrapper_trikControl__EventInterface::qt_metacast(trikControl::EventInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return (trikControl::EventInterface::tr(s, c, n));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QString  PythonQtWrapper_trikControl__EventInterface::static_trikControl__EventInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__EventInterface::static_trikControl__EventInterface_tr(const char *s, const char *c,
+	int n)
 {
-  return (trikControl::EventInterface::trUtf8(s, c, n));
+	return (trikControl::EventInterface::tr(s, c, n));
 }
 
-
-
-bool  PythonQtWrapper_trikControl__FifoInterface::hasData(trikControl::FifoInterface* theWrappedObject) const
+QString PythonQtWrapper_trikControl__EventInterface::static_trikControl__EventInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return ( theWrappedObject->hasData());
+	return (trikControl::EventInterface::trUtf8(s, c, n));
 }
 
-bool  PythonQtWrapper_trikControl__FifoInterface::hasLine(trikControl::FifoInterface* theWrappedObject) const
+bool PythonQtWrapper_trikControl__FifoInterface::hasData(trikControl::FifoInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->hasLine());
+	return (theWrappedObject->hasData());
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__FifoInterface::metaObject(trikControl::FifoInterface* theWrappedObject) const
+bool PythonQtWrapper_trikControl__FifoInterface::hasLine(trikControl::FifoInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->hasLine());
 }
 
-void PythonQtWrapper_trikControl__FifoInterface::newData(trikControl::FifoInterface* theWrappedObject, const QVector<uint8_t >&  data)
+const QMetaObject *PythonQtWrapper_trikControl__FifoInterface::metaObject(
+	trikControl::FifoInterface *theWrappedObject) const
 {
-  ( theWrappedObject->newData(data));
+	return (theWrappedObject->metaObject());
 }
 
-void PythonQtWrapper_trikControl__FifoInterface::newLine(trikControl::FifoInterface* theWrappedObject, const QString&  data)
+void PythonQtWrapper_trikControl__FifoInterface::newData(trikControl::FifoInterface *theWrappedObject,
+	const QVector<uint8_t> &data)
 {
-  ( theWrappedObject->newLine(data));
+	(theWrappedObject->newData(data));
 }
 
-void*  PythonQtWrapper_trikControl__FifoInterface::qt_metacast(trikControl::FifoInterface* theWrappedObject, const char*  arg__1)
+void PythonQtWrapper_trikControl__FifoInterface::newLine(trikControl::FifoInterface *theWrappedObject,
+	const QString &data)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	(theWrappedObject->newLine(data));
 }
 
-QString  PythonQtWrapper_trikControl__FifoInterface::read(trikControl::FifoInterface* theWrappedObject)
+void *PythonQtWrapper_trikControl__FifoInterface::qt_metacast(trikControl::FifoInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return ( theWrappedObject->read());
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QVector<uint8_t >  PythonQtWrapper_trikControl__FifoInterface::readRaw(trikControl::FifoInterface* theWrappedObject)
+QString PythonQtWrapper_trikControl__FifoInterface::read(trikControl::FifoInterface *theWrappedObject)
 {
-  return ( theWrappedObject->readRaw());
+	return (theWrappedObject->read());
 }
 
-QString  PythonQtWrapper_trikControl__FifoInterface::static_trikControl__FifoInterface_tr(const char*  s, const char*  c, int  n)
+QVector<uint8_t> PythonQtWrapper_trikControl__FifoInterface::readRaw(trikControl::FifoInterface *theWrappedObject)
 {
-  return (trikControl::FifoInterface::tr(s, c, n));
+	return (theWrappedObject->readRaw());
 }
 
-QString  PythonQtWrapper_trikControl__FifoInterface::static_trikControl__FifoInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__FifoInterface::static_trikControl__FifoInterface_tr(const char *s, const char *c,
+	int n)
 {
-  return (trikControl::FifoInterface::trUtf8(s, c, n));
+	return (trikControl::FifoInterface::tr(s, c, n));
 }
-
 
-
-void PythonQtWrapper_trikControl__GamepadInterface::button(trikControl::GamepadInterface* theWrappedObject, int  button, int  pressed)
+QString PythonQtWrapper_trikControl__FifoInterface::static_trikControl__FifoInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  ( theWrappedObject->button(button, pressed));
+	return (trikControl::FifoInterface::trUtf8(s, c, n));
 }
 
-bool  PythonQtWrapper_trikControl__GamepadInterface::buttonIsPressed(trikControl::GamepadInterface* theWrappedObject, int  buttonNumber)
+void PythonQtWrapper_trikControl__GamepadInterface::button(trikControl::GamepadInterface *theWrappedObject, int button,
+	int pressed)
 {
-  return ( theWrappedObject->buttonIsPressed(buttonNumber));
+	(theWrappedObject->button(button, pressed));
 }
 
-bool  PythonQtWrapper_trikControl__GamepadInterface::buttonWasPressed(trikControl::GamepadInterface* theWrappedObject, int  buttonNumber)
+bool PythonQtWrapper_trikControl__GamepadInterface::buttonIsPressed(trikControl::GamepadInterface *theWrappedObject,
+	int buttonNumber)
 {
-  return ( theWrappedObject->buttonWasPressed(buttonNumber));
+	return (theWrappedObject->buttonIsPressed(buttonNumber));
 }
 
-void PythonQtWrapper_trikControl__GamepadInterface::connected(trikControl::GamepadInterface* theWrappedObject)
+bool PythonQtWrapper_trikControl__GamepadInterface::buttonWasPressed(trikControl::GamepadInterface *theWrappedObject,
+	int buttonNumber)
 {
-  ( theWrappedObject->connected());
+	return (theWrappedObject->buttonWasPressed(buttonNumber));
 }
 
-void PythonQtWrapper_trikControl__GamepadInterface::custom(trikControl::GamepadInterface* theWrappedObject, const QString&  s)
+void PythonQtWrapper_trikControl__GamepadInterface::connected(trikControl::GamepadInterface *theWrappedObject)
 {
-  ( theWrappedObject->custom(s));
+	(theWrappedObject->connected());
 }
 
-bool  PythonQtWrapper_trikControl__GamepadInterface::disconnect(trikControl::GamepadInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__GamepadInterface::custom(trikControl::GamepadInterface *theWrappedObject,
+	const QString &s)
 {
-  return ( theWrappedObject->disconnect());
+	(theWrappedObject->custom(s));
 }
 
-void PythonQtWrapper_trikControl__GamepadInterface::disconnected(trikControl::GamepadInterface* theWrappedObject)
+bool PythonQtWrapper_trikControl__GamepadInterface::disconnect(trikControl::GamepadInterface *theWrappedObject)
 {
-  ( theWrappedObject->disconnected());
+	return (theWrappedObject->disconnect());
 }
 
-bool  PythonQtWrapper_trikControl__GamepadInterface::isConnected(trikControl::GamepadInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__GamepadInterface::disconnected(trikControl::GamepadInterface *theWrappedObject)
 {
-  return ( theWrappedObject->isConnected());
+	(theWrappedObject->disconnected());
 }
 
-bool  PythonQtWrapper_trikControl__GamepadInterface::isPadPressed(trikControl::GamepadInterface* theWrappedObject, int  pad) const
+bool PythonQtWrapper_trikControl__GamepadInterface::isConnected(trikControl::GamepadInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->isPadPressed(pad));
+	return (theWrappedObject->isConnected());
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__GamepadInterface::metaObject(trikControl::GamepadInterface* theWrappedObject) const
+bool PythonQtWrapper_trikControl__GamepadInterface::isPadPressed(trikControl::GamepadInterface *theWrappedObject,
+	int pad) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->isPadPressed(pad));
 }
 
-void PythonQtWrapper_trikControl__GamepadInterface::pad(trikControl::GamepadInterface* theWrappedObject, int  pad, int  x, int  y)
+const QMetaObject *PythonQtWrapper_trikControl__GamepadInterface::metaObject(
+	trikControl::GamepadInterface *theWrappedObject) const
 {
-  ( theWrappedObject->pad(pad, x, y));
+	return (theWrappedObject->metaObject());
 }
 
-void PythonQtWrapper_trikControl__GamepadInterface::padUp(trikControl::GamepadInterface* theWrappedObject, int  pad)
+void PythonQtWrapper_trikControl__GamepadInterface::pad(trikControl::GamepadInterface *theWrappedObject, int pad, int x,
+	int y)
 {
-  ( theWrappedObject->padUp(pad));
+	(theWrappedObject->pad(pad, x, y));
 }
 
-int  PythonQtWrapper_trikControl__GamepadInterface::padX(trikControl::GamepadInterface* theWrappedObject, int  pad) const
+void PythonQtWrapper_trikControl__GamepadInterface::padUp(trikControl::GamepadInterface *theWrappedObject, int pad)
 {
-  return ( theWrappedObject->padX(pad));
+	(theWrappedObject->padUp(pad));
 }
 
-int  PythonQtWrapper_trikControl__GamepadInterface::padY(trikControl::GamepadInterface* theWrappedObject, int  pad) const
+int PythonQtWrapper_trikControl__GamepadInterface::padX(trikControl::GamepadInterface *theWrappedObject, int pad) const
 {
-  return ( theWrappedObject->padY(pad));
+	return (theWrappedObject->padX(pad));
 }
 
-void*  PythonQtWrapper_trikControl__GamepadInterface::qt_metacast(trikControl::GamepadInterface* theWrappedObject, const char*  arg__1)
+int PythonQtWrapper_trikControl__GamepadInterface::padY(trikControl::GamepadInterface *theWrappedObject, int pad) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->padY(pad));
 }
 
-void PythonQtWrapper_trikControl__GamepadInterface::reset(trikControl::GamepadInterface* theWrappedObject)
+void *PythonQtWrapper_trikControl__GamepadInterface::qt_metacast(trikControl::GamepadInterface *theWrappedObject,
+	const char *arg__1)
 {
-  ( theWrappedObject->reset());
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QString  PythonQtWrapper_trikControl__GamepadInterface::static_trikControl__GamepadInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__GamepadInterface::reset(trikControl::GamepadInterface *theWrappedObject)
 {
-  return (trikControl::GamepadInterface::tr(s, c, n));
+	(theWrappedObject->reset());
 }
 
-QString  PythonQtWrapper_trikControl__GamepadInterface::static_trikControl__GamepadInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__GamepadInterface::static_trikControl__GamepadInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::GamepadInterface::trUtf8(s, c, n));
+	return (trikControl::GamepadInterface::tr(s, c, n));
 }
 
-int  PythonQtWrapper_trikControl__GamepadInterface::wheel(trikControl::GamepadInterface* theWrappedObject) const
+QString PythonQtWrapper_trikControl__GamepadInterface::static_trikControl__GamepadInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return ( theWrappedObject->wheel());
+	return (trikControl::GamepadInterface::trUtf8(s, c, n));
 }
 
-void PythonQtWrapper_trikControl__GamepadInterface::wheelEvent(trikControl::GamepadInterface* theWrappedObject, int  percent)
+int PythonQtWrapper_trikControl__GamepadInterface::wheel(trikControl::GamepadInterface *theWrappedObject) const
 {
-  ( theWrappedObject->wheelEvent(percent));
+	return (theWrappedObject->wheel());
 }
-
 
-
-void PythonQtWrapper_trikControl__GyroSensorInterface::calibrate(trikControl::GyroSensorInterface* theWrappedObject, int  msec)
+void PythonQtWrapper_trikControl__GamepadInterface::wheelEvent(trikControl::GamepadInterface *theWrappedObject,
+	int percent)
 {
-  ( theWrappedObject->calibrate(msec));
+	(theWrappedObject->wheelEvent(percent));
 }
 
-void PythonQtWrapper_trikControl__GyroSensorInterface::calibrationFinished(trikControl::GyroSensorInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__GyroSensorInterface::calibrate(trikControl::GyroSensorInterface *theWrappedObject,
+	int msec)
 {
-  ( theWrappedObject->calibrationFinished());
+	(theWrappedObject->calibrate(msec));
 }
 
-QVector<int >  PythonQtWrapper_trikControl__GyroSensorInterface::getCalibrationValues(trikControl::GyroSensorInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__GyroSensorInterface::calibrationFinished(
+	trikControl::GyroSensorInterface *theWrappedObject)
 {
-  return ( theWrappedObject->getCalibrationValues());
+	(theWrappedObject->calibrationFinished());
 }
 
-bool  PythonQtWrapper_trikControl__GyroSensorInterface::isCalibrated(trikControl::GyroSensorInterface* theWrappedObject) const
+QVector<int> PythonQtWrapper_trikControl__GyroSensorInterface::getCalibrationValues(
+	trikControl::GyroSensorInterface *theWrappedObject)
 {
-  return ( theWrappedObject->isCalibrated());
+	return (theWrappedObject->getCalibrationValues());
 }
 
-QVector<int >  PythonQtWrapper_trikControl__GyroSensorInterface::readRawData(trikControl::GyroSensorInterface* theWrappedObject) const
+bool PythonQtWrapper_trikControl__GyroSensorInterface::isCalibrated(
+	trikControl::GyroSensorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->readRawData());
+	return (theWrappedObject->isCalibrated());
 }
 
-void PythonQtWrapper_trikControl__GyroSensorInterface::setCalibrationValues(trikControl::GyroSensorInterface* theWrappedObject, const QVector<int >&  values)
+QVector<int> PythonQtWrapper_trikControl__GyroSensorInterface::readRawData(
+	trikControl::GyroSensorInterface *theWrappedObject) const
 {
-  ( theWrappedObject->setCalibrationValues(values));
+	return (theWrappedObject->readRawData());
 }
 
-QString  PythonQtWrapper_trikControl__GyroSensorInterface::static_trikControl__GyroSensorInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__GyroSensorInterface::setCalibrationValues(
+	trikControl::GyroSensorInterface *theWrappedObject, const QVector<int> &values)
 {
-  return (trikControl::GyroSensorInterface::tr(s, c, n));
+	(theWrappedObject->setCalibrationValues(values));
 }
 
-QString  PythonQtWrapper_trikControl__GyroSensorInterface::static_trikControl__GyroSensorInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__GyroSensorInterface::static_trikControl__GyroSensorInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::GyroSensorInterface::trUtf8(s, c, n));
+	return (trikControl::GyroSensorInterface::tr(s, c, n));
 }
-
 
-
-const QMetaObject*  PythonQtWrapper_trikControl__I2cDeviceInterface::metaObject(trikControl::I2cDeviceInterface* theWrappedObject) const
+QString PythonQtWrapper_trikControl__GyroSensorInterface::static_trikControl__GyroSensorInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return ( theWrappedObject->metaObject());
+	return (trikControl::GyroSensorInterface::trUtf8(s, c, n));
 }
 
-void*  PythonQtWrapper_trikControl__I2cDeviceInterface::qt_metacast(trikControl::I2cDeviceInterface* theWrappedObject, const char*  arg__1)
+const QMetaObject *PythonQtWrapper_trikControl__I2cDeviceInterface::metaObject(
+	trikControl::I2cDeviceInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->metaObject());
 }
 
-int  PythonQtWrapper_trikControl__I2cDeviceInterface::read(trikControl::I2cDeviceInterface* theWrappedObject, int  reg, const QString&  mode)
+void *PythonQtWrapper_trikControl__I2cDeviceInterface::qt_metacast(trikControl::I2cDeviceInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return ( theWrappedObject->read(reg, mode));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QVector<uint8_t >  PythonQtWrapper_trikControl__I2cDeviceInterface::readX(trikControl::I2cDeviceInterface* theWrappedObject, int  reg, int  size)
+int PythonQtWrapper_trikControl__I2cDeviceInterface::read(trikControl::I2cDeviceInterface *theWrappedObject, int reg,
+	const QString &mode)
 {
-  return ( theWrappedObject->readX(reg, size));
+	return (theWrappedObject->read(reg, mode));
 }
 
-int  PythonQtWrapper_trikControl__I2cDeviceInterface::send(trikControl::I2cDeviceInterface* theWrappedObject, int  reg, int  value, const QString&  mode)
+QVector<uint8_t> PythonQtWrapper_trikControl__I2cDeviceInterface::readX(
+	trikControl::I2cDeviceInterface *theWrappedObject, int reg, int size)
 {
-  return ( theWrappedObject->send(reg, value, mode));
+	return (theWrappedObject->readX(reg, size));
 }
 
-QString  PythonQtWrapper_trikControl__I2cDeviceInterface::static_trikControl__I2cDeviceInterface_tr(const char*  s, const char*  c, int  n)
+int PythonQtWrapper_trikControl__I2cDeviceInterface::send(trikControl::I2cDeviceInterface *theWrappedObject, int reg,
+	int value, const QString &mode)
 {
-  return (trikControl::I2cDeviceInterface::tr(s, c, n));
+	return (theWrappedObject->send(reg, value, mode));
 }
 
-QString  PythonQtWrapper_trikControl__I2cDeviceInterface::static_trikControl__I2cDeviceInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__I2cDeviceInterface::static_trikControl__I2cDeviceInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::I2cDeviceInterface::trUtf8(s, c, n));
+	return (trikControl::I2cDeviceInterface::tr(s, c, n));
 }
-
-
 
-QVector<int32_t >  PythonQtWrapper_trikControl__IrCameraInterface::getImage(trikControl::IrCameraInterface* theWrappedObject) const
+QString PythonQtWrapper_trikControl__I2cDeviceInterface::static_trikControl__I2cDeviceInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return ( theWrappedObject->getImage());
+	return (trikControl::I2cDeviceInterface::trUtf8(s, c, n));
 }
 
-void PythonQtWrapper_trikControl__IrCameraInterface::imageUpdated(trikControl::IrCameraInterface* theWrappedObject)
+QVector<int32_t> PythonQtWrapper_trikControl__IrCameraInterface::getImage(
+	trikControl::IrCameraInterface *theWrappedObject) const
 {
-  ( theWrappedObject->imageUpdated());
+	return (theWrappedObject->getImage());
 }
 
-void PythonQtWrapper_trikControl__IrCameraInterface::init(trikControl::IrCameraInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__IrCameraInterface::imageUpdated(trikControl::IrCameraInterface *theWrappedObject)
 {
-  ( theWrappedObject->init());
+	(theWrappedObject->imageUpdated());
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__IrCameraInterface::metaObject(trikControl::IrCameraInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__IrCameraInterface::init(trikControl::IrCameraInterface *theWrappedObject)
 {
-  return ( theWrappedObject->metaObject());
+	(theWrappedObject->init());
 }
 
-void*  PythonQtWrapper_trikControl__IrCameraInterface::qt_metacast(trikControl::IrCameraInterface* theWrappedObject, const char*  arg__1)
+const QMetaObject *PythonQtWrapper_trikControl__IrCameraInterface::metaObject(
+	trikControl::IrCameraInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->metaObject());
 }
 
-int  PythonQtWrapper_trikControl__IrCameraInterface::readSensor(trikControl::IrCameraInterface* theWrappedObject, int  m, int  n) const
+void *PythonQtWrapper_trikControl__IrCameraInterface::qt_metacast(trikControl::IrCameraInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return ( theWrappedObject->readSensor(m, n));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-void PythonQtWrapper_trikControl__IrCameraInterface::sensorUpdated(trikControl::IrCameraInterface* theWrappedObject)
+int PythonQtWrapper_trikControl__IrCameraInterface::readSensor(trikControl::IrCameraInterface *theWrappedObject, int m,
+	int n) const
 {
-  ( theWrappedObject->sensorUpdated());
+	return (theWrappedObject->readSensor(m, n));
 }
 
-void PythonQtWrapper_trikControl__IrCameraInterface::stop(trikControl::IrCameraInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__IrCameraInterface::sensorUpdated(trikControl::IrCameraInterface *theWrappedObject)
 {
-  ( theWrappedObject->stop());
+	(theWrappedObject->sensorUpdated());
 }
 
-void PythonQtWrapper_trikControl__IrCameraInterface::stopped(trikControl::IrCameraInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__IrCameraInterface::stop(trikControl::IrCameraInterface *theWrappedObject)
 {
-  ( theWrappedObject->stopped());
+	(theWrappedObject->stop());
 }
 
-QString  PythonQtWrapper_trikControl__IrCameraInterface::static_trikControl__IrCameraInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__IrCameraInterface::stopped(trikControl::IrCameraInterface *theWrappedObject)
 {
-  return (trikControl::IrCameraInterface::tr(s, c, n));
+	(theWrappedObject->stopped());
 }
 
-QString  PythonQtWrapper_trikControl__IrCameraInterface::static_trikControl__IrCameraInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__IrCameraInterface::static_trikControl__IrCameraInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::IrCameraInterface::trUtf8(s, c, n));
+	return (trikControl::IrCameraInterface::tr(s, c, n));
 }
 
-
-
-int  PythonQtWrapper_trikControl__KeysInterface::buttonCode(trikControl::KeysInterface* theWrappedObject, bool  wait)
+QString PythonQtWrapper_trikControl__IrCameraInterface::static_trikControl__IrCameraInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return ( theWrappedObject->buttonCode(wait));
+	return (trikControl::IrCameraInterface::trUtf8(s, c, n));
 }
 
-void PythonQtWrapper_trikControl__KeysInterface::buttonPressed(trikControl::KeysInterface* theWrappedObject, int  code, int  value)
+int PythonQtWrapper_trikControl__KeysInterface::buttonCode(trikControl::KeysInterface *theWrappedObject, bool wait)
 {
-  ( theWrappedObject->buttonPressed(code, value));
+	return (theWrappedObject->buttonCode(wait));
 }
 
-bool  PythonQtWrapper_trikControl__KeysInterface::isPressed(trikControl::KeysInterface* theWrappedObject, int  code)
+void PythonQtWrapper_trikControl__KeysInterface::buttonPressed(trikControl::KeysInterface *theWrappedObject, int code,
+	int value)
 {
-  return ( theWrappedObject->isPressed(code));
+	(theWrappedObject->buttonPressed(code, value));
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__KeysInterface::metaObject(trikControl::KeysInterface* theWrappedObject) const
+bool PythonQtWrapper_trikControl__KeysInterface::isPressed(trikControl::KeysInterface *theWrappedObject, int code)
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->isPressed(code));
 }
 
-void*  PythonQtWrapper_trikControl__KeysInterface::qt_metacast(trikControl::KeysInterface* theWrappedObject, const char*  arg__1)
+const QMetaObject *PythonQtWrapper_trikControl__KeysInterface::metaObject(
+	trikControl::KeysInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->metaObject());
 }
 
-void PythonQtWrapper_trikControl__KeysInterface::reset(trikControl::KeysInterface* theWrappedObject)
+void *PythonQtWrapper_trikControl__KeysInterface::qt_metacast(trikControl::KeysInterface *theWrappedObject,
+	const char *arg__1)
 {
-  ( theWrappedObject->reset());
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QString  PythonQtWrapper_trikControl__KeysInterface::static_trikControl__KeysInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__KeysInterface::reset(trikControl::KeysInterface *theWrappedObject)
 {
-  return (trikControl::KeysInterface::tr(s, c, n));
+	(theWrappedObject->reset());
 }
 
-QString  PythonQtWrapper_trikControl__KeysInterface::static_trikControl__KeysInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__KeysInterface::static_trikControl__KeysInterface_tr(const char *s, const char *c,
+	int n)
 {
-  return (trikControl::KeysInterface::trUtf8(s, c, n));
+	return (trikControl::KeysInterface::tr(s, c, n));
 }
 
-bool  PythonQtWrapper_trikControl__KeysInterface::wasPressed(trikControl::KeysInterface* theWrappedObject, int  code)
+QString PythonQtWrapper_trikControl__KeysInterface::static_trikControl__KeysInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return ( theWrappedObject->wasPressed(code));
+	return (trikControl::KeysInterface::trUtf8(s, c, n));
 }
-
-
 
-void PythonQtWrapper_trikControl__LedInterface::green(trikControl::LedInterface* theWrappedObject)
+bool PythonQtWrapper_trikControl__KeysInterface::wasPressed(trikControl::KeysInterface *theWrappedObject, int code)
 {
-  ( theWrappedObject->green());
+	return (theWrappedObject->wasPressed(code));
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__LedInterface::metaObject(trikControl::LedInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__LedInterface::green(trikControl::LedInterface *theWrappedObject)
 {
-  return ( theWrappedObject->metaObject());
+	(theWrappedObject->green());
 }
 
-void PythonQtWrapper_trikControl__LedInterface::off(trikControl::LedInterface* theWrappedObject)
+const QMetaObject *PythonQtWrapper_trikControl__LedInterface::metaObject(
+	trikControl::LedInterface *theWrappedObject) const
 {
-  ( theWrappedObject->off());
+	return (theWrappedObject->metaObject());
 }
 
-void PythonQtWrapper_trikControl__LedInterface::orange(trikControl::LedInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__LedInterface::off(trikControl::LedInterface *theWrappedObject)
 {
-  ( theWrappedObject->orange());
+	(theWrappedObject->off());
 }
 
-void*  PythonQtWrapper_trikControl__LedInterface::qt_metacast(trikControl::LedInterface* theWrappedObject, const char*  arg__1)
+void PythonQtWrapper_trikControl__LedInterface::orange(trikControl::LedInterface *theWrappedObject)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	(theWrappedObject->orange());
 }
 
-void PythonQtWrapper_trikControl__LedInterface::red(trikControl::LedInterface* theWrappedObject)
+void *PythonQtWrapper_trikControl__LedInterface::qt_metacast(trikControl::LedInterface *theWrappedObject,
+	const char *arg__1)
 {
-  ( theWrappedObject->red());
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QString  PythonQtWrapper_trikControl__LedInterface::static_trikControl__LedInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__LedInterface::red(trikControl::LedInterface *theWrappedObject)
 {
-  return (trikControl::LedInterface::tr(s, c, n));
+	(theWrappedObject->red());
 }
 
-QString  PythonQtWrapper_trikControl__LedInterface::static_trikControl__LedInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__LedInterface::static_trikControl__LedInterface_tr(const char *s, const char *c,
+	int n)
 {
-  return (trikControl::LedInterface::trUtf8(s, c, n));
+	return (trikControl::LedInterface::tr(s, c, n));
 }
 
-
-
-QString  PythonQtWrapper_trikControl__LidarInterface::static_trikControl__LidarInterface_tr(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__LedInterface::static_trikControl__LedInterface_trUtf8(const char *s, const char *c,
+	int n)
 {
-  return (trikControl::LidarInterface::tr(s, c, n));
+	return (trikControl::LedInterface::trUtf8(s, c, n));
 }
 
-QString  PythonQtWrapper_trikControl__LidarInterface::static_trikControl__LidarInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__LidarInterface::static_trikControl__LidarInterface_tr(const char *s, const char *c,
+	int n)
 {
-  return (trikControl::LidarInterface::trUtf8(s, c, n));
+	return (trikControl::LidarInterface::tr(s, c, n));
 }
-
 
-
-void PythonQtWrapper_trikControl__LineSensorInterface::detect(trikControl::LineSensorInterface* theWrappedObject)
+QString PythonQtWrapper_trikControl__LidarInterface::static_trikControl__LidarInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  ( theWrappedObject->detect());
+	return (trikControl::LidarInterface::trUtf8(s, c, n));
 }
 
-QVector<int >  PythonQtWrapper_trikControl__LineSensorInterface::getDetectParameters(trikControl::LineSensorInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__LineSensorInterface::detect(trikControl::LineSensorInterface *theWrappedObject)
 {
-  return ( theWrappedObject->getDetectParameters());
+	(theWrappedObject->detect());
 }
 
-void PythonQtWrapper_trikControl__LineSensorInterface::init(trikControl::LineSensorInterface* theWrappedObject, bool  showOnDisplay)
+QVector<int> PythonQtWrapper_trikControl__LineSensorInterface::getDetectParameters(
+	trikControl::LineSensorInterface *theWrappedObject) const
 {
-  ( theWrappedObject->init(showOnDisplay));
+	return (theWrappedObject->getDetectParameters());
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__LineSensorInterface::metaObject(trikControl::LineSensorInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__LineSensorInterface::init(trikControl::LineSensorInterface *theWrappedObject,
+	bool showOnDisplay)
 {
-  return ( theWrappedObject->metaObject());
+	(theWrappedObject->init(showOnDisplay));
 }
 
-void*  PythonQtWrapper_trikControl__LineSensorInterface::qt_metacast(trikControl::LineSensorInterface* theWrappedObject, const char*  arg__1)
+const QMetaObject *PythonQtWrapper_trikControl__LineSensorInterface::metaObject(
+	trikControl::LineSensorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->metaObject());
 }
 
-QVector<int >  PythonQtWrapper_trikControl__LineSensorInterface::read(trikControl::LineSensorInterface* theWrappedObject)
+void *PythonQtWrapper_trikControl__LineSensorInterface::qt_metacast(trikControl::LineSensorInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return ( theWrappedObject->read());
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-void PythonQtWrapper_trikControl__LineSensorInterface::stop(trikControl::LineSensorInterface* theWrappedObject, int  flags)
+QVector<int> PythonQtWrapper_trikControl__LineSensorInterface::read(trikControl::LineSensorInterface *theWrappedObject)
 {
-  ( theWrappedObject->stop(flags));
+	return (theWrappedObject->read());
 }
 
-void PythonQtWrapper_trikControl__LineSensorInterface::stopped(trikControl::LineSensorInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__LineSensorInterface::stop(trikControl::LineSensorInterface *theWrappedObject,
+	int flags)
 {
-  ( theWrappedObject->stopped());
+	(theWrappedObject->stop(flags));
 }
 
-QString  PythonQtWrapper_trikControl__LineSensorInterface::static_trikControl__LineSensorInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__LineSensorInterface::stopped(trikControl::LineSensorInterface *theWrappedObject)
 {
-  return (trikControl::LineSensorInterface::tr(s, c, n));
+	(theWrappedObject->stopped());
 }
 
-QString  PythonQtWrapper_trikControl__LineSensorInterface::static_trikControl__LineSensorInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__LineSensorInterface::static_trikControl__LineSensorInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::LineSensorInterface::trUtf8(s, c, n));
+	return (trikControl::LineSensorInterface::tr(s, c, n));
 }
-
 
-
-void PythonQtWrapper_trikControl__MarkerInterface::down(trikControl::MarkerInterface* theWrappedObject, const QString&  color)
+QString PythonQtWrapper_trikControl__LineSensorInterface::static_trikControl__LineSensorInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  ( theWrappedObject->down(color));
+	return (trikControl::LineSensorInterface::trUtf8(s, c, n));
 }
 
-bool  PythonQtWrapper_trikControl__MarkerInterface::isDown(trikControl::MarkerInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__MarkerInterface::down(trikControl::MarkerInterface *theWrappedObject,
+	const QString &color)
 {
-  return ( theWrappedObject->isDown());
+	(theWrappedObject->down(color));
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__MarkerInterface::metaObject(trikControl::MarkerInterface* theWrappedObject) const
+bool PythonQtWrapper_trikControl__MarkerInterface::isDown(trikControl::MarkerInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->isDown());
 }
 
-void*  PythonQtWrapper_trikControl__MarkerInterface::qt_metacast(trikControl::MarkerInterface* theWrappedObject, const char*  arg__1)
+const QMetaObject *PythonQtWrapper_trikControl__MarkerInterface::metaObject(
+	trikControl::MarkerInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->metaObject());
 }
 
-void PythonQtWrapper_trikControl__MarkerInterface::setDown(trikControl::MarkerInterface* theWrappedObject, bool  isDown)
+void *PythonQtWrapper_trikControl__MarkerInterface::qt_metacast(trikControl::MarkerInterface *theWrappedObject,
+	const char *arg__1)
 {
-  ( theWrappedObject->setDown(isDown));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QString  PythonQtWrapper_trikControl__MarkerInterface::static_trikControl__MarkerInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__MarkerInterface::setDown(trikControl::MarkerInterface *theWrappedObject, bool isDown)
 {
-  return (trikControl::MarkerInterface::tr(s, c, n));
+	(theWrappedObject->setDown(isDown));
 }
 
-QString  PythonQtWrapper_trikControl__MarkerInterface::static_trikControl__MarkerInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__MarkerInterface::static_trikControl__MarkerInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::MarkerInterface::trUtf8(s, c, n));
+	return (trikControl::MarkerInterface::tr(s, c, n));
 }
 
-void PythonQtWrapper_trikControl__MarkerInterface::up(trikControl::MarkerInterface* theWrappedObject)
+QString PythonQtWrapper_trikControl__MarkerInterface::static_trikControl__MarkerInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  ( theWrappedObject->up());
+	return (trikControl::MarkerInterface::trUtf8(s, c, n));
 }
-
 
-
-void PythonQtWrapper_trikControl__MotorInterface::brake(trikControl::MotorInterface* theWrappedObject, int  durationMs)
+void PythonQtWrapper_trikControl__MarkerInterface::up(trikControl::MarkerInterface *theWrappedObject)
 {
-  ( theWrappedObject->brake(durationMs));
+	(theWrappedObject->up());
 }
 
-int  PythonQtWrapper_trikControl__MotorInterface::maxControl(trikControl::MotorInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__MotorInterface::brake(trikControl::MotorInterface *theWrappedObject, int durationMs)
 {
-  return ( theWrappedObject->maxControl());
+	(theWrappedObject->brake(durationMs));
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__MotorInterface::metaObject(trikControl::MotorInterface* theWrappedObject) const
+int PythonQtWrapper_trikControl__MotorInterface::maxControl(trikControl::MotorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->maxControl());
 }
 
-int  PythonQtWrapper_trikControl__MotorInterface::minControl(trikControl::MotorInterface* theWrappedObject) const
+const QMetaObject *PythonQtWrapper_trikControl__MotorInterface::metaObject(
+	trikControl::MotorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->minControl());
+	return (theWrappedObject->metaObject());
 }
 
-int  PythonQtWrapper_trikControl__MotorInterface::power(trikControl::MotorInterface* theWrappedObject) const
+int PythonQtWrapper_trikControl__MotorInterface::minControl(trikControl::MotorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->power());
+	return (theWrappedObject->minControl());
 }
 
-void PythonQtWrapper_trikControl__MotorInterface::powerOff(trikControl::MotorInterface* theWrappedObject)
+int PythonQtWrapper_trikControl__MotorInterface::power(trikControl::MotorInterface *theWrappedObject) const
 {
-  ( theWrappedObject->powerOff());
+	return (theWrappedObject->power());
 }
 
-void*  PythonQtWrapper_trikControl__MotorInterface::qt_metacast(trikControl::MotorInterface* theWrappedObject, const char*  arg__1)
+void PythonQtWrapper_trikControl__MotorInterface::powerOff(trikControl::MotorInterface *theWrappedObject)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	(theWrappedObject->powerOff());
 }
 
-void PythonQtWrapper_trikControl__MotorInterface::setPeriod(trikControl::MotorInterface* theWrappedObject, int  uSec)
+void *PythonQtWrapper_trikControl__MotorInterface::qt_metacast(trikControl::MotorInterface *theWrappedObject,
+	const char *arg__1)
 {
-  ( theWrappedObject->setPeriod(uSec));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-void PythonQtWrapper_trikControl__MotorInterface::setPower(trikControl::MotorInterface* theWrappedObject, int  power, bool  constrain)
+void PythonQtWrapper_trikControl__MotorInterface::setPeriod(trikControl::MotorInterface *theWrappedObject, int uSec)
 {
-  ( theWrappedObject->setPower(power, constrain));
+	(theWrappedObject->setPeriod(uSec));
 }
 
-QString  PythonQtWrapper_trikControl__MotorInterface::static_trikControl__MotorInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__MotorInterface::setPower(trikControl::MotorInterface *theWrappedObject, int power,
+	bool constrain)
 {
-  return (trikControl::MotorInterface::tr(s, c, n));
+	(theWrappedObject->setPower(power, constrain));
 }
 
-QString  PythonQtWrapper_trikControl__MotorInterface::static_trikControl__MotorInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__MotorInterface::static_trikControl__MotorInterface_tr(const char *s, const char *c,
+	int n)
 {
-  return (trikControl::MotorInterface::trUtf8(s, c, n));
+	return (trikControl::MotorInterface::tr(s, c, n));
 }
-
-
 
-void PythonQtWrapper_trikControl__ObjectSensorInterface::detect(trikControl::ObjectSensorInterface* theWrappedObject)
+QString PythonQtWrapper_trikControl__MotorInterface::static_trikControl__MotorInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  ( theWrappedObject->detect());
+	return (trikControl::MotorInterface::trUtf8(s, c, n));
 }
 
-QVector<int >  PythonQtWrapper_trikControl__ObjectSensorInterface::getDetectParameters(trikControl::ObjectSensorInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__ObjectSensorInterface::detect(trikControl::ObjectSensorInterface *theWrappedObject)
 {
-  return ( theWrappedObject->getDetectParameters());
+	(theWrappedObject->detect());
 }
 
-void PythonQtWrapper_trikControl__ObjectSensorInterface::init(trikControl::ObjectSensorInterface* theWrappedObject, bool  showOnDisplay)
+QVector<int> PythonQtWrapper_trikControl__ObjectSensorInterface::getDetectParameters(
+	trikControl::ObjectSensorInterface *theWrappedObject) const
 {
-  ( theWrappedObject->init(showOnDisplay));
+	return (theWrappedObject->getDetectParameters());
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__ObjectSensorInterface::metaObject(trikControl::ObjectSensorInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__ObjectSensorInterface::init(trikControl::ObjectSensorInterface *theWrappedObject,
+	bool showOnDisplay)
 {
-  return ( theWrappedObject->metaObject());
+	(theWrappedObject->init(showOnDisplay));
 }
 
-void*  PythonQtWrapper_trikControl__ObjectSensorInterface::qt_metacast(trikControl::ObjectSensorInterface* theWrappedObject, const char*  arg__1)
+const QMetaObject *PythonQtWrapper_trikControl__ObjectSensorInterface::metaObject(
+	trikControl::ObjectSensorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->metaObject());
 }
 
-QVector<int >  PythonQtWrapper_trikControl__ObjectSensorInterface::read(trikControl::ObjectSensorInterface* theWrappedObject)
+void *PythonQtWrapper_trikControl__ObjectSensorInterface::qt_metacast(
+	trikControl::ObjectSensorInterface *theWrappedObject, const char *arg__1)
 {
-  return ( theWrappedObject->read());
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-void PythonQtWrapper_trikControl__ObjectSensorInterface::stop(trikControl::ObjectSensorInterface* theWrappedObject, int  flags)
+QVector<int> PythonQtWrapper_trikControl__ObjectSensorInterface::read(
+	trikControl::ObjectSensorInterface *theWrappedObject)
 {
-  ( theWrappedObject->stop(flags));
+	return (theWrappedObject->read());
 }
 
-void PythonQtWrapper_trikControl__ObjectSensorInterface::stopped(trikControl::ObjectSensorInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__ObjectSensorInterface::stop(trikControl::ObjectSensorInterface *theWrappedObject,
+	int flags)
 {
-  ( theWrappedObject->stopped());
+	(theWrappedObject->stop(flags));
 }
 
-QString  PythonQtWrapper_trikControl__ObjectSensorInterface::static_trikControl__ObjectSensorInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__ObjectSensorInterface::stopped(trikControl::ObjectSensorInterface *theWrappedObject)
 {
-  return (trikControl::ObjectSensorInterface::tr(s, c, n));
+	(theWrappedObject->stopped());
 }
 
-QString  PythonQtWrapper_trikControl__ObjectSensorInterface::static_trikControl__ObjectSensorInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__ObjectSensorInterface::static_trikControl__ObjectSensorInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::ObjectSensorInterface::trUtf8(s, c, n));
+	return (trikControl::ObjectSensorInterface::tr(s, c, n));
 }
 
-
-
-long  PythonQtWrapper_trikControl__PwmCaptureInterface::duty(trikControl::PwmCaptureInterface* theWrappedObject)
+QString PythonQtWrapper_trikControl__ObjectSensorInterface::static_trikControl__ObjectSensorInterface_trUtf8(
+	const char *s, const char *c, int n)
 {
-  return ( theWrappedObject->duty());
+	return (trikControl::ObjectSensorInterface::trUtf8(s, c, n));
 }
 
-long  PythonQtWrapper_trikControl__PwmCaptureInterface::dutyRaw(trikControl::PwmCaptureInterface* theWrappedObject)
+long PythonQtWrapper_trikControl__PwmCaptureInterface::duty(trikControl::PwmCaptureInterface *theWrappedObject)
 {
-  return ( theWrappedObject->dutyRaw());
+	return (theWrappedObject->duty());
 }
 
-QVector<int >  PythonQtWrapper_trikControl__PwmCaptureInterface::frequency(trikControl::PwmCaptureInterface* theWrappedObject)
+long PythonQtWrapper_trikControl__PwmCaptureInterface::dutyRaw(trikControl::PwmCaptureInterface *theWrappedObject)
 {
-  return ( theWrappedObject->frequency());
+	return (theWrappedObject->dutyRaw());
 }
 
-long  PythonQtWrapper_trikControl__PwmCaptureInterface::maxValue(trikControl::PwmCaptureInterface* theWrappedObject) const
+QVector<int> PythonQtWrapper_trikControl__PwmCaptureInterface::frequency(
+	trikControl::PwmCaptureInterface *theWrappedObject)
 {
-  return ( theWrappedObject->maxValue());
+	return (theWrappedObject->frequency());
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__PwmCaptureInterface::metaObject(trikControl::PwmCaptureInterface* theWrappedObject) const
+long PythonQtWrapper_trikControl__PwmCaptureInterface::maxValue(
+	trikControl::PwmCaptureInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->maxValue());
 }
 
-long  PythonQtWrapper_trikControl__PwmCaptureInterface::minValue(trikControl::PwmCaptureInterface* theWrappedObject) const
+const QMetaObject *PythonQtWrapper_trikControl__PwmCaptureInterface::metaObject(
+	trikControl::PwmCaptureInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->minValue());
+	return (theWrappedObject->metaObject());
 }
 
-void*  PythonQtWrapper_trikControl__PwmCaptureInterface::qt_metacast(trikControl::PwmCaptureInterface* theWrappedObject, const char*  arg__1)
+long PythonQtWrapper_trikControl__PwmCaptureInterface::minValue(
+	trikControl::PwmCaptureInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->minValue());
 }
 
-QString  PythonQtWrapper_trikControl__PwmCaptureInterface::static_trikControl__PwmCaptureInterface_tr(const char*  s, const char*  c, int  n)
+void *PythonQtWrapper_trikControl__PwmCaptureInterface::qt_metacast(trikControl::PwmCaptureInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return (trikControl::PwmCaptureInterface::tr(s, c, n));
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QString  PythonQtWrapper_trikControl__PwmCaptureInterface::static_trikControl__PwmCaptureInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__PwmCaptureInterface::static_trikControl__PwmCaptureInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::PwmCaptureInterface::trUtf8(s, c, n));
+	return (trikControl::PwmCaptureInterface::tr(s, c, n));
 }
-
-
 
-int  PythonQtWrapper_trikControl__SensorInterface::maxValue(trikControl::SensorInterface* theWrappedObject) const
+QString PythonQtWrapper_trikControl__PwmCaptureInterface::static_trikControl__PwmCaptureInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  return ( theWrappedObject->maxValue());
+	return (trikControl::PwmCaptureInterface::trUtf8(s, c, n));
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__SensorInterface::metaObject(trikControl::SensorInterface* theWrappedObject) const
+int PythonQtWrapper_trikControl__SensorInterface::maxValue(trikControl::SensorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->metaObject());
+	return (theWrappedObject->maxValue());
 }
 
-int  PythonQtWrapper_trikControl__SensorInterface::minValue(trikControl::SensorInterface* theWrappedObject) const
+const QMetaObject *PythonQtWrapper_trikControl__SensorInterface::metaObject(
+	trikControl::SensorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->minValue());
+	return (theWrappedObject->metaObject());
 }
 
-void*  PythonQtWrapper_trikControl__SensorInterface::qt_metacast(trikControl::SensorInterface* theWrappedObject, const char*  arg__1)
+int PythonQtWrapper_trikControl__SensorInterface::minValue(trikControl::SensorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->minValue());
 }
 
-int  PythonQtWrapper_trikControl__SensorInterface::read(trikControl::SensorInterface* theWrappedObject)
+void *PythonQtWrapper_trikControl__SensorInterface::qt_metacast(trikControl::SensorInterface *theWrappedObject,
+	const char *arg__1)
 {
-  return ( theWrappedObject->read());
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-int  PythonQtWrapper_trikControl__SensorInterface::readRawData(trikControl::SensorInterface* theWrappedObject)
+int PythonQtWrapper_trikControl__SensorInterface::read(trikControl::SensorInterface *theWrappedObject)
 {
-  return ( theWrappedObject->readRawData());
+	return (theWrappedObject->read());
 }
 
-QString  PythonQtWrapper_trikControl__SensorInterface::static_trikControl__SensorInterface_tr(const char*  s, const char*  c, int  n)
+int PythonQtWrapper_trikControl__SensorInterface::readRawData(trikControl::SensorInterface *theWrappedObject)
 {
-  return (trikControl::SensorInterface::tr(s, c, n));
+	return (theWrappedObject->readRawData());
 }
 
-QString  PythonQtWrapper_trikControl__SensorInterface::static_trikControl__SensorInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__SensorInterface::static_trikControl__SensorInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::SensorInterface::trUtf8(s, c, n));
+	return (trikControl::SensorInterface::tr(s, c, n));
 }
 
-
-
-void PythonQtWrapper_trikControl__SoundSensorInterface::detect(trikControl::SoundSensorInterface* theWrappedObject)
+QString PythonQtWrapper_trikControl__SensorInterface::static_trikControl__SensorInterface_trUtf8(const char *s,
+	const char *c, int n)
 {
-  ( theWrappedObject->detect());
+	return (trikControl::SensorInterface::trUtf8(s, c, n));
 }
 
-void PythonQtWrapper_trikControl__SoundSensorInterface::init(trikControl::SoundSensorInterface* theWrappedObject, bool  showOnDisplay)
+void PythonQtWrapper_trikControl__SoundSensorInterface::detect(trikControl::SoundSensorInterface *theWrappedObject)
 {
-  ( theWrappedObject->init(showOnDisplay));
+	(theWrappedObject->detect());
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__SoundSensorInterface::metaObject(trikControl::SoundSensorInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__SoundSensorInterface::init(trikControl::SoundSensorInterface *theWrappedObject,
+	bool showOnDisplay)
 {
-  return ( theWrappedObject->metaObject());
+	(theWrappedObject->init(showOnDisplay));
 }
 
-void*  PythonQtWrapper_trikControl__SoundSensorInterface::qt_metacast(trikControl::SoundSensorInterface* theWrappedObject, const char*  arg__1)
+const QMetaObject *PythonQtWrapper_trikControl__SoundSensorInterface::metaObject(
+	trikControl::SoundSensorInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->metaObject());
 }
 
-QVector<int >  PythonQtWrapper_trikControl__SoundSensorInterface::read(trikControl::SoundSensorInterface* theWrappedObject)
+void *PythonQtWrapper_trikControl__SoundSensorInterface::qt_metacast(
+	trikControl::SoundSensorInterface *theWrappedObject, const char *arg__1)
 {
-  return ( theWrappedObject->read());
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-void PythonQtWrapper_trikControl__SoundSensorInterface::stop(trikControl::SoundSensorInterface* theWrappedObject)
+QVector<int> PythonQtWrapper_trikControl__SoundSensorInterface::read(
+	trikControl::SoundSensorInterface *theWrappedObject)
 {
-  ( theWrappedObject->stop());
+	return (theWrappedObject->read());
 }
 
-void PythonQtWrapper_trikControl__SoundSensorInterface::stopped(trikControl::SoundSensorInterface* theWrappedObject)
+void PythonQtWrapper_trikControl__SoundSensorInterface::stop(trikControl::SoundSensorInterface *theWrappedObject)
 {
-  ( theWrappedObject->stopped());
+	(theWrappedObject->stop());
 }
 
-QString  PythonQtWrapper_trikControl__SoundSensorInterface::static_trikControl__SoundSensorInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__SoundSensorInterface::stopped(trikControl::SoundSensorInterface *theWrappedObject)
 {
-  return (trikControl::SoundSensorInterface::tr(s, c, n));
+	(theWrappedObject->stopped());
 }
 
-QString  PythonQtWrapper_trikControl__SoundSensorInterface::static_trikControl__SoundSensorInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__SoundSensorInterface::static_trikControl__SoundSensorInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::SoundSensorInterface::trUtf8(s, c, n));
+	return (trikControl::SoundSensorInterface::tr(s, c, n));
 }
 
-void PythonQtWrapper_trikControl__SoundSensorInterface::volume(trikControl::SoundSensorInterface* theWrappedObject, int  volCoeff)
+QString PythonQtWrapper_trikControl__SoundSensorInterface::static_trikControl__SoundSensorInterface_trUtf8(
+	const char *s, const char *c, int n)
 {
-  ( theWrappedObject->volume(volCoeff));
+	return (trikControl::SoundSensorInterface::trUtf8(s, c, n));
 }
-
 
-
-const QMetaObject*  PythonQtWrapper_trikControl__VectorSensorInterface::metaObject(trikControl::VectorSensorInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__SoundSensorInterface::volume(trikControl::SoundSensorInterface *theWrappedObject,
+	int volCoeff)
 {
-  return ( theWrappedObject->metaObject());
+	(theWrappedObject->volume(volCoeff));
 }
 
-void PythonQtWrapper_trikControl__VectorSensorInterface::newData(trikControl::VectorSensorInterface* theWrappedObject, QVector<int >  reading, const trikKernel::TimeVal&  eventTime)
+const QMetaObject *PythonQtWrapper_trikControl__VectorSensorInterface::metaObject(
+	trikControl::VectorSensorInterface *theWrappedObject) const
 {
-  ( theWrappedObject->newData(reading, eventTime));
+	return (theWrappedObject->metaObject());
 }
 
-void*  PythonQtWrapper_trikControl__VectorSensorInterface::qt_metacast(trikControl::VectorSensorInterface* theWrappedObject, const char*  arg__1)
+void PythonQtWrapper_trikControl__VectorSensorInterface::newData(trikControl::VectorSensorInterface *theWrappedObject,
+	QVector<int> reading, const trikKernel::TimeVal &eventTime)
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	(theWrappedObject->newData(reading, eventTime));
 }
 
-QVector<int >  PythonQtWrapper_trikControl__VectorSensorInterface::read(trikControl::VectorSensorInterface* theWrappedObject) const
+void *PythonQtWrapper_trikControl__VectorSensorInterface::qt_metacast(
+	trikControl::VectorSensorInterface *theWrappedObject, const char *arg__1)
 {
-  return ( theWrappedObject->read());
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QString  PythonQtWrapper_trikControl__VectorSensorInterface::static_trikControl__VectorSensorInterface_tr(const char*  s, const char*  c, int  n)
+QVector<int> PythonQtWrapper_trikControl__VectorSensorInterface::read(
+	trikControl::VectorSensorInterface *theWrappedObject) const
 {
-  return (trikControl::VectorSensorInterface::tr(s, c, n));
+	return (theWrappedObject->read());
 }
 
-QString  PythonQtWrapper_trikControl__VectorSensorInterface::static_trikControl__VectorSensorInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__VectorSensorInterface::static_trikControl__VectorSensorInterface_tr(const char *s,
+	const char *c, int n)
 {
-  return (trikControl::VectorSensorInterface::trUtf8(s, c, n));
+	return (trikControl::VectorSensorInterface::tr(s, c, n));
 }
-
 
+QString PythonQtWrapper_trikControl__VectorSensorInterface::static_trikControl__VectorSensorInterface_trUtf8(
+	const char *s, const char *c, int n)
+{
+	return (trikControl::VectorSensorInterface::trUtf8(s, c, n));
+}

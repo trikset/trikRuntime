@@ -26,9 +26,7 @@ QsLogging::Level LoggingHelper::sConsoleLogLevel = QsLogging::TraceLevel;
 
 LoggingHelper::LoggingHelper(const QString &pathToLog, QsLogging::Level consoleLogLevel)
 {
-	const QString correctedPath = pathToLog.endsWith(QDir::separator())
-			? pathToLog
-			: pathToLog + QDir::separator();
+	const QString correctedPath = pathToLog.endsWith(QDir::separator()) ? pathToLog : pathToLog + QDir::separator();
 
 	QDir logDir(correctedPath);
 	if (!logDir.exists()) {
@@ -38,26 +36,23 @@ LoggingHelper::LoggingHelper(const QString &pathToLog, QsLogging::Level consoleL
 	const int maxLogSize = 10 * 1024 * 1024;
 	QsLogging::Logger::instance().setLoggingLevel(QsLogging::TraceLevel);
 	QsLogging::Logger::instance().addDestination(QsLogging::DestinationFactory::MakeFileDestination(
-			correctedPath + "trik.log"
-			, QsLogging::LogRotationOption::EnableLogRotation
-			, QsLogging::MaxSizeBytes(maxLogSize)
-			, QsLogging::MaxOldLogCount(2)));
+		correctedPath + "trik.log", QsLogging::LogRotationOption::EnableLogRotation,
+		QsLogging::MaxSizeBytes(maxLogSize), QsLogging::MaxOldLogCount(2)));
 
 	sConsoleLogLevel = consoleLogLevel;
 	QsLogging::Logger::instance().addDestination(QsLogging::DestinationFactory::MakeFunctorDestination(
-			[](const QString &message, QsLogging::Level level) {
-				if (level >= LoggingHelper::sConsoleLogLevel) {
-					std::cerr << qPrintable(message) << std::endl << std::flush;
-				}
-			}
-			));
+		[](const QString &message, QsLogging::Level level) {
+		if (level >= LoggingHelper::sConsoleLogLevel) {
+			std::cerr << qPrintable(message) << std::endl << std::flush;
+		}
+	}));
 }
 
 LoggingHelper::~LoggingHelper()
 {
-    // NOT =default: GCC 13 and Clang 17 skip typeinfo emission for
-    // unique_ptr<QsLogging::Destination> with =default destructors,
-    // causing link errors on RockyLinux 9 (GCC 13.3.1) and macOS 15
-    // (Apple Clang 17.0.0). GCC 15 (Ubuntu 26.04) still emits it.
-    Q_UNUSED(mFileDestination);
+	// NOT =default: GCC 13 and Clang 17 skip typeinfo emission for
+	// unique_ptr<QsLogging::Destination> with =default destructors,
+	// causing link errors on RockyLinux 9 (GCC 13.3.1) and macOS 15
+	// (Apple Clang 17.0.0). GCC 15 (Ubuntu 26.04) still emits it.
+	Q_UNUSED(mFileDestination);
 }

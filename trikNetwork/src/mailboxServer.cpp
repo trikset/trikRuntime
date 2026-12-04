@@ -26,7 +26,7 @@
 using namespace trikNetwork;
 
 MailboxServer::MailboxServer(quint16 port)
-	: TrikServer([this] () { return connectionFactory(); })
+	: TrikServer([this]() { return connectionFactory(); })
 	, mHullNumber(0)
 	, mMyIp(determineMyIp())
 	, mMyPort(port)
@@ -94,11 +94,9 @@ void MailboxServer::setHullNumber(int hullNumber)
 {
 	mHullNumber = hullNumber;
 	saveSettings();
-	forEveryConnection(
-		[this](MailboxConnection *c) {
-			QMetaObject::invokeMethod(c, [c,this]() { c->sendConnectionInfo(mMyIp, mMyPort, mHullNumber); });
-	}
-	, -1);
+	forEveryConnection([this](MailboxConnection *c) {
+		QMetaObject::invokeMethod(c, [c, this]() { c->sendConnectionInfo(mMyIp, mMyPort, mHullNumber); });
+	}, -1);
 }
 
 void MailboxServer::connectTo(const QString &ip, int port)
@@ -146,9 +144,7 @@ MailboxConnection *MailboxServer::connectTo(const QHostAddress &ip, int port)
 	c->preinitConnection(ip, port);
 	preinitConnection(c);
 
-	connect(c, &Connection::readyForConnect, c, [=]() {
-		c->connect(ip, port, mMyPort, mHullNumber);
-	});
+	connect(c, &Connection::readyForConnect, c, [=]() { c->connect(ip, port, mMyPort, mHullNumber); });
 
 	startConnection(c);
 	return c;
@@ -165,23 +161,20 @@ MailboxConnection *MailboxServer::connectionFactory()
 	return connection;
 }
 
-void MailboxServer::connectConnection(MailboxConnection * c)
+void MailboxServer::connectConnection(MailboxConnection *c)
 {
-	connect(c, &MailboxConnection::connectionInfo, this, [this](const QHostAddress &ip, int port, int hullNumber){
-		onConnectionInfo(ip, port, hullNumber);
-	});
+	connect(c, &MailboxConnection::connectionInfo, this,
+		[this](const QHostAddress &ip, int port, int hullNumber) { onConnectionInfo(ip, port, hullNumber); });
 	connect(c, &MailboxConnection::newData, this, &MailboxServer::onNewData);
 }
 
 QHostAddress MailboxServer::determineMyIp()
 {
-	QList<QNetworkInterface> ifs {
-				// TRIK wlan0
-				QNetworkInterface::interfaceFromName("wlan0")
-				// Fallback to localhost
-				, QNetworkInterface::interfaceFromName("lo")
-				, QNetworkInterface::interfaceFromIndex(1)
-	};
+	QList<QNetworkInterface> ifs {// TRIK wlan0
+		QNetworkInterface::interfaceFromName("wlan0")
+		// Fallback to localhost
+		,
+		QNetworkInterface::interfaceFromName("lo"), QNetworkInterface::interfaceFromIndex(1)};
 	for (auto &&interface : ifs) {
 		if (interface.isValid()) {
 			for (auto &&entry : interface.addressEntries()) {
@@ -211,7 +204,7 @@ MailboxConnection *MailboxServer::prepareConnection(Endpoint &endpoint)
 
 void MailboxServer::onNewConnection(const QHostAddress &ip, int clientPort, int serverPort, int hullNumber)
 {
-	if (ip == mMyIp && serverPort == mMyPort ) {
+	if (ip == mMyIp && serverPort == mMyPort) {
 		/// Refuse to handle connections from ourselves.
 		return;
 	}
@@ -224,7 +217,7 @@ void MailboxServer::onNewConnection(const QHostAddress &ip, int clientPort, int 
 	if (!knownRobot) {
 		// Propagate information about newly connected robot through robot network.
 		forEveryConnection([ip, serverPort, hullNumber](MailboxConnection *c) {
-			QMetaObject::invokeMethod(c, [=]() {c->sendConnectionInfo(ip, serverPort, hullNumber);});
+			QMetaObject::invokeMethod(c, [=]() { c->sendConnectionInfo(ip, serverPort, hullNumber); });
 		});
 	}
 
@@ -255,11 +248,8 @@ void MailboxServer::onNewConnection(const QHostAddress &ip, int clientPort, int 
 void MailboxServer::send(int hullNumber, const QString &message)
 {
 	const auto data = QString("data:%1").arg(message).toUtf8();
-	forEveryConnection(
-		[data](Connection *c) {
-			QMetaObject::invokeMethod(c, [c, data]() { c->send(data); });
-		}
-	, hullNumber);
+	forEveryConnection([data](Connection *c) { QMetaObject::invokeMethod(c, [c, data]() { c->send(data); }); },
+		hullNumber);
 }
 
 void MailboxServer::send(const QString &message)
@@ -387,18 +377,21 @@ void MailboxServer::forEveryConnection(const std::function<void(MailboxConnectio
 		auto endpoints = mKnownRobots.values(key);
 		mKnownRobotsLock.unlock();
 
-		for (auto&& endpoint: endpoints) {
+		for (auto &&endpoint : endpoints) {
 			const auto connection = prepareConnection(endpoint);
 			if (connection == nullptr) {
 				QLOG_ERROR() << "Connection to" << endpoint << "is dead at the moment, message"
-						<< "is not delivered. Will try to reestablish connection on next send.";
+					     << "is not delivered. Will try to reestablish connection on next send.";
 			} else {
 				if (connection->isConnected()) {
-					onConnectionInfo(connection->peerAddress(), endpoint.serverPort, key, connection->peerPort());
+					onConnectionInfo(connection->peerAddress(), endpoint.serverPort, key,
+						connection->peerPort());
 					method(connection);
 				} else {
-					connect(connection, &Connection::connected, this, [this, connection, endpoint, method, key](){
-						onConnectionInfo(connection->peerAddress(), endpoint.serverPort, key, connection->peerPort());
+					connect(connection, &Connection::connected, this,
+						[this, connection, endpoint, method, key]() {
+						onConnectionInfo(connection->peerAddress(), endpoint.serverPort, key,
+							connection->peerPort());
 						method(connection);
 					});
 				}

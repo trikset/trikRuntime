@@ -109,9 +109,9 @@ private:
 
 		TextObject(TextObject &&textObject) = default;
 
-		TextObject& operator=(const TextObject &textObject) = default;
+		TextObject &operator=(const TextObject &textObject) = default;
 
-		TextObject& operator=(TextObject &&textObject) = default;
+		TextObject &operator=(TextObject &&textObject) = default;
 
 		QString text;
 

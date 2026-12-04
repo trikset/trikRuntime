@@ -31,26 +31,37 @@ using namespace trikGui;
 using namespace trikWiFi;
 
 WiFiClientMock::WiFiClientMock(QObject *parent)
-	: QAbstractListModel(parent), mConnectionState(ConnectionState::NotConnected) {
+	: QAbstractListModel(parent)
+	, mConnectionState(ConnectionState::NotConnected)
+{
 	qmlRegisterUncreatableType<WiFiClientMock>("WiFiClient", 1, 0, "ConnectionState", "Enum is not a type");
 
 	const QString name = trikKernel::FileUtils::readFromFile(trikKernel::Paths::hostnameName()).trimmed();
 }
 
-WiFiClientMock::~WiFiClientMock() {}
+WiFiClientMock::~WiFiClientMock()
+{
+}
 
-void WiFiClientMock::setQmlParent(QObject *parent) { setParent(parent); }
+void WiFiClientMock::setQmlParent(QObject *parent)
+{
+	setParent(parent);
+}
 
-void WiFiClientMock::scanWiFi() { onNetworksInfoUpdated(); }
+void WiFiClientMock::scanWiFi()
+{
+	onNetworksInfoUpdated();
+}
 
-void WiFiClientMock::onNetworksInfoUpdated() {
+void WiFiClientMock::onNetworksInfoUpdated()
+{
 	Q_EMIT beginResetModel();
 	mAvailableNetworks.clear();
 
 	mNetworks.clear();
-	NetworkInfoMock network1{"wifi 1", false, trikWiFi::Security::wpa};
-	NetworkInfoMock network2{"wifi 2", false, trikWiFi::Security::wep};
-	NetworkInfoMock network3{"wifi 3", false, trikWiFi::Security::none};
+	NetworkInfoMock network1 {"wifi 1", false, trikWiFi::Security::wpa};
+	NetworkInfoMock network2 {"wifi 2", false, trikWiFi::Security::wep};
+	NetworkInfoMock network3 {"wifi 3", false, trikWiFi::Security::none};
 	mNetworks.insert(network1.mSsid, network1);
 	mAvailableNetworks.append(network1);
 
@@ -61,7 +72,7 @@ void WiFiClientMock::onNetworksInfoUpdated() {
 	mAvailableNetworks.append(network3);
 
 	for (int i = 0; i < 10; i++) {
-		NetworkInfoMock network{"wifi " + QString::number(i), true, trikWiFi::Security::wpa};
+		NetworkInfoMock network {"wifi " + QString::number(i), true, trikWiFi::Security::wpa};
 		/// If two networks have the same ssid, only last one will be
 		/// shown. Some routers boadcast ssids on different channels
 		/// and they will be shown as different networks if we do not
@@ -76,7 +87,8 @@ void WiFiClientMock::onNetworksInfoUpdated() {
 	Q_EMIT endResetModel();
 }
 
-void WiFiClientMock::setConnectionStatus(ConnectionState state, const QString &ip, const QString &ssid) {
+void WiFiClientMock::setConnectionStatus(ConnectionState state, const QString &ip, const QString &ssid)
+{
 	mConnectionState = state;
 	mCurrentSsid = "";
 
@@ -89,7 +101,8 @@ void WiFiClientMock::setConnectionStatus(ConnectionState state, const QString &i
 	Q_EMIT currentSsidChanged();
 }
 
-void WiFiClientMock::connectToSelectedNetwork(QString ssid) {
+void WiFiClientMock::connectToSelectedNetwork(QString ssid)
+{
 	if (ssid == mCurrentSsid) {
 		return;
 	}
@@ -108,26 +121,40 @@ void WiFiClientMock::connectToSelectedNetwork(QString ssid) {
 	setConnectionStatus(ConnectionState::Connected, "192.168.0.0", "trik wi-fi");
 }
 
-int WiFiClientMock::rowCount(const QModelIndex &parent) const {
+int WiFiClientMock::rowCount(const QModelIndex &parent) const
+{
 	if (parent.isValid()) {
 		return -1;
 	}
 	return mAvailableNetworks.size();
 }
 
-QVariant WiFiClientMock::data(const QModelIndex &index, int role) const {
+QVariant WiFiClientMock::data(const QModelIndex &index, int role) const
+{
 	if (!index.isValid() || role != Qt::DisplayRole) {
 		return {};
 	}
 
-	const int index_row{static_cast<int>(index.row())};
+	const int index_row {static_cast<int>(index.row())};
 	return QVariant::fromValue(mAvailableNetworks[index_row]);
 }
 
-QVector<trikGui::NetworkInfoMock> WiFiClientMock::availableNetworks() { return mAvailableNetworks; }
+QVector<trikGui::NetworkInfoMock> WiFiClientMock::availableNetworks()
+{
+	return mAvailableNetworks;
+}
 
-WiFiClientMock::ConnectionState WiFiClientMock::connectionState() { return mConnectionState; }
+WiFiClientMock::ConnectionState WiFiClientMock::connectionState()
+{
+	return mConnectionState;
+}
 
-QString WiFiClientMock::currentSsid() { return mCurrentSsid; }
+QString WiFiClientMock::currentSsid()
+{
+	return mCurrentSsid;
+}
 
-QString WiFiClientMock::ipValue() { return mIpValue; }
+QString WiFiClientMock::ipValue()
+{
+	return mIpValue;
+}

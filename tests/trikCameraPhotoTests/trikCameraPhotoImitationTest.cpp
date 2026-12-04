@@ -18,15 +18,17 @@
 using namespace tests;
 using namespace trikControl;
 
-void trikCameraPhotoImitationTest::SetUp() {
-	testBrick.reset(trikControl::BrickFactory::create("./test-system-config.xml"
-			, "./test-model-config.xml", "./media/"));
+void trikCameraPhotoImitationTest::SetUp()
+{
+	testBrick.reset(
+		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media/"));
 }
 
 TEST_F(trikCameraPhotoImitationTest, cameraImitationTest)
 {
 	const auto imitationPort = "imitationCameraPort";
-	QVector<uint8_t> expectedPhoto = CameraDeviceInterface::qImageToQVector(QImage("./media/trik_smile_normal.png"));
+	QVector<uint8_t> expectedPhoto =
+		CameraDeviceInterface::qImageToQVector(QImage("./media/trik_smile_normal.png"));
 	QVector<uint8_t> currentPhoto = testBrick->getStillImage(imitationPort);
 	ASSERT_EQ(expectedPhoto, currentPhoto);
 

@@ -62,7 +62,8 @@ void Threading::startThread(const QString &threadId, QScriptEngine *engine, cons
 	QMutexLocker resetMutexLocker(&mResetMutex);
 
 	if (mResetStarted) {
-		QLOG_INFO() << "Threading: can't start new thread" << threadId << "with engine" << engine << "due to reset";
+		QLOG_INFO() << "Threading: can't start new thread" << threadId << "with engine" << engine
+			    << "due to reset";
 		delete engine;
 		return;
 	}
@@ -86,8 +87,8 @@ void Threading::startThread(const QString &threadId, QScriptEngine *engine, cons
 	auto thread = new ScriptThread(*this, threadId, engine, script);
 	engine->moveToThread(thread);
 
-	connect(&mScriptControl, &TrikScriptControlInterface::quitSignal, thread
-			, &ScriptThread::stopRunning, Qt::DirectConnection);
+	connect(&mScriptControl, &TrikScriptControlInterface::quitSignal, thread, &ScriptThread::stopRunning,
+		Qt::DirectConnection);
 	if (threadId == mMainThreadName) {
 		connect(this, &Threading::getVariables, thread, &ScriptThread::onGetVariables);
 		connect(thread, &ScriptThread::variablesReady, this, &Threading::variablesReady);
@@ -97,7 +98,8 @@ void Threading::startThread(const QString &threadId, QScriptEngine *engine, cons
 	mFinishedThreads.remove(threadId);
 
 	thread->setObjectName(engine->metaObject()->className());
-	connect(thread, &QThread::finished, this, [this, threadId](){ threadFinished(threadId); }, Qt::QueuedConnection);
+	connect(thread, &QThread::finished, this, [this, threadId]() { threadFinished(threadId); },
+		Qt::QueuedConnection);
 	mThreadInitializationSemaphore.acquire(1);
 	thread->start();
 	QSemaphoreReleaser _(mThreadInitializationSemaphore);
@@ -122,8 +124,7 @@ void Threading::joinThread(const QString &threadId)
 	QMutexLocker threadsMutexLocker(&mThreadsMutex);
 
 	while ((!mThreads.contains(threadId) || !mThreads[threadId]->isRunning())
-			&& !mFinishedThreads.contains(threadId))
-	{
+		&& !mFinishedThreads.contains(threadId)) {
 		if (mResetStarted) {
 			return;
 		}
@@ -139,7 +140,7 @@ void Threading::joinThread(const QString &threadId)
 	mThreads[threadId]->wait();
 }
 
-QScriptEngine * Threading::cloneEngine(QScriptEngine *engine)
+QScriptEngine *Threading::cloneEngine(QScriptEngine *engine)
 {
 	QScriptEngine *result = mScriptWorker->copyScriptEngine(engine);
 	result->evaluate(mScript);
@@ -165,7 +166,7 @@ void Threading::reset()
 	mThreadsMutex.lock();
 
 	for (auto &&thread : mThreads) {
-		mScriptControl.reset();  // TODO: find more sophisticated solution to prevent waiting after abortion
+		mScriptControl.reset(); // TODO: find more sophisticated solution to prevent waiting after abortion
 		thread->abort();
 	}
 
@@ -278,7 +279,7 @@ void Threading::killThread(const QString &threadId)
 	if (!mThreads.contains(threadId)) {
 		if (!mFinishedThreads.contains(threadId)) {
 			QLOG_INFO() << "Threading: killing thread that is not started yet," << threadId
-					<< "will be prevented from running";
+				    << "will be prevented from running";
 			mPreventFromStart.insert(threadId);
 		} else {
 			QLOG_INFO() << "Threading: killing already finished thread, ignoring";

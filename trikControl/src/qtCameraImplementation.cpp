@@ -25,33 +25,33 @@
 
 using namespace trikControl;
 
-QtCameraImplementation::QtCameraImplementation(const QString & port)
+QtCameraImplementation::QtCameraImplementation(const QString &port)
 {
 	QLOG_INFO() << "Available cameras:" << QCameraInfo::availableCameras().count();
-	for (auto & cameraInfo : QCameraInfo::availableCameras()) {
+	for (auto &cameraInfo : QCameraInfo::availableCameras()) {
 		if (cameraInfo.deviceName() == port) {
-				decltype(mCamera) tmp(new QCamera(cameraInfo));
-				tmp.swap(mCamera);
-				break;
+			decltype(mCamera) tmp(new QCamera(cameraInfo));
+			tmp.swap(mCamera);
+			break;
 		}
 	}
 
 	if (!mCamera) {
-		QLOG_ERROR() << "Failed to initialize camera for " << port
-				<< " from available cameras" << QCameraInfo::availableCameras();
+		QLOG_ERROR() << "Failed to initialize camera for " << port << " from available cameras"
+			     << QCameraInfo::availableCameras();
 	}
 }
 
 QVector<uint8_t> QtCameraImplementation::getPhoto()
 {
-	if(!mCamera)
+	if (!mCamera)
 		return {};
 
-	QScopedPointer<QCameraImageCapture> imageCapture (new QCameraImageCapture(mCamera.data()));
+	QScopedPointer<QCameraImageCapture> imageCapture(new QCameraImageCapture(mCamera.data()));
 
 	imageCapture->setCaptureDestination(QCameraImageCapture::CaptureToBuffer);
 
-	const auto & formats = imageCapture->supportedBufferFormats();
+	const auto &formats = imageCapture->supportedBufferFormats();
 	QLOG_INFO() << "Supported buffer formats: " << formats;
 
 	auto camera = mCamera.data();
@@ -59,21 +59,19 @@ QVector<uint8_t> QtCameraImplementation::getPhoto()
 	QTimer watchdog;
 	QEventLoop eventLoop;
 
-	QObject::connect(imageCapture.data(), &QCameraImageCapture::readyForCaptureChanged
-		, &eventLoop, [this, &imageCapture, camera](bool ready) {
-			if (ready) {
-				camera->searchAndLock();
-				imageCapture->capture(getTempDir().filePath("photo.jpg"));
-				camera->unlock();
-			}
+	QObject::connect(imageCapture.data(), &QCameraImageCapture::readyForCaptureChanged, &eventLoop,
+		[this, &imageCapture, camera](bool ready) {
+		if (ready) {
+			camera->searchAndLock();
+			imageCapture->capture(getTempDir().filePath("photo.jpg"));
+			camera->unlock();
 		}
-	);
+	});
 
-	QObject::connect(imageCapture.data(), &QCameraImageCapture::imageCaptured
-			, &eventLoop, [&imageByteVector] (int, const QImage &imgOrig) {
-				imageByteVector = CameraDeviceInterface::qImageToQVector(imgOrig);
-			}
-	);
+	QObject::connect(imageCapture.data(), &QCameraImageCapture::imageCaptured, &eventLoop,
+		[&imageByteVector](int, const QImage &imgOrig) {
+		imageByteVector = CameraDeviceInterface::qImageToQVector(imgOrig);
+	});
 
 	mCamera->setCaptureMode(QCamera::CaptureStillImage);
 	mCamera->start();
@@ -81,11 +79,8 @@ QVector<uint8_t> QtCameraImplementation::getPhoto()
 	watchdog.setInterval(1000);
 	watchdog.setSingleShot(true);
 	QObject::connect(&watchdog, &QTimer::timeout, &eventLoop, &QEventLoop::quit);
-	QObject::connect(imageCapture.data(), &QCameraImageCapture::imageAvailable
-			, &eventLoop, [&eventLoop](int, const QVideoFrame &) {
-				eventLoop.quit();
-			}
-		);
+	QObject::connect(imageCapture.data(), &QCameraImageCapture::imageAvailable, &eventLoop,
+		[&eventLoop](int, const QVideoFrame &) { eventLoop.quit(); });
 
 	eventLoop.exec();
 	watchdog.stop();

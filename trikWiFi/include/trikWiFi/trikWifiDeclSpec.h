@@ -17,9 +17,9 @@
 #include <QtCore/qglobal.h>
 
 #ifndef TRIKWIFI_EXPORT
-#  if defined(TRIKWIFI_LIBRARY)
-#    define TRIKWIFI_EXPORT Q_DECL_EXPORT
-#  else
-#    define TRIKWIFI_EXPORT Q_DECL_IMPORT
-#  endif
+#	if defined(TRIKWIFI_LIBRARY)
+#		define TRIKWIFI_EXPORT Q_DECL_EXPORT
+#	else
+#		define TRIKWIFI_EXPORT Q_DECL_IMPORT
+#	endif
 #endif

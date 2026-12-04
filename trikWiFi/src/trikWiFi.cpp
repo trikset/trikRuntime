@@ -16,35 +16,28 @@
 
 #include <QsLog.h>
 #ifdef Q_OS_LINUX
-#include <sys/socket.h>
-#include <linux/wireless.h>
-#include <sys/ioctl.h>
-#include <unistd.h>
+#	include <sys/socket.h>
+#	include <linux/wireless.h>
+#	include <sys/ioctl.h>
+#	include <unistd.h>
 #endif
 
 #include "trikWiFiWorker.h"
 
 using namespace trikWiFi;
 
-TrikWiFi::TrikWiFi(const QString &interfaceFilePrefix
-		, const QString &daemonFile
-		, QObject *parent)
+TrikWiFi::TrikWiFi(const QString &interfaceFilePrefix, const QString &daemonFile, QObject *parent)
 	: QObject(parent)
 	, mWorker(new TrikWiFiWorker(interfaceFilePrefix, daemonFile))
 {
 	qRegisterMetaType<trikWiFi::DisconnectReason>("trikWiFi::DisconnectReason");
 	mWorker->moveToThread(&mWorkerThread);
 
-	QObject::connect(mWorker.data(), &TrikWiFiWorker::scanFinished
-					 , this, &TrikWiFi::scanFinished);
-	QObject::connect(mWorker.data(), &TrikWiFiWorker::connected
-					 , this, &TrikWiFi::connected);
-	QObject::connect(mWorker.data(), &TrikWiFiWorker::disconnected
-			, this, &TrikWiFi::disconnected);
-	QObject::connect(mWorker.data(), &TrikWiFiWorker::statusReady
-					 , this, &TrikWiFi::statusReady);
-	QObject::connect(mWorker.data(), &TrikWiFiWorker::error
-					 , this, &TrikWiFi::error);
+	QObject::connect(mWorker.data(), &TrikWiFiWorker::scanFinished, this, &TrikWiFi::scanFinished);
+	QObject::connect(mWorker.data(), &TrikWiFiWorker::connected, this, &TrikWiFi::connected);
+	QObject::connect(mWorker.data(), &TrikWiFiWorker::disconnected, this, &TrikWiFi::disconnected);
+	QObject::connect(mWorker.data(), &TrikWiFiWorker::statusReady, this, &TrikWiFi::statusReady);
+	QObject::connect(mWorker.data(), &TrikWiFiWorker::error, this, &TrikWiFi::error);
 
 	QLOG_INFO() << "Starting TrikWiFi worker thread" << &mWorkerThread;
 
@@ -106,7 +99,7 @@ SignalStrength TrikWiFi::signalStrength()
 
 void TrikWiFi::connect(const QString &ssid)
 {
-	QMetaObject::invokeMethod(mWorker.data(), [this, ssid](){mWorker->connect(ssid);});
+	QMetaObject::invokeMethod(mWorker.data(), [this, ssid]() { mWorker->connect(ssid); });
 }
 
 void TrikWiFi::disconnect()

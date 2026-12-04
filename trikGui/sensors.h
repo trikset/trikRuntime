@@ -37,18 +37,11 @@ class Sensors : public QAbstractListModel
 	Q_OBJECT
 
 public:
-	enum class SensorType {
-		Sensors,
-		Encoder,
-		Gyroscope,
-		Accelerometer,
-		Camera,
-		PwmCapture
-	};
+	enum class SensorType { Sensors, Encoder, Gyroscope, Accelerometer, Camera, PwmCapture };
 
 	/// Constructor.
-	explicit Sensors(trikControl::BrickInterface &brick, const QStringList &ports
-			, SensorType sensorType, QQmlApplicationEngine *engine, QObject *parent = nullptr);
+	explicit Sensors(trikControl::BrickInterface &brick, const QStringList &ports, SensorType sensorType,
+		QQmlApplicationEngine *engine, QObject *parent = nullptr);
 
 	~Sensors() override;
 

@@ -20,7 +20,10 @@
 using namespace trikGui;
 using namespace trikWiFi;
 
-WiFiIndicator::WiFiIndicator(Controller &controller, QObject *parent) : QObject(parent), mController(controller) {
+WiFiIndicator::WiFiIndicator(Controller &controller, QObject *parent)
+	: QObject(parent)
+	, mController(controller)
+{
 	connect(&mController, &Controller::wiFiConnected, this, &WiFiIndicator::updateStatus);
 	connect(&mController, &Controller::wiFiDisconnected, this, &WiFiIndicator::updateStatus);
 
@@ -29,7 +32,8 @@ WiFiIndicator::WiFiIndicator(Controller &controller, QObject *parent) : QObject(
 	mUpdateTimer.start(5000);
 }
 
-void WiFiIndicator::updateStatus() {
+void WiFiIndicator::updateStatus()
+{
 
 	trikKernel::RcReader rcReader(trikKernel::Paths::trikRcName());
 	rcReader.read();
@@ -45,9 +49,13 @@ void WiFiIndicator::updateStatus() {
 	Q_EMIT modeChanged();
 }
 
-WiFiMode::Mode WiFiIndicator::mode() { return mMode; }
+WiFiMode::Mode WiFiIndicator::mode()
+{
+	return mMode;
+}
 
-bool WiFiIndicator::isConnected() {
+bool WiFiIndicator::isConnected()
+{
 	mController.wiFi().statusRequest();
 	return mController.wiFi().statusResult().connected;
 }

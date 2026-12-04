@@ -52,4 +52,4 @@ public Q_SLOTS:
 
 }
 
-Q_DECLARE_METATYPE(trikControl::SoundSensorInterface*)
+Q_DECLARE_METATYPE(trikControl::SoundSensorInterface *)

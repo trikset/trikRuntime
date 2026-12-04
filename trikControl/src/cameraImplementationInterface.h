@@ -37,15 +37,20 @@ public:
 	CameraImplementationInterface() = default;
 
 	/// Get directory, where photos are saved
-	QDir getTempDir() const { return tempDir;}
+	QDir getTempDir() const
+	{
+		return tempDir;
+	}
 
 	/// Set directory, where photos are saved
 	/// @param newDir - new name of tempDir
-	void setTempDir(const QDir &newDir) {tempDir = newDir;}
+	void setTempDir(const QDir &newDir)
+	{
+		tempDir = newDir;
+	}
 
 private:
 	QDir tempDir;
-
 };
 
 }

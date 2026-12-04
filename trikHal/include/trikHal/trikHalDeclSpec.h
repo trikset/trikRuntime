@@ -17,9 +17,9 @@
 #include <QtCore/qglobal.h>
 
 #ifndef TRIKHAL_EXPORT
-#  if defined(TRIKHAL_LIBRARY)
-#    define TRIKHAL_EXPORT Q_DECL_EXPORT
-#  else
-#    define TRIKHAL_EXPORT Q_DECL_IMPORT
-#  endif
+#	if defined(TRIKHAL_LIBRARY)
+#		define TRIKHAL_EXPORT Q_DECL_EXPORT
+#	else
+#		define TRIKHAL_EXPORT Q_DECL_IMPORT
+#	endif
 #endif

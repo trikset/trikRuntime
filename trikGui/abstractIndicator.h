@@ -28,7 +28,10 @@ class AbstractIndicator : public QObject
 public:
 	/// Constructor.
 	/// @param parent - parent of this widget in Qt widget parent-child system.
-	explicit AbstractIndicator(QObject *parent = nullptr) : QObject(parent) {}
+	explicit AbstractIndicator(QObject *parent = nullptr)
+		: QObject(parent)
+	{
+	}
 
 public Q_SLOTS:
 	/// Rereads sensor and updates widget contents.

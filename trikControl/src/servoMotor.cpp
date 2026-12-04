@@ -22,8 +22,8 @@
 
 using namespace trikControl;
 
-ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &configurer
-		, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &configurer,
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mDutyFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "deviceFile")))
 	, mPeriodFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "periodFile")))
 	, mRunFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "runFile")))
@@ -36,13 +36,13 @@ ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &config
 	QString captureFileAttribute = "";
 	captureFileAttribute = configurer.attributeByPort(port, "captureFile", &captureFileAttribute);
 	if (!captureFileAttribute.isEmpty()) {
-	    QScopedPointer<trikHal::OutputDeviceFileInterface> captureFile
-	            (hardwareAbstraction.createOutputDeviceFile(captureFileAttribute));
-	    if (!captureFile->open()) {
-	        mState.fail();
-	        return;
-	    }
-	    captureFile->write(QString::number(0));
+		QScopedPointer<trikHal::OutputDeviceFileInterface> captureFile(
+			hardwareAbstraction.createOutputDeviceFile(captureFileAttribute));
+		if (!captureFile->open()) {
+			mState.fail();
+			return;
+		}
+		captureFile->write(QString::number(0));
 	}
 
 	const auto configure = [this, &port, &configurer](const QString &parameterName) {
@@ -68,7 +68,6 @@ ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &config
 	} else {
 		mRunFile->write(QString::number(mRun ? 1 : 0));
 	}
-
 
 	if (!mDutyFile->open()) {
 		mState.fail();

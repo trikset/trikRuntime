@@ -30,10 +30,10 @@
 #include <QsLog.h>
 
 #ifdef Q_OS_LINUX
-#include <dirent.h>
-#include <csignal>
-#include <sys/types.h>
-#include <unistd.h>
+#	include <dirent.h>
+#	include <csignal>
+#	include <sys/types.h>
+#	include <unistd.h>
 #endif
 
 #include <cstdlib>
@@ -71,8 +71,7 @@ void killProcessesByName(const QString &processName)
 			continue;
 		}
 
-		if (commFile.readAll().trimmed() == targetName
-				&& ::kill(static_cast<pid_t>(pid), SIGTERM) == 0) {
+		if (commFile.readAll().trimmed() == targetName && ::kill(static_cast<pid_t>(pid), SIGTERM) == 0) {
 			++killedCount;
 		}
 	}
@@ -84,7 +83,9 @@ void killProcessesByName(const QString &processName)
 } // namespace
 #endif
 
-ScriptExecutionControl::ScriptExecutionControl(trikControl::BrickInterface *brick): mBrick(brick) {
+ScriptExecutionControl::ScriptExecutionControl(trikControl::BrickInterface *brick)
+	: mBrick(brick)
+{
 	qRegisterMetaType<QVector<int32_t>>("QVector<int32_t>");
 }
 
@@ -105,7 +106,7 @@ void ScriptExecutionControl::reset()
 	mTimers.clear();
 }
 
-QObject* ScriptExecutionControl::timer(int milliseconds)
+QObject *ScriptExecutionControl::timer(int milliseconds)
 {
 	auto result = new QTimer();
 	mTimers.append(result);
@@ -113,7 +114,8 @@ QObject* ScriptExecutionControl::timer(int milliseconds)
 	return result;
 }
 
-static inline int waitWithTimerType(ScriptExecutionControl *sec, int ms, Qt::TimerType tt) {
+static inline int waitWithTimerType(ScriptExecutionControl *sec, int ms, Qt::TimerType tt)
+{
 	QEventLoop loop;
 	QObject::connect(sec, &ScriptExecutionControl::stopWaiting, &loop, [&loop]() { loop.exit(-1); });
 	QTimer t;
@@ -138,19 +140,22 @@ void ScriptExecutionControl::wait(const int &milliseconds)
 	constexpr auto preciseTimerDelta = 20;
 
 	if (diff > 100
-			&& waitWithTimerType(this, static_cast<int>(std::max(diff - preciseTimerDelta, 0ll)), Qt::TimerType::CoarseTimer)) {
+		&& waitWithTimerType(this, static_cast<int>(std::max(diff - preciseTimerDelta, 0ll)),
+			Qt::TimerType::CoarseTimer)) {
 		return;
 	}
 	diff = milliseconds - elapsed.elapsed();
 
 	// QThread::usleep does not work for Windows, sleeps too long, about 20 ms
 	constexpr auto usleepDelta = QOperatingSystemVersion::currentType() != QOperatingSystemVersion::Windows ? 3 : 0;
-	constexpr auto spinLockDelta = QOperatingSystemVersion::currentType() != QOperatingSystemVersion::Windows ? 2 : 3;
+	constexpr auto spinLockDelta =
+		QOperatingSystemVersion::currentType() != QOperatingSystemVersion::Windows ? 2 : 3;
 
 	static_assert(preciseTimerDelta > usleepDelta, "Use timer for longer sleep");
 
-	if (waitWithTimerType(this, static_cast<int>(std::max(0ll, diff - (usleepDelta+spinLockDelta))), Qt::TimerType::PreciseTimer)) {
-			return;
+	if (waitWithTimerType(this, static_cast<int>(std::max(0ll, diff - (usleepDelta + spinLockDelta))),
+		    Qt::TimerType::PreciseTimer)) {
+		return;
 	}
 
 	diff = milliseconds - elapsed.elapsed();
@@ -159,12 +164,11 @@ void ScriptExecutionControl::wait(const int &milliseconds)
 		return;
 	}
 
-
 	if (diff > usleepDelta && usleepDelta > spinLockDelta) {
-		QThread::usleep( (diff - spinLockDelta) * 1000);
+		QThread::usleep((diff - spinLockDelta) * 1000);
 	}
 	// Ok, spin-lock to wait for a few milliseconds
-	while ((milliseconds - elapsed.elapsed()) > precision ) {
+	while ((milliseconds - elapsed.elapsed()) > precision) {
 		/* do nothing */
 	}
 }
@@ -180,7 +184,7 @@ int ScriptExecutionControl::random(int from, int to) const
 		qSwap(from, to);
 	}
 
-	return QRandomGenerator::global()->bounded(from, to+1);
+	return QRandomGenerator::global()->bounded(from, to + 1);
 }
 
 void ScriptExecutionControl::run()
@@ -222,7 +226,7 @@ bool ScriptExecutionControl::redirectLegacyMjpgStreaming(const QString &command)
 		if (bwMatch.hasMatch()) {
 			const auto &value = bwMatch.captured(1);
 			params.insert(QStringLiteral("white-black"),
-			              value == QStringLiteral("true") || value == QStringLiteral("1"));
+				value == QStringLiteral("true") || value == QStringLiteral("1"));
 		}
 
 		QLOG_INFO() << "Redirecting legacy mjpg-encoder start to startVideoTranslation(video1)";
@@ -257,10 +261,8 @@ void ScriptExecutionControl::system(const QString &command, bool synchronously)
 	const auto killallPrefix = QStringLiteral("killall ");
 	if (command.startsWith(killallPrefix)) {
 		const auto processName = command.mid(killallPrefix.size()).trimmed();
-		if (!processName.isEmpty()
-				&& !processName.startsWith(QLatin1Char('-'))
-				&& !processName.contains(QLatin1Char(' '))
-				&& !processName.contains(QLatin1Char('\t'))) {
+		if (!processName.isEmpty() && !processName.startsWith(QLatin1Char('-'))
+			&& !processName.contains(QLatin1Char(' ')) && !processName.contains(QLatin1Char('\t'))) {
 			QLOG_INFO() << "Running natively:" << command;
 			killProcessesByName(processName);
 			return;
@@ -269,7 +271,7 @@ void ScriptExecutionControl::system(const QString &command, bool synchronously)
 #endif
 
 	if (!synchronously) {
-		auto args = QStringList{"-c", command};
+		auto args = QStringList {"-c", command};
 		QLOG_INFO() << "Running: " << "sh" << args;
 		QProcess::startDetached("sh", args);
 	} else {
@@ -290,7 +292,7 @@ void ScriptExecutionControl::writeData(const QString &file, const QVector<uint8_
 {
 	QFile out(file);
 	out.open(QIODevice::WriteOnly | QIODevice::Append);
-	out.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+	out.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
 }
 
 QStringList ScriptExecutionControl::readAll(const QString &file) const

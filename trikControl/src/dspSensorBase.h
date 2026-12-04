@@ -38,19 +38,43 @@ class DspSensorHelper final
 {
 public:
 	/// Records the sensor identity and the DSP algorithm it drives.
-	DspSensorHelper(const QString &name, const trikKernel::Configurer &configurer,
-	                const QString &port, trikDsp::Algorithm algo);
+	DspSensorHelper(const QString &name, const trikKernel::Configurer &configurer, const QString &port,
+		trikDsp::Algorithm algo);
 
-	trikDsp::Algorithm algorithm() const { return mAlgo; }
+	trikDsp::Algorithm algorithm() const
+	{
+		return mAlgo;
+	}
 
-	DeviceState &state() { return mState; }
-	const DeviceState &state() const { return mState; }
-	const trikKernel::Configurer &configurer() const { return mConfigurer; }
-	const QString &port() const { return mPort; }
+	DeviceState &state()
+	{
+		return mState;
+	}
+	const DeviceState &state() const
+	{
+		return mState;
+	}
+	const trikKernel::Configurer &configurer() const
+	{
+		return mConfigurer;
+	}
+	const QString &port() const
+	{
+		return mPort;
+	}
 
-	trikDsp::InArgs &inArgs() { return mInArgs; }
-	const trikDsp::InArgs &inArgs() const { return mInArgs; }
-	bool videoOut() const { return mVideoOut; }
+	trikDsp::InArgs &inArgs()
+	{
+		return mInArgs;
+	}
+	const trikDsp::InArgs &inArgs() const
+	{
+		return mInArgs;
+	}
+	bool videoOut() const
+	{
+		return mVideoOut;
+	}
 
 	/// Marks the sensor as initialized and records whether the video must be
 	/// shown on the display. Returns false (and stays failed) when the sensor
@@ -74,14 +98,9 @@ private:
 /// followed by their tolerances (6 ints, the documented contract).
 inline QVector<int> toDetectParameters(const trikDsp::DetectParams &p)
 {
-	return {
-		(p.hue.from + p.hue.to) / 2,
-		(p.saturation.from + p.saturation.to) / 2,
-		(p.value.from + p.value.to) / 2,
-		(p.hue.to - p.hue.from) / 2,
-		(p.saturation.to - p.saturation.from) / 2,
-		(p.value.to - p.value.from) / 2
-	};
+	return {(p.hue.from + p.hue.to) / 2, (p.saturation.from + p.saturation.to) / 2, (p.value.from + p.value.to) / 2,
+		(p.hue.to - p.hue.from) / 2, (p.saturation.to - p.saturation.from) / 2,
+		(p.value.to - p.value.from) / 2};
 }
 
 /// Widen each [from, to] HSV range around its center by @p factor (clamped to
@@ -101,4 +120,3 @@ inline void applyToleranceFactor(trikDsp::DetectParams &p, qreal factor)
 }
 
 }
-

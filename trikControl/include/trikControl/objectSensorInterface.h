@@ -58,4 +58,4 @@ public Q_SLOTS:
 
 }
 
-Q_DECLARE_METATYPE(trikControl::ObjectSensorInterface*) // NOLINT(misc-no-recursion)
+Q_DECLARE_METATYPE(trikControl::ObjectSensorInterface *) // NOLINT(misc-no-recursion)

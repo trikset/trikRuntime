@@ -22,8 +22,7 @@
 
 using namespace trikControl;
 
-BrickInterface *BrickFactory::create(const QString &systemConfig
-		, const QString &modelConfig, const QString &mediaPath)
+BrickInterface *BrickFactory::create(const QString &systemConfig, const QString &modelConfig, const QString &mediaPath)
 {
 	return new Brick(systemConfig, modelConfig, mediaPath);
 }
@@ -34,12 +33,8 @@ BrickInterface *BrickFactory::create(const QString &configFilesPath, const QStri
 	return new Brick(correctedPath + "system-config.xml", correctedPath + "model-config.xml", mediaPath);
 }
 
-BrickInterface *BrickFactory::create(
-		trikHal::HardwareAbstractionInterface &hardwareAbstraction
-		, const QString &systemConfig
-		, const QString &modelConfig
-		, const QString &mediaPath)
+BrickInterface *BrickFactory::create(trikHal::HardwareAbstractionInterface &hardwareAbstraction,
+	const QString &systemConfig, const QString &modelConfig, const QString &mediaPath)
 {
 	return new Brick(hardwareAbstraction, systemConfig, modelConfig, mediaPath);
 }
-

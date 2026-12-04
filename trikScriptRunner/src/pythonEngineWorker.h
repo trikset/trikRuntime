@@ -26,8 +26,7 @@
 #include "scriptExecutionControl.h"
 #include "PythonQtObjectPtr.h"
 
-namespace trikScriptRunner
-{
+namespace trikScriptRunner {
 
 /// Worker object to be run in a separate thread for Python execution.
 class TRIKSCRIPTRUNNER_EXPORT PythonEngineWorker : public QObject
@@ -38,9 +37,8 @@ public:
 	/// Constructor.
 	/// @param brick - reference to trikControl::Brick instance.
 	/// @param mailbox - mailbox object used to communicate with other robots.
-	PythonEngineWorker(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface * mailbox
-					   , TrikScriptControlInterface *scriptControl
-					   );
+	PythonEngineWorker(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *mailbox,
+		TrikScriptControlInterface *scriptControl);
 
 	~PythonEngineWorker() override;
 
@@ -77,7 +75,7 @@ Q_SIGNALS:
 	void startedDirectScript(int scriptId);
 
 	/// Some message to send, for example, from stdout
-	void textInStdOut(const QString&);
+	void textInStdOut(const QString &);
 
 public Q_SLOTS:
 	/// Starts script evaluation, emits startedScript() signal and returns. Script will be executed asynchronously.
@@ -132,12 +130,7 @@ private:
 	/// @value starting - worker is preparing itself to running a script
 	/// @value resetting - worker has finished execution of a script and returning to ready state
 	/// @value running - worker is executing a script
-	enum State {
-		ready
-		, starting
-		, stopping
-		, running
-	};
+	enum State { ready, starting, stopping, running };
 
 	/// Imports "TRIK.py" file in the current context, returns true on success
 	bool importTrikPy();
@@ -148,13 +141,13 @@ private:
 	/// Adds @value path to the Python's sys.path array.
 	void addSearchModuleDirectory(const QDir &path);
 
-	void initializePython(const QString& path);
+	void initializePython(const QString &path);
 
 	trikControl::BrickInterface *mBrick {};
 	TrikScriptControlInterface *mScriptExecutionControl {}; // Does not have ownership.
-	trikNetwork::MailboxInterface * const mMailbox {};  // Does not have ownership.
+	trikNetwork::MailboxInterface *const mMailbox {}; // Does not have ownership.
 
-	State mState  { State::ready };
+	State mState {State::ready};
 
 	/// Ensures that there is only one instance of StopScript running at any given time, to prevent unpredicted
 	/// behavior when programs are started and stopped actively.
@@ -162,7 +155,7 @@ private:
 
 	PythonQtObjectPtr mMainContext;
 
-	PyThreadState * mPyInterpreter { nullptr };
+	PyThreadState *mPyInterpreter {nullptr};
 
 	/// Directory that would be added to Python's sys.path var when any execution will start.
 	QDir mWorkingDirectory;

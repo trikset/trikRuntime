@@ -24,20 +24,26 @@
 using namespace trikGui;
 
 WiFiModeMock::WiFiModeMock(QQmlApplicationEngine *engine, QObject *parent)
-	: QObject(parent), mEngine(engine) {}
+	: QObject(parent)
+	, mEngine(engine)
+{
+}
 
-void WiFiModeMock::createWiFiClient() {
+void WiFiModeMock::createWiFiClient()
+{
 	WiFiClientMock *wiFiClient = new WiFiClientMock(this);
 	mEngine->rootContext()->setContextProperty("WiFiClientServer", wiFiClient);
 	wiFiClient->scanWiFi();
 }
 
-void WiFiModeMock::createWiFiAP() {
+void WiFiModeMock::createWiFiAP()
+{
 	WiFiAPMock *wiFiAP = new WiFiAPMock(this);
 	mEngine->rootContext()->setContextProperty("WiFiAPServer", wiFiAP);
 }
 
-void WiFiModeMock::setMode(Mode mode) {
+void WiFiModeMock::setMode(Mode mode)
+{
 	if (mCurrentMode != mode) {
 		WiFiInit wiFiInit;
 		mEngine->rootContext()->setContextProperty("WiFiInitServer", &wiFiInit);
@@ -65,8 +71,17 @@ void WiFiModeMock::setMode(Mode mode) {
 	}
 }
 
-QString WiFiModeMock::initStatus() { return mInitStatus; }
+QString WiFiModeMock::initStatus()
+{
+	return mInitStatus;
+}
 
-void WiFiModeMock::setQmlParent(QObject *parent) { setParent(parent); }
+void WiFiModeMock::setQmlParent(QObject *parent)
+{
+	setParent(parent);
+}
 
-WiFiModeMock::Mode WiFiModeMock::currentMode() { return mCurrentMode; }
+WiFiModeMock::Mode WiFiModeMock::currentMode()
+{
+	return mCurrentMode;
+}

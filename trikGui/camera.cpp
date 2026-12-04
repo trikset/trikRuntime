@@ -26,10 +26,14 @@
 
 using namespace trikGui;
 
-Camera::Camera(trikControl::BrickInterface &brick) : QQuickImageProvider(QQuickImageProvider::Image), mBrick(brick) {
+Camera::Camera(trikControl::BrickInterface &brick)
+	: QQuickImageProvider(QQuickImageProvider::Image)
+	, mBrick(brick)
+{
 }
 
-QImage Camera::requestImage(const QString &id, QSize *size, const QSize &requestedSize) {
+QImage Camera::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
+{
 	Q_UNUSED(id)
 	Q_UNUSED(size)
 	Q_UNUSED(requestedSize)
@@ -80,7 +84,8 @@ void Camera::onPhotoReady(const QImage &image)
 		if (!dir.exists() && !dir.mkpath(trikKernel::Paths::imagesPath())) {
 			QLOG_ERROR() << "Cannot create directory for images";
 		} else {
-			const auto & name = trikKernel::Paths::imagesPath() + "/photo_" + QString::number(dir.count() - 1) + ".jpg";
+			const auto &name =
+				trikKernel::Paths::imagesPath() + "/photo_" + QString::number(dir.count() - 1) + ".jpg";
 			if (!image.save(name, "JPG")) {
 				QLOG_ERROR() << "Failed to save captured image" << name;
 			}
@@ -92,4 +97,7 @@ void Camera::onPhotoReady(const QImage &image)
 	mIsCreatingPhoto.store(false);
 }
 
-QString Camera::namePhoto() { return mNamePhoto; }
+QString Camera::namePhoto()
+{
+	return mNamePhoto;
+}

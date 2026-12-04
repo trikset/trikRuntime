@@ -31,7 +31,8 @@ namespace trikKernel {
 /// EXPECT_EQ(10, var.get().x);
 /// var.sync();
 /// EXPECT_EQ(20, var.get().x);
-template<typename T> class SynchronizedVar
+template<typename T>
+class SynchronizedVar
 {
 public:
 	/// Constructor. Creates var with default buffer and value.

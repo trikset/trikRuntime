@@ -25,13 +25,19 @@ public:
 	/// Constructor
 	SensorMock(QObject *parent = nullptr);
 
-	int minValue() const override { return -10000; }
+	int minValue() const override
+	{
+		return -10000;
+	}
 
-	int maxValue() const override { return 10000; }
+	int maxValue() const override
+	{
+		return 10000;
+	}
 
-	int mValue{minValue()};
+	int mValue {minValue()};
 
-	bool reverse{false};
+	bool reverse {false};
 
 	Status status() const override;
 

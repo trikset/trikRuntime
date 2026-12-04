@@ -39,16 +39,16 @@ public:
 	/// Constructor.
 	/// @param port - port on which this sensor is configured.
 	/// @param configurer - configurer object containing preparsed XML files with sensor parameters.
-	PwmCapture(const QString &port, const trikKernel::Configurer &configurer
-			, const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
+	PwmCapture(const QString &port, const trikKernel::Configurer &configurer,
+		const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 
 	~PwmCapture() override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
-	long minValue() const override;
+	[[nodiscard]] long minValue() const override;
 
-	long maxValue() const override;
+	[[nodiscard]] long maxValue() const override;
 
 public Q_SLOTS:
 	/// Returns three readings of PWM signal frequency.
@@ -64,10 +64,10 @@ private:
 	QScopedPointer<trikHal::InputDeviceFileInterface> mFrequencyFile;
 	QScopedPointer<trikHal::InputDeviceFileInterface> mDutyFile;
 	DeviceState mState;
-	long mMinValue;
-	long mMaxValue;
-	long mMinValueScaled;
-	long mMaxValueScaled;
+	long mMinValue {};
+	long mMaxValue {};
+	long mMinValueScaled {};
+	long mMaxValueScaled {};
 	qreal mK;
 	qreal mB;
 };

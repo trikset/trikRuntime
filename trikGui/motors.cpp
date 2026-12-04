@@ -22,7 +22,11 @@
 using namespace trikGui;
 
 Motors::Motors(trikControl::BrickInterface &brick, QStringList ports, QObject *parent)
-	: QAbstractListModel(parent), mBrick(brick), mPorts(ports), mLevers(mPorts.size()) {
+	: QAbstractListModel(parent)
+	, mBrick(brick)
+	, mPorts(ports)
+	, mLevers(mPorts.size())
+{
 
 	int i = 0;
 	for (const QString &port : mPorts) {
@@ -32,22 +36,29 @@ Motors::Motors(trikControl::BrickInterface &brick, QStringList ports, QObject *p
 	}
 }
 
-Motors::~Motors() {}
+Motors::~Motors()
+{
+}
 
-int Motors::rowCount(const QModelIndex &parent) const {
+int Motors::rowCount(const QModelIndex &parent) const
+{
 	if (parent.isValid()) {
 		return -1;
 	}
 	return mLevers.size();
 }
 
-QVariant Motors::data(const QModelIndex &index, int role) const {
+QVariant Motors::data(const QModelIndex &index, int role) const
+{
 	if (!index.isValid() || role != Qt::DisplayRole) {
 		return {};
 	}
 
-	const int index_row{static_cast<int>(index.row())};
+	const int index_row {static_cast<int>(index.row())};
 	return QVariant::fromValue(mLevers[index_row]);
 }
 
-void Motors::setQmlParent(QObject *parent) { setParent(parent); }
+void Motors::setQmlParent(QObject *parent)
+{
+	setParent(parent);
+}

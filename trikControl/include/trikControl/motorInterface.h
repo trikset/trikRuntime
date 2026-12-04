@@ -28,10 +28,7 @@ class TRIKCONTROL_EXPORT MotorInterface : public QObject, public DeviceInterface
 	Q_OBJECT
 
 public:
-	enum class Type {
-		powerMotor
-		, servoMotor
-	};
+	enum class Type { powerMotor, servoMotor };
 
 	/// Returns minimal value of control accepted by a motor (-90..90, 0..100, for example).
 	virtual int minControl() const = 0;

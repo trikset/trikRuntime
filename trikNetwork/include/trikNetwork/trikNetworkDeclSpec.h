@@ -17,9 +17,9 @@
 #include <QtCore/qglobal.h>
 
 #ifndef TRIKNETWORK_EXPORT
-#  if defined(TRIKNETWORK_LIBRARY)
-#    define TRIKNETWORK_EXPORT Q_DECL_EXPORT
-#  else
-#    define TRIKNETWORK_EXPORT Q_DECL_IMPORT
-#  endif
+#	if defined(TRIKNETWORK_LIBRARY)
+#		define TRIKNETWORK_EXPORT Q_DECL_EXPORT
+#	else
+#		define TRIKNETWORK_EXPORT Q_DECL_IMPORT
+#	endif
 #endif

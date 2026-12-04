@@ -25,8 +25,7 @@ static const int port = 8888;
 
 void TrikCommunicatorTest::SetUp()
 {
-	mBrick.reset(trikControl::BrickFactory::create("./test-system-config.xml"
-			, "./test-model-config.xml", "./"));
+	mBrick.reset(trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./"));
 
 	mCommunicator.reset(new trikCommunicator::TrikCommunicator(*mBrick, nullptr));
 	mCommunicator->startServer(port);

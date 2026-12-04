@@ -37,19 +37,24 @@ public:
 
 		/// Device is not ready due to a hardware or software failure that can fix itself at some time in the future,
 		/// so the device will try to reinitialize itself from time to time.
-		, temporaryFailure
+		,
+		temporaryFailure
 
 		/// Device is turned off.
-		, off
+		,
+		off
 
 		/// Device received command to turn on, but is starting now, and it may take some time.
-		, starting
+		,
+		starting
 
 		/// Device is ready and working properly.
-		, ready
+		,
+		ready
 
 		/// Device received command to turn off and stopping now, it may take some time.
-		, stopping
+		,
+		stopping
 	};
 
 	/// Helper method to return status of a device relying on other device to work. If first device is ready, status of

@@ -42,25 +42,25 @@ public:
 	/// Constructor.
 	/// @param port - port on which this motor is configured.
 	/// @param configurer - configurer object containing preparsed XML files with motor parameters.
-	ServoMotor(const QString &port, const trikKernel::Configurer &configurer
-			, const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
+	ServoMotor(const QString &port, const trikKernel::Configurer &configurer,
+		const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 
 	~ServoMotor() override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
-	int minControl() const override;
+	[[nodiscard]] int minControl() const override;
 
-	int maxControl() const override;
+	[[nodiscard]] int maxControl() const override;
 
 public Q_SLOTS:
-	int power() const override;
+	[[nodiscard]] int power() const override;
 
 	/// Returns currently set frequency of PWM signal supplied to the motor.
-	int frequency() const;
+	[[nodiscard]] int frequency() const;
 
 	/// Returns currently set duty of PWM signal supplied to the motor.
-	int duty() const;
+	[[nodiscard]] int duty() const;
 
 	void powerOff() override;
 
@@ -70,23 +70,25 @@ public Q_SLOTS:
 	///        rotation servos --- power, allowed values are from -100 to 100.
 	/// @param constrain - if true, power will be constrained in an interval [-100, 100], if false, "power" value
 	///        will be sent to a motor unaltered.
-	void setPower(int power, bool constrain = true) override;
+	void setPower(int power, bool constrain) override;
 
-	void brake(int /* durationMs */ = 0) override { /** Makes no sense, neither for angular servo nor for rotational */}
+\tvoid brake(int /* durationMs */) override
+	{ /** Makes no sense, neither for angular servo nor for rotational */
+	}
 
-	void setPeriod(int uSec = 20000) override;
+	void setPeriod(int uSec) override;
 private:
 	QScopedPointer<trikHal::OutputDeviceFileInterface> mDutyFile;
 	QScopedPointer<trikHal::OutputDeviceFileInterface> mPeriodFile;
 	QScopedPointer<trikHal::OutputDeviceFileInterface> mRunFile;
-	int mPeriod;
+	int mPeriod {};
 	int mCurrentDutyPercent;
-	int mMin;
-	int mMax;
-	int mZero;
-	int mStop;
-	int mMinControlRange;
-	int mMaxControlRange;
+	int mMin {};
+	int mMax {};
+	int mZero {};
+	int mStop {};
+	int mMinControlRange {};
+	int mMaxControlRange {};
 	bool mInvert;
 	int mCurrentPower;
 	bool mRun;

@@ -23,8 +23,7 @@
 
 using namespace trikWiFi;
 
-TrikWiFiWorker::TrikWiFiWorker(const QString &interfaceFilePrefix
-		, const QString &daemonFile)
+TrikWiFiWorker::TrikWiFiWorker(const QString &interfaceFilePrefix, const QString &daemonFile)
 	: mInterfaceFile(interfaceFilePrefix)
 	, mDaemonFile(daemonFile)
 {
@@ -65,8 +64,8 @@ void TrikWiFiWorker::reinit()
 	const int monitorFileDesc = mMonitorInterface->fileDescriptor();
 	if (monitorFileDesc >= 0) {
 		mMonitorFileSocketNotifier.reset(new QSocketNotifier(monitorFileDesc, QSocketNotifier::Read));
-		QObject::connect(mMonitorFileSocketNotifier.data(), &QSocketNotifier::activated
-						 , this, &TrikWiFiWorker::receiveMessages);
+		QObject::connect(mMonitorFileSocketNotifier.data(), &QSocketNotifier::activated, this,
+			&TrikWiFiWorker::receiveMessages);
 	} else {
 		QLOG_ERROR() << "Can not get monitor file descriptor";
 	}
@@ -178,7 +177,8 @@ void TrikWiFiWorker::processScanResults()
 
 	mIgnoreScanResults = true;
 
-	Q_FOREVER {
+	Q_FOREVER
+	{
 		const QString command = "BSS " + QString::number(index++);
 		QString reply;
 

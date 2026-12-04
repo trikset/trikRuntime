@@ -79,7 +79,10 @@ public:
 	bool inEventDrivenMode() const;
 
 	/// Release thread initialization semaphore on thread initialization
-	void releaseThreadInitializationSemaphore() { mThreadInitializationSemaphore.release(1); }
+	void releaseThreadInitializationSemaphore()
+	{
+		mThreadInitializationSemaphore.release(1);
+	}
 
 Q_SIGNALS:
 	/// Signals that all threads have finished.
@@ -120,13 +123,13 @@ private:
 	bool mResetStarted = false;
 	QMutex mResetMutex;
 
-	ScriptEngineWorker * const mScriptWorker;  // Doesn't have ownership.
+	ScriptEngineWorker *const mScriptWorker; // Doesn't have ownership.
 	TrikScriptControlInterface &mScriptControl;
 	QString mScript;
 
 	const QString mMainThreadName = "main";
 
-	QSemaphore mThreadInitializationSemaphore { 1 };
+	QSemaphore mThreadInitializationSemaphore {1};
 };
 
 }

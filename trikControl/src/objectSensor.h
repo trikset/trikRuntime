@@ -22,7 +22,9 @@
 #include "objectSensorInterface.h"
 #include "dspSensorBase.h"
 
-namespace trikKernel { class Configurer; }
+namespace trikKernel {
+class Configurer;
+}
 
 namespace trikControl {
 
@@ -62,11 +64,10 @@ private:
 	DspSensorHelper m;
 	qreal mToleranceFactor = 1.0;
 
-	QVector<int> mReading{0, 0, 0};
-	QVector<int> mDetectParameters{0, 0, 0, 0, 0, 0};
+	QVector<int> mReading {0, 0, 0};
+	QVector<int> mDetectParameters {0, 0, 0, 0, 0, 0};
 	mutable QReadWriteLock mReadingLock;
 	mutable QReadWriteLock mDetectParametersLock;
 };
 
 }
-

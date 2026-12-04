@@ -21,7 +21,6 @@
 
 #include <trikKernel/timeVal.h>
 
-
 trikHal::trik::TrikIIOFile::TrikIIOFile(const QString &fileName, const QString &scanType)
 	: mFileName(fileName)
 {

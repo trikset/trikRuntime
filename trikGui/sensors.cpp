@@ -29,14 +29,19 @@
 
 using namespace trikGui;
 
-Sensors::Sensors(trikControl::BrickInterface &brick, const QStringList &ports, SensorType sensorType
-		, QQmlApplicationEngine *engine, QObject *parent)
-	: QAbstractListModel(parent), mBrick(brick), mEngine(engine), mInterval(100), mSensorType(sensorType) {
+Sensors::Sensors(trikControl::BrickInterface &brick, const QStringList &ports, SensorType sensorType,
+	QQmlApplicationEngine *engine, QObject *parent)
+	: QAbstractListModel(parent)
+	, mBrick(brick)
+	, mEngine(engine)
+	, mInterval(100)
+	, mSensorType(sensorType)
+{
 	mTimer.setInterval(mInterval);
 
 	int i = 0;
-	if (mSensorType == Sensors::SensorType::Gyroscope || mSensorType == Sensors::SensorType::Accelerometer ||
-		mSensorType == Sensors::SensorType::Camera) {
+	if (mSensorType == Sensors::SensorType::Gyroscope || mSensorType == Sensors::SensorType::Accelerometer
+		|| mSensorType == Sensors::SensorType::Camera) {
 #ifndef DESKTOP
 		AbstractIndicator *indicator = produceIndicator(QString(""), mSensorType);
 #else
@@ -67,9 +72,12 @@ Sensors::Sensors(trikControl::BrickInterface &brick, const QStringList &ports, S
 	mTimer.start();
 }
 
-Sensors::~Sensors() {}
+Sensors::~Sensors()
+{
+}
 
-AbstractIndicator *Sensors::produceIndicator(const QString &port, SensorType sensorType) {
+AbstractIndicator *Sensors::produceIndicator(const QString &port, SensorType sensorType)
+{
 	switch (sensorType) {
 	case SensorType::Sensors: {
 		return new SensorIndicator(port, *mBrick.sensor(port), this);
@@ -99,7 +107,8 @@ AbstractIndicator *Sensors::produceIndicator(const QString &port, SensorType sen
 	return nullptr;
 }
 
-AbstractIndicator *Sensors::produceIndicatorMock(const QString &port, SensorType sensorType) {
+AbstractIndicator *Sensors::produceIndicatorMock(const QString &port, SensorType sensorType)
+{
 	switch (sensorType) {
 	case SensorType::Sensors: {
 		SensorMock *sensorMock = new SensorMock(this);
@@ -133,20 +142,25 @@ AbstractIndicator *Sensors::produceIndicatorMock(const QString &port, SensorType
 	return nullptr;
 }
 
-int Sensors::rowCount(const QModelIndex &parent) const {
+int Sensors::rowCount(const QModelIndex &parent) const
+{
 	if (parent.isValid()) {
 		return -1;
 	}
 	return mIndicators.size();
 }
 
-QVariant Sensors::data(const QModelIndex &index, int role) const {
+QVariant Sensors::data(const QModelIndex &index, int role) const
+{
 	if (!index.isValid() || role != Qt::DisplayRole) {
 		return {};
 	}
 
-	const int index_row{static_cast<int>(index.row())};
+	const int index_row {static_cast<int>(index.row())};
 	return QVariant::fromValue(mIndicators[index_row]);
 }
 
-void Sensors::setQmlParent(QObject *parent) { setParent(parent); }
+void Sensors::setQmlParent(QObject *parent)
+{
+	setParent(parent);
+}
