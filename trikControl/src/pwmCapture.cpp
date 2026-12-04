@@ -27,17 +27,17 @@
 
 using namespace trikControl;
 
-PwmCapture::PwmCapture(const QString &port, const trikKernel::Configurer &configurer
-		, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+PwmCapture::PwmCapture(const QString &port, const trikKernel::Configurer &configurer,
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mFrequencyFile(hardwareAbstraction.createInputDeviceFile(configurer.attributeByPort(port, "frequencyFile")))
 	, mDutyFile(hardwareAbstraction.createInputDeviceFile(configurer.attributeByPort(port, "dutyFile")))
 	, mState("PWM Capture on " + port)
 {
-	QScopedPointer<trikHal::OutputDeviceFileInterface> captureFile
-	    (hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "captureFile")));
+	QScopedPointer<trikHal::OutputDeviceFileInterface> captureFile(
+		hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "captureFile")));
 	if (!captureFile->open()) {
-	    mState.fail();
-	    return;
+		mState.fail();
+		return;
 	}
 	captureFile->write(QString::number(1));
 

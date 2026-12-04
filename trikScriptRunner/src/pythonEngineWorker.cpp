@@ -28,22 +28,19 @@
 #include <PythonQt_QtAll.h>
 
 #if PY_VERSION_HEX >= 0x03080000
-#include <pyconfig.h>
-#if defined(__linux__)
-#include <dlfcn.h>
-#include <link.h>
-#include <cstring>
-#include <iostream>
-#include <string>
+#	include <pyconfig.h>
+#	if defined(__linux__)
+#		include <dlfcn.h>
+#		include <link.h>
+#		include <cstring>
+#		include <iostream>
+#		include <string>
 
 namespace {
-enum class LibraryLoadStatus {
-	NotFound = 0,
-	Loaded = 1,
-	NotLoaded = 2
-};
+enum class LibraryLoadStatus { NotFound = 0, Loaded = 1, NotLoaded = 2 };
 
-LibraryLoadStatus find_loaded_library(const std::string& libraryName) {
+LibraryLoadStatus find_loaded_library(const std::string &libraryName)
+{
 	struct CallbackData {
 		const std::string name;
 		LibraryLoadStatus status = LibraryLoadStatus::NotFound;
@@ -51,14 +48,14 @@ LibraryLoadStatus find_loaded_library(const std::string& libraryName) {
 
 	CallbackData data = {libraryName};
 
-	auto callback = [](dl_phdr_info* info, size_t, void* ptr) -> int {
-		auto* cbData = static_cast<CallbackData*>(ptr);
+	auto callback = [](dl_phdr_info *info, size_t, void *ptr) -> int {
+		auto *cbData = static_cast<CallbackData *>(ptr);
 		if (info->dlpi_name && std::strstr(info->dlpi_name, cbData->name.c_str())) {
 			if (!dlopen(info->dlpi_name, RTLD_GLOBAL | RTLD_NOLOAD | RTLD_LAZY)) {
-				const char* dlErr = dlerror();
-				std::cerr << "Library '" << cbData->name << "' found at "
-				<< info->dlpi_name << ", but not loaded. Reason: "
-				<< (dlErr ? dlErr : "Unknown error") << std::endl;
+				const char *dlErr = dlerror();
+				std::cerr << "Library '" << cbData->name << "' found at " << info->dlpi_name
+					  << ", but not loaded. Reason: " << (dlErr ? dlErr : "Unknown error")
+					  << std::endl;
 				cbData->status = LibraryLoadStatus::NotLoaded;
 				return static_cast<int>(LibraryLoadStatus::NotLoaded);
 			}
@@ -75,45 +72,45 @@ LibraryLoadStatus find_loaded_library(const std::string& libraryName) {
 }
 }
 
+#	endif
 #endif
-#endif
-void PythonQt_init_PyTrikControl(PyObject* module);
+void PythonQt_init_PyTrikControl(PyObject *module);
 
 #ifdef ENGINES_INIT_INTERNAL_TYPES
-void PythonQt_init_PyTrikControlInternal(PyObject* module);
+void PythonQt_init_PyTrikControlInternal(PyObject *module);
 #endif
 using namespace trikScriptRunner;
 
 QAtomicInt PythonEngineWorker::initCounter = 0;
 
-static int quitFromPython(void*) {
+static int quitFromPython(void *)
+{
 	PyErr_SetInterrupt();
 	return 0;
 }
 
-static void abortPythonInterpreter() {
-	if(!Py_IsInitialized()) {
+static void abortPythonInterpreter()
+{
+	if (!Py_IsInitialized()) {
 		return;
 	}
-// 1. Ideally, `Py_AddPendingCall` does not require `GIL` and `PythonQtGILScope _`.
+	// 1. Ideally, `Py_AddPendingCall` does not require `GIL` and `PythonQtGILScope _`.
 	Py_AddPendingCall(&quitFromPython, nullptr);
 #if PY_VERSION_HEX >= 0x03090000 && PY_VERSION_HEX < 0x030D0000
-// 2. When interpreting bytecode in the main loop, some of the bytecode instructions
-// call a handler function to check for pending events added using Py_AddPendingCall.
-// However, starting with Python3.9, for some reason, the handler function checks
-// that the task was queued from the main thread: https://github.com/python/cpython/issues/95820.
-// This issue can be resolved by using _PyEval_AddPendingCall,
-// which is part of the public API but is not stable, to correctly queue a task from another thread.
-// A workaround is to capture and release the GIL, as the handler function is called not only when the
-// flags are changed after calling Py_AddPendingCall, but also when trying to capture the GIL from another thread
+	// 2. When interpreting bytecode in the main loop, some of the bytecode instructions
+	// call a handler function to check for pending events added using Py_AddPendingCall.
+	// However, starting with Python3.9, for some reason, the handler function checks
+	// that the task was queued from the main thread: https://github.com/python/cpython/issues/95820.
+	// This issue can be resolved by using _PyEval_AddPendingCall,
+	// which is part of the public API but is not stable, to correctly queue a task from another thread.
+	// A workaround is to capture and release the GIL, as the handler function is called not only when the
+	// flags are changed after calling Py_AddPendingCall, but also when trying to capture the GIL from another thread
 	PythonQtGILScope _;
 #endif
 }
 
-PythonEngineWorker::PythonEngineWorker(trikControl::BrickInterface *brick
-		, trikNetwork::MailboxInterface * const mailbox
-		, TrikScriptControlInterface *scriptControl
-		)
+PythonEngineWorker::PythonEngineWorker(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *const mailbox,
+	TrikScriptControlInterface *scriptControl)
 	: mBrick(brick)
 	, mScriptExecutionControl(scriptControl)
 	, mMailbox(mailbox)
@@ -124,7 +121,7 @@ PythonEngineWorker::PythonEngineWorker(trikControl::BrickInterface *brick
 
 PythonEngineWorker::~PythonEngineWorker()
 {
-	if(thread() != QThread::currentThread()) {
+	if (thread() != QThread::currentThread()) {
 		QLOG_FATAL() << "~PythonEngineWorker threading issue";
 	}
 
@@ -145,7 +142,7 @@ PythonEngineWorker::~PythonEngineWorker()
 
 	if (--initCounter == 0) {
 #if PY_MAJOR_VERSION != 3
-#error "Unsupported PYTHON version"
+#	error "Unsupported PYTHON version"
 #endif
 		if (Py_IsInitialized()) {
 #if PY_MINOR_VERSION < 6
@@ -163,21 +160,21 @@ PythonEngineWorker::~PythonEngineWorker()
 }
 
 #if PY_VERSION_HEX >= 0x03080000
-static void check_pystatus(PyStatus status, const char* errorMessage) {
+static void check_pystatus(PyStatus status, const char *errorMessage)
+{
 	if (PyStatus_Exception(status)) {
 		qFatal("%s", errorMessage);
 	}
 }
 
-void PythonEngineWorker::initializePython(const QString& path)
+void PythonEngineWorker::initializePython(const QString &path)
 {
 	PyPreConfig pyPreconfig;
 	// NB! Py_DecodeLocale requires a pre-initialized Python engine
 	PyPreConfig_InitPythonConfig(&pyPreconfig);
 	pyPreconfig.utf8_mode = 1;
 
-	check_pystatus(Py_PreInitialize(&pyPreconfig),
-		"Failed to pre-initialize the Python engine");
+	check_pystatus(Py_PreInitialize(&pyPreconfig), "Failed to pre-initialize the Python engine");
 
 	PyConfig config;
 	PyConfig_InitPythonConfig(&config);
@@ -186,14 +183,14 @@ void PythonEngineWorker::initializePython(const QString& path)
 	const auto &separator = QDir::listSeparator();
 	auto &&pathList = path.split(separator);
 
-	for (auto &&path: pathList) {
+	for (auto &&path : pathList) {
 		auto *wchar_path = Py_DecodeLocale(path.toStdString().data(), nullptr);
 		status = PyWideStringList_Append(&config.module_search_paths, wchar_path);
 		PyMem_RawFree(wchar_path);
 		check_pystatus(status, "Failed to set TRIK_PYTHONPATH");
 	}
 
-	config.module_search_paths_set  = 1;
+	config.module_search_paths_set = 1;
 
 	auto *programName = Py_DecodeLocale("trikPythonRuntime", nullptr);
 	status = PyConfig_SetString(&config, &config.program_name, programName);
@@ -223,7 +220,7 @@ void PythonEngineWorker::initializePython(const QString& path)
 	check_pystatus(status, "Failed to initialize the Python engine");
 }
 #else
-void PythonEngineWorker::initializePython(const QString& path)
+void PythonEngineWorker::initializePython(const QString &path)
 {
 	/// TODO: Must point to local .zip file
 	auto *wchar_path = Py_DecodeLocale(path.toStdString().data(), nullptr);
@@ -243,8 +240,8 @@ void PythonEngineWorker::initializePython(const QString& path)
 	Py_IsolatedFlag = 1;
 	Py_BytesWarningFlag = 3;
 	Py_DontWriteBytecodeFlag = 1;
-//		Py_NoSiteFlag = 1;
-//		Py_NoUserSiteDirectory = 1;
+	//		Py_NoSiteFlag = 1;
+	//		Py_NoUserSiteDirectory = 1;
 }
 #endif
 
@@ -263,8 +260,9 @@ void PythonEngineWorker::init()
 		QLOG_INFO() << "Built with python:" << PY_VERSION << QString::number(PY_VERSION_HEX, 16);
 		QLOG_INFO() << "Running with python:" << Py_GetVersion();
 		if (strncmp(PY_VERSION, Py_GetVersion(), 4) != 0) {
-			auto const &e = QString("Incompatible Python runtime detected. Expecting version %1, but found %2")
-							.arg(PY_VERSION, Py_GetVersion());
+			auto const &e =
+				QString("Incompatible Python runtime detected. Expecting version %1, but found %2")
+					.arg(PY_VERSION, Py_GetVersion());
 			throw trikKernel::InternalErrorException(e);
 		}
 		constexpr auto varName = "TRIK_PYTHONPATH";
@@ -278,58 +276,61 @@ void PythonEngineWorker::init()
 		}
 		initializePython(path);
 #if PY_MAJOR_VERSION != 3
-#error "Unsupported PYTHON version"
+#	error "Unsupported PYTHON version"
 #else
-#if PY_MINOR_VERSION < 6
+#	if PY_MINOR_VERSION < 6
 		Py_Initialize();
-#else
+#	else
 		Py_InitializeEx(true); // Initialize handlers, because we need PyErr_SetInterrupt()
-#endif
+#	endif
 
-#if PY_MINOR_VERSION < 7
+#	if PY_MINOR_VERSION < 7
 		PyEval_InitThreads();
-#endif
+#	endif
 #endif
 		constexpr auto extractVersionCommand = "(sys.version_info.major,sys.version_info.minor)";
 		PythonQtObjectPtr dict;
 		dict.setNewRef(PyDict_New());
 		PyMapping_SetItemString(dict.object(), "sys", PyImport_ImportModule("sys"));
 		PythonQtObjectPtr ver;
-		ver.setNewRef(PyRun_StringFlags(extractVersionCommand, Py_eval_input, dict.object(), dict.object(), nullptr));
+		ver.setNewRef(
+			PyRun_StringFlags(extractVersionCommand, Py_eval_input, dict.object(), dict.object(), nullptr));
 		if (ver) {
 			auto major = PyLong_AsLong(PyTuple_GetItem(ver, 0));
 			auto minor = PyLong_AsLong(PyTuple_GetItem(ver, 1));
 			if (major != PY_MAJOR_VERSION || minor != PY_MINOR_VERSION) {
-				auto const &e = QString("Incompatible Python library detected. Expecting version %1, but found %2.%3")
-								.arg(PY_VERSION).arg(major).arg(minor);
+				auto const &e = QString(
+					"Incompatible Python library detected. Expecting version %1, but found %2.%3")
+				                        .arg(PY_VERSION)
+				                        .arg(major)
+				                        .arg(minor);
 				throw trikKernel::InternalErrorException(e);
 			}
 		} else {
-			auto e = QString("Failed to extract Python version from provided library, check %1").arg(varName);
+			auto e = QString("Failed to extract Python version from provided library, check %1")
+			                 .arg(varName);
 			QLOG_FATAL() << e;
 			throw trikKernel::InternalErrorException(e);
 		}
 	}
 	if (!mPyInterpreter) {
-//		mPyInterpreter = Py_NewInterpreter();
+		//		mPyInterpreter = Py_NewInterpreter();
 	}
 
 	if (!PythonQt::self()) {
 		PythonQt::setEnableThreadSupport(true);
 		PythonQtGILScope _;
-		PythonQt::init(PythonQt::RedirectStdOut
-				   | PythonQt::PythonAlreadyInitialized, "TRIK_PQT");
+		PythonQt::init(PythonQt::RedirectStdOut | PythonQt::PythonAlreadyInitialized, "TRIK_PQT");
 		connect(PythonQt::self(), &PythonQt::pythonStdErr, this, &PythonEngineWorker::updateErrorMessage);
-		connect(PythonQt::self(), &PythonQt::pythonStdOut, this, [this](const QString& str){
-			QTimer::singleShot(0, this, [this, str](){ Q_EMIT this->textInStdOut(str);});
+		connect(PythonQt::self(), &PythonQt::pythonStdOut, this, [this](const QString &str) {
+			QTimer::singleShot(0, this, [this, str]() { Q_EMIT this->textInStdOut(str); });
 			mScriptExecutionControl->wait(0);
 		});
-		PythonQtRegisterListTemplateConverter(QVector, uint8_t)
-		PythonQt_QtAll::init();
+		PythonQtRegisterListTemplateConverter(QVector, uint8_t) PythonQt_QtAll::init();
 		PythonQt_init_PyTrikControl(mMainContext);
-		#ifdef ENGINES_INIT_INTERNAL_TYPES
-			PythonQt_init_PyTrikControlInternal(mMainContext);
-		#endif
+#ifdef ENGINES_INIT_INTERNAL_TYPES
+		PythonQt_init_PyTrikControlInternal(mMainContext);
+#endif
 	}
 	if (!mMainContext) {
 		mMainContext = PythonQt::self()->getMainModule();
@@ -364,8 +365,6 @@ void PythonEngineWorker::releaseContext()
 				"[delattr(sys.modules[__name__], x) for x in dir() if x[0] != '_' and x != 'sys'];"
 				"from gc import collect as gc_collect;"
 				"gc_collect();");
-
-
 }
 
 bool PythonEngineWorker::importTrikPy()
@@ -391,8 +390,8 @@ void PythonEngineWorker::addSearchModuleDirectory(const QDir &path)
 	if (path.path().indexOf("'") != -1)
 		return;
 
-	mMainContext.evalScript("import sys; (lambda x: sys.path.append(x) if not x in sys.path else None)('"
-							+ path.path() + "')");
+	mMainContext.evalScript(
+		"import sys; (lambda x: sys.path.append(x) if not x in sys.path else None)('" + path.path() + "')");
 }
 
 bool PythonEngineWorker::initTrik()
@@ -466,12 +465,12 @@ QStringList PythonEngineWorker::knownNames() const
 {
 	QSet<QString> result = {"brick", "script", "threading"};
 	TrikScriptRunnerInterface::Helper::collectMethodNames(result, &trikControl::BrickInterface::staticMetaObject);
-/// TODO:	TrikScriptRunnerInterface::Helper::collectMethodNames(result, mScriptControl.metaObject());
+	/// TODO:	TrikScriptRunnerInterface::Helper::collectMethodNames(result, mScriptControl.metaObject());
 	if (mMailbox) {
 		result.insert("mailbox");
 		TrikScriptRunnerInterface::Helper::collectMethodNames(result, mMailbox->metaObject());
 	}
-/// TODO:	TrikScriptRunnerInterface::Helper::collectMethodNames(result, mThreading.metaObject());
+	/// TODO:	TrikScriptRunnerInterface::Helper::collectMethodNames(result, mThreading.metaObject());
 	return result.values();
 }
 
@@ -490,7 +489,7 @@ void PythonEngineWorker::run(const QString &script, const QFileInfo &scriptFile)
 {
 	QMutexLocker locker(&mScriptStateMutex);
 	mState = starting;
-	QMetaObject::invokeMethod(this, [this, script, scriptFile](){this->doRun(script, scriptFile);});
+	QMetaObject::invokeMethod(this, [this, script, scriptFile]() { this->doRun(script, scriptFile); });
 }
 
 void PythonEngineWorker::doRun(const QString &script, const QFileInfo &scriptFile)
@@ -503,7 +502,7 @@ void PythonEngineWorker::doRun(const QString &script, const QFileInfo &scriptFil
 	auto ok = recreateContext();
 	QCoreApplication::processEvents();
 	if (!ok) {
-		Q_EMIT completed(mErrorMessage,0);
+		Q_EMIT completed(mErrorMessage, 0);
 		return;
 	}
 
@@ -535,7 +534,7 @@ void PythonEngineWorker::doRun(const QString &script, const QFileInfo &scriptFil
 void PythonEngineWorker::runDirect(const QString &command)
 {
 	QMutexLocker locker(&mScriptStateMutex);
-	QMetaObject::invokeMethod(this, [this, &command](){doRunDirect(command);});
+	QMetaObject::invokeMethod(this, [this, &command]() { doRunDirect(command); });
 }
 
 void PythonEngineWorker::doRunDirect(const QString &command)

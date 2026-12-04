@@ -24,11 +24,9 @@
 
 using namespace trikScriptRunner;
 
-TrikPythonRunner::TrikPythonRunner(trikControl::BrickInterface *brick
-								   , trikNetwork::MailboxInterface * const mailbox
-								   , TrikScriptControlInterface *scriptControl
-								   )
-	:	mScriptEngineWorker(new PythonEngineWorker(brick, mailbox, scriptControl))
+TrikPythonRunner::TrikPythonRunner(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *const mailbox,
+	TrikScriptControlInterface *scriptControl)
+	: mScriptEngineWorker(new PythonEngineWorker(brick, mailbox, scriptControl))
 {
 	mWorkerThread = new QThread(this);
 	mScriptEngineWorker->moveToThread(mWorkerThread);
@@ -37,8 +35,8 @@ TrikPythonRunner::TrikPythonRunner(trikControl::BrickInterface *brick
 	connect(mScriptEngineWorker, &PythonEngineWorker::textInStdOut, this, &TrikPythonRunner::textInStdOut);
 	connect(mScriptEngineWorker, &PythonEngineWorker::completed, this, &TrikPythonRunner::completed);
 	connect(mScriptEngineWorker, &PythonEngineWorker::startedScript, this, &TrikPythonRunner::startedScript);
-	connect(mScriptEngineWorker, &PythonEngineWorker::startedDirectScript
-			, this, &TrikPythonRunner::startedDirectScript);
+	connect(mScriptEngineWorker, &PythonEngineWorker::startedDirectScript, this,
+		&TrikPythonRunner::startedDirectScript);
 
 	QLOG_INFO() << "Starting TrikPythonRunner worker thread" << &mWorkerThread;
 	mWorkerThread->setObjectName(mScriptEngineWorker->metaObject()->className());
@@ -58,8 +56,8 @@ TrikPythonRunner::~TrikPythonRunner()
 	// in the main thread event loop in the internal processEvents call.
 	// See commit message for details
 	if (auto *dispatcher = QAbstractEventDispatcher::instance(mWorkerThread)) {
-		connect(dispatcher, &QAbstractEventDispatcher::aboutToBlock
-			, dispatcher, &QAbstractEventDispatcher::interrupt);
+		connect(dispatcher, &QAbstractEventDispatcher::aboutToBlock, dispatcher,
+			&QAbstractEventDispatcher::interrupt);
 	}
 
 	// We need an event loop to process pending calls from dying thread to the current
@@ -69,10 +67,10 @@ TrikPythonRunner::~TrikPythonRunner()
 	constexpr auto POLITE_TIMEOUT = 100;
 	if (!mWorkerThread->wait(POLITE_TIMEOUT)) {
 		QLOG_WARN() << "Python thread failed to exit gracefully in" << POLITE_TIMEOUT
-					 << "ms, re-trying with 3x timeout";
-		if (!mWorkerThread->wait(3*POLITE_TIMEOUT)) {
+			    << "ms, re-trying with 3x timeout";
+		if (!mWorkerThread->wait(3 * POLITE_TIMEOUT)) {
 			QLOG_ERROR() << "Python thread failed to exit gracefully in 3x timeout,"
-						 << " next attempt is unlimited timeout and may hang";
+				     << " next attempt is unlimited timeout and may hang";
 			mWorkerThread->wait();
 		} else {
 			QLOG_INFO() << "Python thread succeeded to shutdown with 3x timeout";
@@ -94,7 +92,7 @@ void TrikPythonRunner::registerUserFunction(const QString &name, QScriptEngine::
 	throw std::logic_error("Not implemented");
 }
 
-void TrikPythonRunner::addCustomEngineInitStep(const std::function<void (QScriptEngine *)> &step)
+void TrikPythonRunner::addCustomEngineInitStep(const std::function<void(QScriptEngine *)> &step)
 {
 	Q_UNUSED(step)
 	throw std::logic_error("Not implemented");
@@ -107,8 +105,8 @@ void TrikPythonRunner::brickBeep()
 
 void TrikPythonRunner::setWorkingDirectory(const QString &workingDir)
 {
-	QMetaObject::invokeMethod(mScriptEngineWorker, [this, workingDir](){
-		mScriptEngineWorker->setWorkingDirectory(workingDir);});
+	QMetaObject::invokeMethod(mScriptEngineWorker,
+		[this, workingDir]() { mScriptEngineWorker->setWorkingDirectory(workingDir); });
 }
 
 void TrikPythonRunner::runDirectCommand(const QString &command)

@@ -25,10 +25,8 @@ using namespace trikControl;
 ColorSensor::ColorSensor(const QString &port, const trikKernel::Configurer &configurer)
 	: m("Color Sensor on " + port, configurer, port, trikDsp::Algorithm::Mxn)
 {
-	mM = ConfigurerHelper::configureChildInt(
-				       configurer, m.state(), port, "colorSensor", "m");
-	mN = ConfigurerHelper::configureChildInt(
-				       configurer, m.state(), port, "colorSensor", "n");
+	mM = ConfigurerHelper::configureChildInt(configurer, m.state(), port, "colorSensor", "m");
+	mN = ConfigurerHelper::configureChildInt(configurer, m.state(), port, "colorSensor", "n");
 
 	// The DSP firmware supports at most a 3x3 grid (COLORS_WIDTHM_MAX /
 	// COLORS_HEIGHTN_MAX), so anything larger can never be filled.
@@ -71,8 +69,7 @@ void ColorSensor::init(bool showOnDisplay)
 QVector<int> ColorSensor::read(int mIdx, int nIdx)
 {
 	QReadLocker locker(&mReadingLock);
-	if (mReading.isEmpty() || mIdx <= 0 || nIdx <= 0
-	    || mIdx > mReading.size() || nIdx > mReading[0].size()) {
+	if (mReading.isEmpty() || mIdx <= 0 || nIdx <= 0 || mIdx > mReading.size() || nIdx > mReading[0].size()) {
 		QLOG_WARN() << QString("Incorrect parameters for read: m = %1, n = %2").arg(mIdx).arg(nIdx);
 		return {-1, -1, -1};
 	}
@@ -95,11 +92,7 @@ void ColorSensor::onResult(const trikDsp::OutArgs &result)
 		const auto row = i / mN;
 		const auto col = i % mN;
 		const auto c = result.colors[i];
-		mReading[row][col] = {
-			static_cast<int>((c >> 16) & 0xFF),
-			static_cast<int>((c >> 8) & 0xFF),
-			static_cast<int>(c & 0xFF)
-		};
+		mReading[row][col] = {static_cast<int>((c >> 16) & 0xFF), static_cast<int>((c >> 8) & 0xFF),
+			static_cast<int>(c & 0xFF)};
 	}
 }
-

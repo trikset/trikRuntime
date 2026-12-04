@@ -21,10 +21,8 @@
 
 using namespace trikScriptRunner;
 
-TrikCppRunner::TrikCppRunner(trikControl::BrickInterface *brick
-		, trikNetwork::MailboxInterface *mailbox
-		, TrikScriptControlInterface *scriptControl
-		)
+TrikCppRunner::TrikCppRunner(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *mailbox,
+	TrikScriptControlInterface *scriptControl)
 	: mWorker(new CppEngineWorker(brick, mailbox, scriptControl))
 {
 	mWorker->moveToThread(&mWorkerThread);
@@ -32,7 +30,7 @@ TrikCppRunner::TrikCppRunner(trikControl::BrickInterface *brick
 	connect(&mWorkerThread, &QThread::finished, mWorker, &QObject::deleteLater);
 
 	connect(mWorker, &CppEngineWorker::startedScript, this, &TrikCppRunner::onStartedScript);
-	connect(mWorker, &CppEngineWorker::completed,     this, &TrikCppRunner::onCompleted);
+	connect(mWorker, &CppEngineWorker::completed, this, &TrikCppRunner::onCompleted);
 
 	QLOG_INFO() << "Starting TrikCppRunner worker thread" << &mWorkerThread;
 	mWorkerThread.setObjectName("CppEngineWorker");
@@ -53,7 +51,7 @@ TrikCppRunner::~TrikCppRunner()
 	constexpr auto kPoliteTimeout = 100;
 	if (!mWorkerThread.wait(kPoliteTimeout)) {
 		QLOG_WARN() << "C++ runner thread failed to exit gracefully in" << kPoliteTimeout
-				<< "ms, re-trying with 3x timeout";
+			    << "ms, re-trying with 3x timeout";
 		if (!mWorkerThread.wait(3 * kPoliteTimeout)) {
 			QLOG_ERROR() << "C++ runner thread failed to exit gracefully, waiting indefinitely";
 			mWorkerThread.wait();

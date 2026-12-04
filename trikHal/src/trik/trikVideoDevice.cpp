@@ -22,11 +22,9 @@
 
 using namespace trikHal::trik;
 
-TrikVideoDevice::TrikVideoDevice(const QString &devicePath,
-                                 uint32_t width, uint32_t height, uint32_t fourcc,
-                                 uint32_t bufferCount, bool isWebcam)
-	: trikHal::VideoDeviceFileBase(devicePath, width, height, fourcc,
-	                               bufferCount, isWebcam)
+TrikVideoDevice::TrikVideoDevice(const QString &devicePath, uint32_t width, uint32_t height, uint32_t fourcc,
+	uint32_t bufferCount, bool isWebcam)
+	: trikHal::VideoDeviceFileBase(devicePath, width, height, fourcc, bufferCount, isWebcam)
 {
 }
 
@@ -52,7 +50,7 @@ bool TrikVideoDevice::setFormat()
 		if (fdesc.pixelformat == mActualFourcc) {
 			if (fdesc.flags & V4L2_FMT_FLAG_EMULATED) {
 				QLOG_WARN() << "TrikVideoDevice:" << mPath
-				            << "format is emulated, performance will be degraded";
+					    << "format is emulated, performance will be degraded";
 			}
 			break;
 		}

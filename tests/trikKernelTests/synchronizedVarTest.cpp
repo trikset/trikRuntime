@@ -21,8 +21,7 @@
 using namespace tests;
 using namespace trikKernel;
 
-struct Point
-{
+struct Point {
 	int x;
 	int y;
 };
@@ -48,7 +47,7 @@ TEST_F(SynchronizedVarTest, listTest)
 	SynchronizedVar<QList<Point>> list;
 	EXPECT_TRUE(list.get().isEmpty());
 
-	const Point point{10, 10};
+	const Point point {10, 10};
 	list->append(point);
 
 	EXPECT_TRUE(list.get().isEmpty());

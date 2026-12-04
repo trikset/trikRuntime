@@ -22,10 +22,8 @@
 
 using namespace trikScriptRunner;
 
-CppEngineWorker::CppEngineWorker(trikControl::BrickInterface *brick
-		, trikNetwork::MailboxInterface *mailbox
-		, TrikScriptControlInterface *scriptControl
-		)
+CppEngineWorker::CppEngineWorker(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *mailbox,
+	TrikScriptControlInterface *scriptControl)
 	: mBrick(brick)
 	, mMailbox(mailbox)
 	, mScriptControl(scriptControl)
@@ -51,9 +49,8 @@ void CppEngineWorker::run(const QString &fileName, int scriptId)
 	// Increment and capture the new runId. Any doRun queued earlier now has a stale id.
 	const int runId = mCurrentRunId.fetch_add(1, std::memory_order_relaxed) + 1;
 
-	QMetaObject::invokeMethod(this, [this, fileName, scriptId, runId]() {
-		doRun(fileName, scriptId, runId);
-	}, Qt::QueuedConnection);
+	QMetaObject::invokeMethod(this, [this, fileName, scriptId, runId]() { doRun(fileName, scriptId, runId); },
+		Qt::QueuedConnection);
 }
 
 void CppEngineWorker::doRun(const QString &fileName, int scriptId, int runId)
@@ -75,11 +72,10 @@ void CppEngineWorker::doRun(const QString &fileName, int scriptId, int runId)
 		return;
 	}
 
-	auto factory = reinterpret_cast<TrikCppProgramFactory>(
-			lib.resolve(TRIK_CPP_PROGRAM_FACTORY_SYMBOL));
+	auto factory = reinterpret_cast<TrikCppProgramFactory>(lib.resolve(TRIK_CPP_PROGRAM_FACTORY_SYMBOL));
 	if (!factory) {
-		const QString error = tr("Symbol '%1' not found in '%2'")
-				.arg(TRIK_CPP_PROGRAM_FACTORY_SYMBOL, fileName);
+		const QString error =
+			tr("Symbol '%1' not found in '%2'").arg(TRIK_CPP_PROGRAM_FACTORY_SYMBOL, fileName);
 		QLOG_ERROR() << error;
 		lib.unload();
 		Q_EMIT completed(error, scriptId);
@@ -88,8 +84,8 @@ void CppEngineWorker::doRun(const QString &fileName, int scriptId, int runId)
 
 	std::unique_ptr<TrikCppProgram> program(factory(mBrick, mMailbox, mScriptControl));
 	if (!program) {
-		const QString error = tr("Factory '%1' returned nullptr in '%2'")
-				.arg(TRIK_CPP_PROGRAM_FACTORY_SYMBOL, fileName);
+		const QString error =
+			tr("Factory '%1' returned nullptr in '%2'").arg(TRIK_CPP_PROGRAM_FACTORY_SYMBOL, fileName);
 		QLOG_ERROR() << error;
 		lib.unload();
 		Q_EMIT completed(error, scriptId);

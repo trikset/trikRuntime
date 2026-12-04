@@ -37,8 +37,7 @@ public:
 	/// Constructor. Creates FIFO device programmatically by file name.
 	/// @param fileName - name of a FIFO file.
 	/// @param hardwareAbstraction - interface to underlying hardware or operating system capabilities of a robot.
-	FifoWorker(const QString &fileName
-			   , const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
+	FifoWorker(const QString &fileName, const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 	~FifoWorker() override;
 
 	Status status() const override;

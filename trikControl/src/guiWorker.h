@@ -22,11 +22,11 @@
 #include <QtGui/QFontMetrics>
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-	#include <QtGui/QWidget>
-	#include <QtGui/QLabel>
+#	include <QtGui/QWidget>
+#	include <QtGui/QLabel>
 #else
-	#include <QtWidgets/QWidget>
-	#include <QtWidgets/QLabel>
+#	include <QtWidgets/QWidget>
+#	include <QtWidgets/QLabel>
 #endif
 
 #include "graphicsWidget.h"

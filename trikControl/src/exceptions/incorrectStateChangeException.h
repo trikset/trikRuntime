@@ -24,16 +24,17 @@ namespace trikControl {
 
 /// Exception for incorrect device state change, for example, from "off" to "stopping".
 class IncorrectStateChangeException // clazy:exclude=copyable-polymorphic
-		: public trikKernel::TrikRuntimeException
+	: public trikKernel::TrikRuntimeException
 {
 public:
 	/// Constructor.
 	/// @param deviceName - name of the device.
 	/// @param from - status from which we tried to change.
 	/// @param to - status to which we tried to change.
-	IncorrectStateChangeException(const QString &deviceName, DeviceInterface::Status from, DeviceInterface::Status to)
+	IncorrectStateChangeException(const QString &deviceName, DeviceInterface::Status from,
+		DeviceInterface::Status to)
 		: trikKernel::TrikRuntimeException(QString("%1: incorrect device state change from \"%2\" to \"%3\"")
-					.arg(deviceName, statusToString(from), statusToString(to)))
+				  .arg(deviceName, statusToString(from), statusToString(to)))
 	{
 	}
 
@@ -42,13 +43,14 @@ public:
 	/// @param from - status from which we tried to change.
 	IncorrectStateChangeException(const QString &deviceName, DeviceInterface::Status from)
 		: trikKernel::TrikRuntimeException(QString("%1 : incorrect attempt to reset failure from \"%2\"")
-										   .arg(deviceName, statusToString(from)))
+				  .arg(deviceName, statusToString(from)))
 	{
 	}
 
 private:
 	/// Helper method to convert status enum value to string.
-	static QString statusToString(DeviceInterface::Status status) {
+	static QString statusToString(DeviceInterface::Status status)
+	{
 		switch (status) {
 		case DeviceInterface::Status::permanentFailure:
 			return "permanent failure";

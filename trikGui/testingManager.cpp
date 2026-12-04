@@ -19,10 +19,14 @@
 using namespace trikGui;
 using trikControl::MotorInterface;
 TestingManager::TestingManager(Controller &controller, QQmlApplicationEngine *engine, QObject *parent)
-	: QObject(parent), mController(controller), mEngine(engine) {
+	: QObject(parent)
+	, mController(controller)
+	, mEngine(engine)
+{
 }
 
-void TestingManager::createSensors(SensorType type) {
+void TestingManager::createSensors(SensorType type)
+{
 	QStringList ports;
 	switch (static_cast<Sensors::SensorType>(type)) {
 	case Sensors::SensorType::Sensors:
@@ -47,7 +51,8 @@ void TestingManager::createSensors(SensorType type) {
 	mEngine->rootContext()->setContextProperty("Sensors", sensors);
 }
 
-void TestingManager::createMotors(MotorType type) {
+void TestingManager::createMotors(MotorType type)
+{
 	QStringList ports;
 	switch (static_cast<Motors::MotorType>(type)) {
 	case Motors::MotorType::PowerMotor:
@@ -65,8 +70,12 @@ void TestingManager::createMotors(MotorType type) {
 	mEngine->rootContext()->setContextProperty("MotorsManager", motors);
 }
 
-void TestingManager::setQmlParent(QObject *parent) {
+void TestingManager::setQmlParent(QObject *parent)
+{
 	setParent(parent);
 }
 
-bool TestingManager::checkPwmCapture() { return mController.brick().pwmCapturePorts().length() != 0; }
+bool TestingManager::checkPwmCapture()
+{
+	return mController.brick().pwmCapturePorts().length() != 0;
+}

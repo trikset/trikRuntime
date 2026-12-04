@@ -25,7 +25,7 @@ namespace trikControl {
 class GuiWorker;
 
 /// Implementation of display interface for real robot.
-class /* TRIKCONTROL_EXPORT for ScriptRunner/PythonQt */ TRIKCONTROL_EXPORT  Display : public InternalDisplayInterface
+class /* TRIKCONTROL_EXPORT for ScriptRunner/PythonQt */ TRIKCONTROL_EXPORT Display : public InternalDisplayInterface
 {
 	Q_OBJECT
 
@@ -64,7 +64,7 @@ public Q_SLOTS:
 
 private:
 	const QString mMediaPath;
-	GuiWorker *mGuiWorker;  // Has ownership.
+	GuiWorker *mGuiWorker; // Has ownership.
 };
 
 }

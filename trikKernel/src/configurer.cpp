@@ -29,11 +29,12 @@ Configurer::Configurer(const QString &systemConfigFileName, const QString &model
 	const QDomElement systemConfig = trikKernel::FileUtils::readXmlFile(systemConfigFileName);
 	const QDomElement modelConfig = trikKernel::FileUtils::readXmlFile(modelConfigFileName);
 
-	auto parseSection = [&systemConfig](const QString &sectionName
-			, const std::function<void(const QDomElement &)> &action) {
+	auto parseSection = [&systemConfig](const QString &sectionName,
+				    const std::function<void(const QDomElement &)> &action) {
 		const QDomNodeList section = systemConfig.elementsByTagName(sectionName);
 		if (section.size() != 1) {
-			throw MalformedConfigException("'" + sectionName + "' element shall appear exactly once in config");
+			throw MalformedConfigException(
+				"'" + sectionName + "' element shall appear exactly once in config");
 		}
 
 		action(section.at(0).toElement());
@@ -60,14 +61,12 @@ Configurer::Configurer(const QString &systemConfigFileName, const QString &model
 QString Configurer::attributeByDevice(const QString &deviceClass, const QString &attributeName) const
 {
 	if (mAdditionalModelConfiguration.contains(deviceClass)
-			&& mAdditionalModelConfiguration[deviceClass].attributes.contains(attributeName))
-	{
+		&& mAdditionalModelConfiguration[deviceClass].attributes.contains(attributeName)) {
 		return mAdditionalModelConfiguration[deviceClass].attributes[attributeName];
 	}
 
 	if (mAdditionalConfiguration.contains(deviceClass)
-			&& mAdditionalConfiguration[deviceClass].attributes.contains(attributeName))
-	{
+		&& mAdditionalConfiguration[deviceClass].attributes.contains(attributeName)) {
 		return mAdditionalConfiguration[deviceClass].attributes[attributeName];
 	}
 
@@ -76,19 +75,19 @@ QString Configurer::attributeByDevice(const QString &deviceClass, const QString 
 	}
 
 	throw MalformedConfigException(
-				QString("Unknown attribute '%1' of device '%2'").arg(attributeName, deviceClass));
+		QString("Unknown attribute '%1' of device '%2'").arg(attributeName, deviceClass));
 }
 
 QString Configurer::getDefaultOrException(QString *defaultValue, const QString &error) const
 {
-	if (defaultValue){
+	if (defaultValue) {
 		return *defaultValue;
 	}
 	throw MalformedConfigException(error);
 }
 
-QString Configurer::attribute(const QString &port, const QString &deviceType,
-					const QString &attributeName, QString *defaultValue) const
+QString Configurer::attribute(const QString &port, const QString &deviceType, const QString &attributeName,
+	QString *defaultValue) const
 {
 	if (mDeviceTypes.contains(deviceType)) {
 		if (mDeviceTypes[deviceType].attributes.contains(attributeName)) {
@@ -109,13 +108,14 @@ QString Configurer::attribute(const QString &port, const QString &deviceType,
 			}
 
 			if (!device.portSpecificAttributes.contains(port)) {
-				return getDefaultOrException(defaultValue, QString("Device type '%1' is not allowed on port %2.")
-						.arg(deviceType, port));
+				return getDefaultOrException(defaultValue,
+					QString("Device type '%1' is not allowed on port %2.").arg(deviceType, port));
 			}
 		} else {
 			return getDefaultOrException(defaultValue,
-					QString("Device type '%1' has device class '%2' which is not listed in 'deviceClasses' section.")
-							.arg(deviceType, deviceClass));
+				QString("Device type '%1' has device class '%2' which is not listed in 'deviceClasses' "
+			                "section.")
+					.arg(deviceType, deviceClass));
 		}
 	}
 
@@ -132,12 +132,12 @@ QString Configurer::attribute(const QString &port, const QString &deviceType,
 		}
 	}
 
-	return getDefaultOrException(defaultValue, QString("Unknown attribute '%1' of device '%2' on port '%3'")
-			.arg(attributeName, deviceType, port));
+	return getDefaultOrException(defaultValue,
+		QString("Unknown attribute '%1' of device '%2' on port '%3'").arg(attributeName, deviceType, port));
 }
 
 QString Configurer::childAttributeByPort(const QString &port, const QString &childDeviceClass,
-				const QString &attributeName, QString *defaultValue) const
+	const QString &attributeName, QString *defaultValue) const
 {
 	auto it = mModelConfiguration.find(port);
 
@@ -150,22 +150,20 @@ QString Configurer::childAttributeByPort(const QString &port, const QString &chi
 	if (!mGroupsDevices.contains(groupOwnerDeviceClassName)) {
 		return getDefaultOrException(defaultValue,
 			QString("Device class '%1' does not own a device group, so it has no child device '%2'")
-							.arg(groupOwnerDeviceClassName, childDeviceClass));
+				.arg(groupOwnerDeviceClassName, childDeviceClass));
 	}
 
 	for (const auto &childDeviceType : mGroupsDevices.value(groupOwnerDeviceClassName)) {
 		const auto typeIt = mDeviceTypes.constFind(childDeviceType);
-		const auto &childDeviceClassName = typeIt != mDeviceTypes.cend()
-							? typeIt->deviceClass
-							: childDeviceType;
+		const auto &childDeviceClassName =
+			typeIt != mDeviceTypes.cend() ? typeIt->deviceClass : childDeviceType;
 		if (childDeviceClassName == childDeviceClass) {
 			return attribute(port, childDeviceType, attributeName, defaultValue);
 		}
 	}
 
-	return getDefaultOrException(defaultValue,
-			QString("Device class '%1' is not a child of device group '%2'")
-							.arg(childDeviceClass, groupOwnerDeviceClassName));
+	return getDefaultOrException(defaultValue, QString("Device class '%1' is not a child of device group '%2'")
+							   .arg(childDeviceClass, groupOwnerDeviceClassName));
 }
 
 QString Configurer::attributeByPort(const QString &port, const QString &attributeName, QString *defaultValue) const
@@ -224,8 +222,8 @@ QString Configurer::deviceClass(const QString &port) const
 	}
 
 	if (!mDevices.contains(deviceType)) {
-		throw MalformedConfigException(QString("Port '%1' is configured to use unknown device class '%2'")
-				.arg(port, deviceType));
+		throw MalformedConfigException(
+			QString("Port '%1' is configured to use unknown device class '%2'").arg(port, deviceType));
 	}
 
 	return deviceType;
@@ -238,7 +236,7 @@ QStringList Configurer::initScripts() const
 
 void Configurer::configure(const QString &portName, const QString &deviceName)
 {
-	mModelConfiguration[portName] = { portName, deviceName, {}};
+	mModelConfiguration[portName] = {portName, deviceName, {}};
 }
 
 QString Configurer::version() const
@@ -274,18 +272,21 @@ void Configurer::parseDevicePorts(const QDomElement &element)
 		if (!devicePortNode.isNull()) {
 			const QString deviceName = devicePortNode.tagName();
 			if (!mDevices.contains(deviceName)) {
-				throw MalformedConfigException("Device is not listed in 'DeviceClasses' section", devicePortNode);
+				throw MalformedConfigException("Device is not listed in 'DeviceClasses' section",
+					devicePortNode);
 			}
 
 			const QString port = devicePortNode.attribute("port");
 			if (port.isEmpty()) {
-				throw MalformedConfigException("Port map shall have non-empty 'port' attribute", devicePortNode);
+				throw MalformedConfigException("Port map shall have non-empty 'port' attribute",
+					devicePortNode);
 			}
 
 			const QDomNamedNodeMap &attributes = devicePortNode.attributes();
 			for (QDomNamedNodeMapLengthType j = 0; j < attributes.length(); ++j) {
 				const QDomAttr &attribute = attributes.item(j).toAttr();
-				mDevices[deviceName].portSpecificAttributes[port].insert(attribute.name(), attribute.value());
+				mDevices[deviceName].portSpecificAttributes[port].insert(attribute.name(),
+					attribute.value());
 			}
 		}
 	}
@@ -301,11 +302,13 @@ void Configurer::parseDeviceTypes(const QDomElement &element)
 			deviceType.name = deviceTypeNode.tagName();
 			deviceType.deviceClass = deviceTypeNode.attribute("class");
 			if (deviceType.deviceClass.isEmpty()) {
-				throw MalformedConfigException("Device type shall have 'class' attribute", deviceTypeNode);
+				throw MalformedConfigException("Device type shall have 'class' attribute",
+					deviceTypeNode);
 			}
 
 			if (!mDevices.contains(deviceType.deviceClass)) {
-				throw MalformedConfigException("Device is not listed in 'DeviceClasses' section", deviceTypeNode);
+				throw MalformedConfigException("Device is not listed in 'DeviceClasses' section",
+					deviceTypeNode);
 			}
 
 			const QDomNamedNodeMap &attributes = deviceTypeNode.attributes();
@@ -342,7 +345,7 @@ QList<QDomElement> Configurer::parseDeviceClassChildList(const QDomElement &elem
 			if (it == mDevices.end()) {
 				throw MalformedConfigException(
 					"Device '%1' is not listed in 'deviceClasses' or 'deviceTypes' section",
-												deviceClassNode);
+					deviceClassNode);
 			}
 		}
 
@@ -360,11 +363,11 @@ QList<QDomElement> Configurer::parseDeviceClassChildList(const QDomElement &elem
 void Configurer::parseDeviceGroups(const QDomElement &element)
 {
 	const auto &deviceClassesList = parseDeviceClassChildList(element);
-	for (auto &&deviceClass: deviceClassesList) {
+	for (auto &&deviceClass : deviceClassesList) {
 		const auto &deviceClassName = deviceClass.tagName();
 		const auto &childDeviceClassesList = parseDeviceClassChildList(deviceClass);
 		QStringList childDeviceClassesStringList;
-		for (auto &&childDeviceClass: childDeviceClassesList) {
+		for (auto &&childDeviceClass : childDeviceClassesList) {
 			childDeviceClassesStringList.append(childDeviceClass.tagName());
 		}
 		mGroupsDevices.insert(deviceClassName, childDeviceClassesStringList);
@@ -382,11 +385,8 @@ void Configurer::parseAdditionalConfigurations(const QDomElement &element)
 	for (int i = 0; i < tags.size(); ++i) {
 		const QDomElement tag = tags.item(i).toElement();
 		if (!tag.isNull()) {
-			if (tag.tagName() == "initScript"
-					|| tag.tagName() == "deviceClasses"
-					|| tag.tagName() == "devicePorts"
-					|| tag.tagName() == "deviceTypes")
-			{
+			if (tag.tagName() == "initScript" || tag.tagName() == "deviceClasses"
+				|| tag.tagName() == "devicePorts" || tag.tagName() == "deviceTypes") {
 				continue;
 			}
 
@@ -416,7 +416,8 @@ void Configurer::parseModelConfig(const QDomElement &element)
 				port.port = tag.tagName();
 				const QDomNodeList devices = tag.childNodes();
 				if (devices.count() > 1) {
-					throw MalformedConfigException("Only one device can be configured on a port", tag);
+					throw MalformedConfigException("Only one device can be configured on a port",
+						tag);
 				}
 
 				const QDomElement device = devices.item(0).toElement();
@@ -435,7 +436,8 @@ void Configurer::parseModelConfig(const QDomElement &element)
 				e.deviceClass = tag.tagName();
 				if (!mDevices.contains(e.deviceClass)) {
 					throw MalformedConfigException(
-							"Device shall be listed in 'deviceClasses' section in system config", tag);
+						"Device shall be listed in 'deviceClasses' section in system config",
+						tag);
 				}
 
 				if (tag.attribute("disabled", "false") == "false") {

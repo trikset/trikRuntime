@@ -30,11 +30,8 @@
 
 using namespace trikWiFi;
 
-WpaSupplicantCommunicator::WpaSupplicantCommunicator(
-		const QString &interfaceFile
-		, const QString &daemonFile
-		, QObject *parent
-		)
+WpaSupplicantCommunicator::WpaSupplicantCommunicator(const QString &interfaceFile, const QString &daemonFile,
+	QObject *parent)
 	: QObject(parent)
 	, mLocal(new sockaddr_un())
 	, mDest(new sockaddr_un())
@@ -49,7 +46,7 @@ WpaSupplicantCommunicator::WpaSupplicantCommunicator(
 	mLocal->sun_family = AF_UNIX;
 	snprintf(mLocal->sun_path, sizeof(mLocal->sun_path), "%s", interfaceFile.toStdString().c_str());
 	unlink(mLocal->sun_path);
-	if (bind(mSocket, static_cast<sockaddr *>(static_cast<void*>(mLocal.data())), sizeof(*(mLocal.data()))) != 0) {
+	if (bind(mSocket, static_cast<sockaddr *>(static_cast<void *>(mLocal.data())), sizeof(*(mLocal.data()))) != 0) {
 		QLOG_ERROR() << __PRETTY_FUNCTION__ << "Cannot bind a name to a socket:" << strerror(errno);
 		close(mSocket);
 		mSocket = -1;
@@ -58,7 +55,8 @@ WpaSupplicantCommunicator::WpaSupplicantCommunicator(
 
 	mDest->sun_family = AF_UNIX;
 	snprintf(mDest->sun_path, sizeof(mDest->sun_path), "%s", daemonFile.toStdString().c_str());
-	if (::connect(mSocket, static_cast<sockaddr *>(static_cast<void*>(mDest.data())), sizeof(*(mDest.data()))) != 0) {
+	if (::connect(mSocket, static_cast<sockaddr *>(static_cast<void *>(mDest.data())), sizeof(*(mDest.data())))
+		!= 0) {
 		QLOG_ERROR() << __PRETTY_FUNCTION__ << "Cannot connect a socket:" << strerror(errno);
 		unlink(mLocal->sun_path);
 		close(mSocket);
@@ -88,7 +86,7 @@ int WpaSupplicantCommunicator::fileDescriptor() const
 int WpaSupplicantCommunicator::attach() const
 {
 	if (mSocket < 0) {
-		QLOG_ERROR() << __PRETTY_FUNCTION__ <<  "Cannot attach, because socket doesn't exist.";
+		QLOG_ERROR() << __PRETTY_FUNCTION__ << "Cannot attach, because socket doesn't exist.";
 		return -1;
 	}
 
@@ -127,12 +125,13 @@ int WpaSupplicantCommunicator::request(const QString &command, QString &reply) c
 	}
 
 	auto const &commandAscii = command.toStdString();
-	if (send(mSocket, commandAscii.c_str(), commandAscii.size()+1, 0) < 0) {
+	if (send(mSocket, commandAscii.c_str(), commandAscii.size() + 1, 0) < 0) {
 		QLOG_ERROR() << __PRETTY_FUNCTION__ << "Cannot send a message to the daemon:" << strerror(errno);
 		return -1;
 	}
 
-	forever {
+	forever
+	{
 		fd_set rfds;
 		FD_ZERO(&rfds);
 		FD_SET(mSocket, &rfds);

@@ -34,8 +34,8 @@ bool StubSystemConsole::startProcess(const QString &processName, const QStringLi
 	return true;
 }
 
-bool StubSystemConsole::startProcessSynchronously(const QString &processName, const QStringList &arguments
-		, QString * const output)
+bool StubSystemConsole::startProcessSynchronously(const QString &processName, const QStringList &arguments,
+	QString *const output)
 {
 	QLOG_INFO() << "Stub asked to synchronously start process" << processName << "with arguments" << arguments;
 	if (output) {

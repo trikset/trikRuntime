@@ -14,9 +14,13 @@
 
 #include "sensorMock.h"
 using namespace trikGui;
-SensorMock::SensorMock(QObject *parent) { setParent(parent); }
+SensorMock::SensorMock(QObject *parent)
+{
+	setParent(parent);
+}
 
-int SensorMock::read() {
+int SensorMock::read()
+{
 	if (!reverse && mValue < maxValue()) {
 		mValue += 200;
 	} else {
@@ -30,5 +34,11 @@ int SensorMock::read() {
 	return mValue;
 }
 
-int SensorMock::readRawData() { return 0; }
-trikControl::DeviceInterface::Status SensorMock::status() const { return trikControl::DeviceInterface::Status::ready; }
+int SensorMock::readRawData()
+{
+	return 0;
+}
+trikControl::DeviceInterface::Status SensorMock::status() const
+{
+	return trikControl::DeviceInterface::Status::ready;
+}

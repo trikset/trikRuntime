@@ -22,7 +22,9 @@
 #include "lineSensorInterface.h"
 #include "dspSensorBase.h"
 
-namespace trikKernel { class Configurer; }
+namespace trikKernel {
+class Configurer;
+}
 
 namespace trikControl {
 
@@ -67,11 +69,10 @@ private:
 	qreal mToleranceFactor = 1.0;
 	bool mIsEdge = false;
 
-	QVector<int> mReading{0, 0, 0};
-	QVector<int> mDetectParameters{0, 0, 0, 0, 0, 0};
+	QVector<int> mReading {0, 0, 0};
+	QVector<int> mDetectParameters {0, 0, 0, 0, 0, 0};
 	mutable QReadWriteLock mReadingLock;
 	mutable QReadWriteLock mDetectParametersLock;
 };
 
 }
-

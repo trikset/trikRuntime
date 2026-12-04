@@ -47,7 +47,7 @@ private Q_SLOTS:
 private:
 	QTimer mPowerButtonPressedTimer;
 	QTimer mShutdownDelayTimer;
-	bool mIsShutdownRequested{false};
+	bool mIsShutdownRequested {false};
 };
 
 } // namespace trikGui

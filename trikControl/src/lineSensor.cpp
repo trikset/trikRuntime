@@ -25,8 +25,8 @@ using namespace trikControl;
 LineSensor::LineSensor(const QString &port, const trikKernel::Configurer &configurer)
 	: m("Line Sensor on " + port, configurer, port, trikDsp::Algorithm::Line)
 {
-	mToleranceFactor = ConfigurerHelper::configureChildReal(
-	                       configurer, m.state(), port, "lineSensor", "toleranceFactor");
+	mToleranceFactor =
+		ConfigurerHelper::configureChildReal(configurer, m.state(), port, "lineSensor", "toleranceFactor");
 
 	QString lineIsEdgeDefault = "false";
 	mIsEdge = configurer.attributeByPort(port, "lineIsEdge", &lineIsEdgeDefault) == "true";
@@ -107,8 +107,7 @@ void LineSensor::onResult(const trikDsp::OutArgs &result)
 	// line "mass" in `size` (see line_sensor.hpp): {x, crossroads, mass}.
 	{
 		QWriteLocker locker(&mReadingLock);
-		mReading = {result.location.x, result.location.y,
-		            static_cast<int>(result.location.size)};
+		mReading = {result.location.x, result.location.y, static_cast<int>(result.location.size)};
 	}
 
 	if (hsvUpdated) {
@@ -119,4 +118,3 @@ void LineSensor::onResult(const trikDsp::OutArgs &result)
 		Q_EMIT activateRequested(m.inArgs(), m.videoOut(), false);
 	}
 }
-

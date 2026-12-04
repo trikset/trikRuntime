@@ -34,11 +34,7 @@ class WiFiMode : public QObject
 	Q_PROPERTY(QString initStatus READ initStatus NOTIFY initStatusChanged)
 
 public:
-	enum class Mode {
-		AccessPoint,
-		Client,
-		Unknown
-	};
+	enum class Mode { AccessPoint, Client, Unknown };
 	Q_ENUM(Mode)
 
 	/// Constructor

@@ -32,13 +32,25 @@ bool StubFbOutput::open()
 
 void StubFbOutput::close()
 {
-	if (!mOpen) return;
+	if (!mOpen)
+		return;
 	mOpen = false;
 }
 
-bool StubFbOutput::isOpen() const { return mOpen; }
+bool StubFbOutput::isOpen() const
+{
+	return mOpen;
+}
 
-void StubFbOutput::writeFrame(const uint8_t *) { /* no-op */ }
+void StubFbOutput::writeFrame(const uint8_t *)
+{ /* no-op */
+}
 
-uint32_t StubFbOutput::frameWidth() const  { return 240; }
-uint32_t StubFbOutput::frameHeight() const { return 240; }
+uint32_t StubFbOutput::frameWidth() const
+{
+	return 240;
+}
+uint32_t StubFbOutput::frameHeight() const
+{
+	return 240;
+}

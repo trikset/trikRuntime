@@ -56,22 +56,23 @@ void GraphicsWidget::paint(QPainter *painter)
 		shape->draw(painter);
 	}
 
-	for (const auto & position : mLabels.keys()) {
+	for (const auto &position : mLabels.keys()) {
 		painter->setPen(mCurrentPenColor);
-		auto & textObject = mLabels[position];
+		auto &textObject = mLabels[position];
 		QFontMetrics fontMetrics(textObject.font);
 		painter->setPen(textObject.currentPenColor);
 		painter->setFont(textObject.font);
 		painter->drawText(position.first, position.second
 #if (QT_VERSION_MAJOR == 5) && (QT_VERSION_MINOR < 11)
-				, fontMetrics.width(textObject.text)
+			,
+			fontMetrics.width(textObject.text)
 #else
 				// +1 is needed because in fact the content may
 				// overflow the allocated size a little and the display will break
 				, fontMetrics.horizontalAdvance(textObject.text) + 1
 #endif
-				, fontMetrics.height() + 1
-				, Qt::TextWordWrap, textObject.text);
+				,
+			fontMetrics.height() + 1, Qt::TextWordWrap, textObject.text);
 	}
 }
 
@@ -126,10 +127,11 @@ void GraphicsWidget::drawArc(int x, int y, int width, int height, int startAngle
 
 void GraphicsWidget::addShape(Shape *shape)
 {
-	auto found = std::find_if(mElements.begin(), mElements.end(), [=](Shape *x) { return x->equals(shape);});
+	auto found = std::find_if(mElements.begin(), mElements.end(), [=](Shape *x) { return x->equals(shape); });
 	if (found == mElements.end())
 		mElements << shape;
-	else *found = shape;
+	else
+		*found = shape;
 	update();
 }
 

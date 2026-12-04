@@ -16,16 +16,12 @@
 
 using namespace trikWiFi;
 
-struct sockaddr_un
-{
+struct sockaddr_un {
 	int x;
 };
 
-WpaSupplicantCommunicator::WpaSupplicantCommunicator(
-		const QString &interfaceFile
-		, const QString &daemonFile
-		, QObject *parent
-		)
+WpaSupplicantCommunicator::WpaSupplicantCommunicator(const QString &interfaceFile, const QString &daemonFile,
+	QObject *parent)
 	: QObject(parent)
 	, mSocket(-1)
 	, mLocal(new sockaddr_un())

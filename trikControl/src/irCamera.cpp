@@ -20,12 +20,12 @@
 #include "configurerHelper.h"
 #include "exceptions/incorrectDeviceConfigurationException.h"
 
-
 namespace trikControl {
 
-IrCamera::IrCamera(const QString &port, const trikKernel::Configurer &configurer
-				, trikHal::HardwareAbstractionInterface &hardwareAbstraction)
-	: mImage(IMAGE_SIZE), mState("IR Camera")
+IrCamera::IrCamera(const QString &port, const trikKernel::Configurer &configurer,
+	trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+	: mImage(IMAGE_SIZE)
+	, mState("IR Camera")
 {
 	Q_UNUSED(hardwareAbstraction)
 
@@ -95,7 +95,7 @@ QVector<int32_t> IrCamera::getImage() const
 
 int IrCamera::readSensor(int m, int n) const
 {
-	if(m > mSensorHeight || n > mSensorWidth || m <= 0 || n <= 0) {
+	if (m > mSensorHeight || n > mSensorWidth || m <= 0 || n <= 0) {
 		QLOG_WARN() << QString("Incorrect parameters for IrCamera::readSensor: m = %1, n = %2").arg(m).arg(n);
 		return -1;
 	}

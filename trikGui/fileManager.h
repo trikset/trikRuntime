@@ -36,19 +36,15 @@ class FileManager : public QAbstractListModel
 	Q_PROPERTY(QString currentPath READ currentPath NOTIFY currentPathChanged)
 
 public:
-	enum Roles {
-		FileNameRole = Qt::UserRole + 1,
-		IsDirRole,
-		FilePathRole
-	};
+	enum Roles { FileNameRole = Qt::UserRole + 1, IsDirRole, FilePathRole };
 	Q_ENUM(Roles)
 
 	/// Constructor
 	/// @param controller - reference to controller object which provides access to low-level functionality.
 	/// @param fileManagerRoot - root directory for file browser.
 	/// @param parent - parent of this widget in Qt object hierarchy.
-	explicit FileManager(Controller &controller, SystemSettings::FileManagerRootType fileManagerRoot
-			, QObject *parent = nullptr);
+	explicit FileManager(Controller &controller, SystemSettings::FileManagerRootType fileManagerRoot,
+		QObject *parent = nullptr);
 
 	~FileManager() override;
 

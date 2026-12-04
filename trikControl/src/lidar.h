@@ -42,8 +42,8 @@ public:
 	/// Constructor.
 	/// @param port - port on which this sensor is configured.
 	/// @param configurer - configurer object containing preparsed XML files with lidar parameters.
-	Lidar(const QString &port, const trikKernel::Configurer &configurer
-			, trikHal::HardwareAbstractionInterface &hardwareAbstraction);
+	Lidar(const QString &port, const trikKernel::Configurer &configurer,
+		trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 	~Lidar() override;
 
 	Status status() const override;

@@ -44,9 +44,7 @@ public:
 	/// @param brick - reference to trikControl::Brick instance.
 	/// @param type - type of motors we want to test.
 	/// @param parent - pointer to a parent widget.
-	Motors(trikControl::BrickInterface &brick
-				, QStringList ports
-				, QObject *parent = nullptr);
+	Motors(trikControl::BrickInterface &brick, QStringList ports, QObject *parent = nullptr);
 
 	/// Destructor.
 	~Motors() override;

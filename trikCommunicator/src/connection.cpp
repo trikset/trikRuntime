@@ -52,18 +52,18 @@ void Connection::processData(const QByteArray &data)
 		QMetaObject::invokeMethod(&mTrikScriptRunner, "brickBeep");
 	} else if (command.startsWith("run:")) {
 		command.remove(0, QString("run:").length());
-		const QString fileContents = trikKernel::FileUtils::readFromFile(
-				trikKernel::Paths::userScriptsPath() + command);
+		const QString fileContents =
+			trikKernel::FileUtils::readFromFile(trikKernel::Paths::userScriptsPath() + command);
 
-		QMetaObject::invokeMethod(&mTrikScriptRunner, [=](){mTrikScriptRunner.run(fileContents, command);});
+		QMetaObject::invokeMethod(&mTrikScriptRunner, [=]() { mTrikScriptRunner.run(fileContents, command); });
 	} else if (command == "stop") {
 		Q_EMIT stopCommandReceived();
 	} else if (command.startsWith("direct:")) {
 		command.remove(0, QString("direct:").length());
-		QMetaObject::invokeMethod(&mTrikScriptRunner, [=](){mTrikScriptRunner.runDirectCommand(command);});
+		QMetaObject::invokeMethod(&mTrikScriptRunner, [=]() { mTrikScriptRunner.runDirectCommand(command); });
 	} else if (command.startsWith("directScript:")) {
 		command.remove(0, QString("directScript:").length());
-		QMetaObject::invokeMethod(&mTrikScriptRunner, [=](){mTrikScriptRunner.run(command);});
+		QMetaObject::invokeMethod(&mTrikScriptRunner, [=]() { mTrikScriptRunner.run(command); });
 	} else if (command == "configVersion") {
 		send("configVersion: " + mConfigVersion.toUtf8());
 	}

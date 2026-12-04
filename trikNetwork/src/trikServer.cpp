@@ -47,7 +47,7 @@ TrikServer::~TrikServer()
 	notPreparedConnections.clear();
 }
 
-void TrikServer::preinitConnection(Connection * const connection)
+void TrikServer::preinitConnection(Connection *const connection)
 {
 	notPreparedConnections.insert(connection);
 }
@@ -66,7 +66,7 @@ bool TrikServer::startServer(quint16 port)
 void TrikServer::sendMessage(const QString &message)
 {
 	for (auto *connection : mConnections) {
-		QMetaObject::invokeMethod(connection, [=](){connection->send(message.toUtf8());});
+		QMetaObject::invokeMethod(connection, [=]() { connection->send(message.toUtf8()); });
 	}
 }
 
@@ -79,13 +79,13 @@ void TrikServer::incomingConnection(qintptr socketDescriptor)
 {
 	QLOG_INFO() << "New connection, socket descriptor: " << socketDescriptor;
 
-	Connection * const connectionWorker = mConnectionFactory();
+	Connection *const connectionWorker = mConnectionFactory();
 	startConnection(connectionWorker);
 
-	QMetaObject::invokeMethod(connectionWorker, [=](){connectionWorker->init(socketDescriptor);});
+	QMetaObject::invokeMethod(connectionWorker, [=]() { connectionWorker->init(socketDescriptor); });
 }
 
-void TrikServer::startConnection(Connection * const connectionWorker)
+void TrikServer::startConnection(Connection *const connectionWorker)
 {
 	auto connectionThread = new QThread(this);
 
@@ -94,7 +94,7 @@ void TrikServer::startConnection(Connection * const connectionWorker)
 	connect(connectionThread, &QThread::finished, connectionWorker, &Connection::deleteLater);
 	connect(connectionThread, &QThread::finished, connectionThread, &QThread::deleteLater);
 	connect(connectionThread, &QThread::started, this, [this, connectionWorker]() {
-		QMetaObject::invokeMethod(connectionWorker, [=](){
+		QMetaObject::invokeMethod(connectionWorker, [=]() {
 			connectionWorker->setIsStarted(true);
 			Q_EMIT connectionWorker->readyForConnect();
 		});
@@ -120,11 +120,10 @@ Connection *TrikServer::connection(const QHostAddress &ip, int port) const
 		}
 	}
 
-	for (auto&& connection: notPreparedConnections) {
+	for (auto &&connection : notPreparedConnections) {
 		if (connection->getPort() == port and connection->getIp() == ip) {
-			auto* connectionThread = connection->thread();
-			if (!connectionThread->isFinished() and !connection->getIsStarted())
-			{
+			auto *connectionThread = connection->thread();
+			if (!connectionThread->isFinished() and !connection->getIsStarted()) {
 				return connection;
 			}
 		}

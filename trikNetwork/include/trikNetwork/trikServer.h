@@ -47,7 +47,7 @@ public:
 	Q_INVOKABLE bool startServer(quint16 port);
 
 	/// Track the status to the main init
-	void preinitConnection(Connection * const connection);
+	void preinitConnection(Connection *const connection);
 
 public Q_SLOTS:
 	/// Broadcasts message across all opened connections.
@@ -67,7 +67,7 @@ protected:
 	void incomingConnection(qintptr socketDescriptor) override;
 
 	/// Launches given connection in a separate thread. Takes ownership over connectionWorker object.
-	void startConnection(Connection * connectionWorker);
+	void startConnection(Connection *connectionWorker);
 
 	/// Searches connection to given IP and port in a list of all open connections. Note that if connection is added
 	/// by startConnection() call but not finished to open yet, it will not be found.
@@ -84,7 +84,7 @@ private Q_SLOTS:
 
 private:
 	/// Maps thread object to corresponding connection worker object, to be able to correctly stop and delete them all.
-	QHash<QThread *, Connection *> mConnections;  // Has ownership over threads and connections.
+	QHash<QThread *, Connection *> mConnections; // Has ownership over threads and connections.
 
 	/// Function that provides actual connection objects.
 	std::function<Connection *()> mConnectionFactory;

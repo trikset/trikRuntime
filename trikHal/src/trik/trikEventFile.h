@@ -20,7 +20,6 @@
 
 #include "eventFileInterface.h"
 
-
 namespace trikHal {
 namespace trik {
 
@@ -34,7 +33,9 @@ public:
 	/// @param fileName - file name (with path, relative or absolute) of an event file.
 	/// @param thread - background thread where all socket events will be processed.
 	TrikEventFile(const QString &fileName);
-	~TrikEventFile() override {}
+	~TrikEventFile() override
+	{
+	}
 
 	bool open() override;
 	bool close() override;

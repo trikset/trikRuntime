@@ -21,7 +21,8 @@ namespace trikKernel {
 /// Smart pointer that can hold two different kinds of pointers: where ownership belongs to someone else and
 /// where ownership belongs to this object (some mix of shared pointer and weak pointer).
 /// Different constructors provide different behavior.
-template<typename T> class DifferentOwnerPointer
+template<typename T>
+class DifferentOwnerPointer
 {
 public:
 	~DifferentOwnerPointer() = default;
@@ -50,14 +51,15 @@ public:
 	}
 
 	/// Constructor which takes raw pointer and takes ownership over it.
-	explicit DifferentOwnerPointer(T * const ownObject)
+	explicit DifferentOwnerPointer(T *const ownObject)
 		: mPointer(ownObject)
 		, mPointerGuard(ownObject)
 	{
 	}
 
 	/// Reset/detach (as in the shared_pointer) if we have (shared) ownership.
-	inline void reset() {
+	inline void reset()
+	{
 		mPointerGuard.reset();
 		mPointer = nullptr;
 	}
@@ -69,7 +71,7 @@ public:
 	}
 
 	/// Provides reference to stored object.
-	inline T &operator *()
+	inline T &operator*()
 	{
 		return *mPointer;
 	}
@@ -81,7 +83,7 @@ public:
 	}
 
 	/// Assignment operator to provide value semantics.
-	inline DifferentOwnerPointer<T> &operator =(const DifferentOwnerPointer<T> &other) = default;
+	inline DifferentOwnerPointer<T> &operator=(const DifferentOwnerPointer<T> &other) = default;
 
 private:
 	/// Does not directly have ownership, owned by mPointerGuard when needed.
@@ -106,7 +108,7 @@ inline DifferentOwnerPointer<T> createDifferentOwnerPointer(const QSharedPointer
 
 /// Helper function that creates DifferentOwnerPointer that owns object.
 template<typename T>
-inline DifferentOwnerPointer<T> createDifferentOwnerPointer(T * const ownObject)
+inline DifferentOwnerPointer<T> createDifferentOwnerPointer(T *const ownObject)
 {
 	return DifferentOwnerPointer<T>(ownObject);
 }

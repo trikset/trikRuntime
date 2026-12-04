@@ -22,8 +22,8 @@ using namespace trikControl;
 static const int evSyn = 0;
 static const int evKey = 1;
 
-KeysWorker::KeysWorker(QString keysPath, DeviceState &state
-		, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+KeysWorker::KeysWorker(QString keysPath, DeviceState &state,
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mHardwareAbstraction(hardwareAbstraction)
 	, mKeysPath(std::move(keysPath))
 	, mState(state)
@@ -67,13 +67,11 @@ bool KeysWorker::wasPressed(int code)
 	return result;
 }
 
-void KeysWorker::readKeysEvent(int eventType, int code, int value
-		, const trikKernel::TimeVal &eventTime)
+void KeysWorker::readKeysEvent(int eventType, int code, int value, const trikKernel::TimeVal &eventTime)
 {
 	Q_UNUSED(eventTime);
 
-	switch (eventType)
-	{
+	switch (eventType) {
 	case evKey:
 		mButtonCode = code;
 		mButtonValue = value;

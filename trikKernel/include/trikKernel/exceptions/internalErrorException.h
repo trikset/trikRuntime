@@ -22,7 +22,7 @@ namespace trikKernel {
 
 /// Exception that is thrown when something is wrong with implementation of trikRuntime.
 class InternalErrorException // clazy:exclude=copyable-polymorphic
-		: public TrikRuntimeException
+	: public TrikRuntimeException
 {
 public:
 	/// Constructor.

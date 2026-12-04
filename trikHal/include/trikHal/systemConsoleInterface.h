@@ -37,8 +37,8 @@ public:
 
 	/// Synchronously starts given process with given arguments.
 	/// @returns true, if process was started successfully.
-	virtual bool startProcessSynchronously(const QString &processName, const QStringList &arguments
-			, QString * output = nullptr) = 0;
+	virtual bool startProcessSynchronously(const QString &processName, const QStringList &arguments,
+		QString *output = nullptr) = 0;
 };
 
 }

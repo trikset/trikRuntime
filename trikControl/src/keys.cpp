@@ -15,9 +15,9 @@
 #include "keys.h"
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-	#include <QtGui/QApplication>
+#	include <QtGui/QApplication>
 #else
-	#include <QtGui/QGuiApplication>
+#	include <QtGui/QGuiApplication>
 #endif
 
 #include <unistd.h>
@@ -32,7 +32,8 @@ using namespace trikControl;
 Keys::Keys(const trikKernel::Configurer &configurer, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mState("Keys")
 {
-	mKeysWorker.reset(new KeysWorker(configurer.attributeByDevice("keys", "deviceFile"), mState, hardwareAbstraction));
+	mKeysWorker.reset(
+		new KeysWorker(configurer.attributeByDevice("keys", "deviceFile"), mState, hardwareAbstraction));
 	if (!mState.isFailed()) {
 		mKeysWorker->moveToThread(&mWorkerThread);
 

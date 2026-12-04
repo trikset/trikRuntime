@@ -46,7 +46,7 @@ private:
 	void onPhotoReady(const QImage &image);
 
 	QString namePhoto();
-	int count{0};
+	int count {0};
 
 	std::atomic_bool mIsCreatingPhoto {false};
 	trikControl::BrickInterface &mBrick;

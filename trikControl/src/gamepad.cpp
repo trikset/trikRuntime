@@ -18,8 +18,8 @@
 
 using namespace trikControl;
 
-Gamepad::Gamepad(const trikKernel::Configurer &configurer
-		, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+Gamepad::Gamepad(const trikKernel::Configurer &configurer,
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mUnderlyingFifo(configurer.attributeByDevice("gamepad", "file"), hardwareAbstraction)
 {
 	mKeepaliveTimer.setSingleShot(true);
@@ -169,7 +169,7 @@ void Gamepad::handleButton(int button, int pressed)
 	}
 
 	mButtonState[button] = pressed == 1;
-	auto & tmr = mButtonStateClearTimers[button];
+	auto &tmr = mButtonStateClearTimers[button];
 	if (!tmr) {
 		tmr = new QTimer(this);
 		tmr->setInterval(500);

@@ -45,7 +45,6 @@ bool DeviceState::isStopped() const
 	return mStatus == DeviceInterface::Status::stopping;
 }
 
-
 bool DeviceState::isFailed() const
 {
 	// Read operation is atomic here, so it does not require locking.

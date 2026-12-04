@@ -23,7 +23,7 @@ namespace trikHal {
 class MspI2cInterface;
 }
 
-namespace trikControl{
+namespace trikControl {
 
 /// Abstract i2c device
 class I2cDevice : public I2cDeviceInterface
@@ -40,16 +40,16 @@ public:
 	I2cDevice(const trikKernel::Configurer &configurer, trikHal::MspI2cInterface *i2c, int bus, int address);
 
 	/// For implicit forward declaration
-	~I2cDevice();
+	~I2cDevice() override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 public Q_SLOTS:
 
 	/// Sends byte/word data to current device, if it is connected.
-	int send(int reg, int value, const QString &mode = "b") override;
+	int send(int reg, int value, const QString &mode) override;
 
 	/// Reads byte/word data by given I2C command number and returns the result.
-	int read(int reg, const QString &mode = "b") override;
+	int read(int reg, const QString &mode) override;
 
 	/// Reads data by given I2C command number and returns the result.
 	QVector<uint8_t> readX(int reg, int size) override;

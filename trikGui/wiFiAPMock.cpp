@@ -19,7 +19,9 @@
 #include <trikKernel/paths.h>
 using namespace trikGui;
 
-WiFiAPMock::WiFiAPMock(QObject *parent) : QObject(parent) {
+WiFiAPMock::WiFiAPMock(QObject *parent)
+	: QObject(parent)
+{
 
 	if (!mNetworkName.isEmpty() && !mPassword.isEmpty() && !mIpValue.isEmpty()) {
 		QrCodeGenerator generator;
@@ -38,9 +40,24 @@ WiFiAPMock::WiFiAPMock(QObject *parent) : QObject(parent) {
 	}
 }
 
-QString WiFiAPMock::networkName() { return mNetworkName; }
-QString WiFiAPMock::password() { return mPassword; }
-QString WiFiAPMock::ipValue() { return mIpValue; }
-void WiFiAPMock::setQmlParent(QObject *parent) { setParent(parent); }
+QString WiFiAPMock::networkName()
+{
+	return mNetworkName;
+}
+QString WiFiAPMock::password()
+{
+	return mPassword;
+}
+QString WiFiAPMock::ipValue()
+{
+	return mIpValue;
+}
+void WiFiAPMock::setQmlParent(QObject *parent)
+{
+	setParent(parent);
+}
 
-QString WiFiAPMock::nameImage() { return mNameImage; }
+QString WiFiAPMock::nameImage()
+{
+	return mNameImage;
+}

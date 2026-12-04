@@ -59,4 +59,4 @@ public:
 
 }
 
-Q_DECLARE_METATYPE(trikControl::LineSensorInterface*) // NOLINT(misc-no-recursion)
+Q_DECLARE_METATYPE(trikControl::LineSensorInterface *) // NOLINT(misc-no-recursion)

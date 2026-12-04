@@ -25,7 +25,6 @@
 #include <QtGui/QStandardItemModel>
 #include <trikWiFi/networkStructs.h>
 
-
 namespace trikWiFi {
 class TrikWiFi;
 }
@@ -40,7 +39,8 @@ struct NetworkInfo {
 	Q_PROPERTY(QString security READ security)
 
 public:
-	QString security() const {
+	QString security() const
+	{
 		if (this->mSecurity == trikWiFi::Security::wpa) {
 			return "wpa";
 		} else if (this->mSecurity == trikWiFi::Security::wep) {
@@ -85,7 +85,8 @@ public:
 class WiFiClient : public QAbstractListModel
 {
 	Q_OBJECT
-	Q_PROPERTY(QVector<trikGui::NetworkInfo> availableNetworks READ availableNetworks NOTIFY availableNetworksChanged)
+	Q_PROPERTY(
+		QVector<trikGui::NetworkInfo> availableNetworks READ availableNetworks NOTIFY availableNetworksChanged)
 	Q_PROPERTY(ConnectionState connectionState READ connectionState NOTIFY connectionStateChanged)
 	Q_PROPERTY(QString currentSsid READ currentSsid NOTIFY currentSsidChanged)
 	Q_PROPERTY(QString ipValue READ ipValue NOTIFY ipValueChanged)
@@ -148,7 +149,7 @@ private:
 	QHash<QString, NetworkInfo> mNetworks;
 	ConnectionState mConnectionState;
 	QString mIpValue;
-	bool isScanning{true};
+	bool isScanning {true};
 
 	QTimer mConnectionTimeoutTimer;
 	ConnectionState connectionState();

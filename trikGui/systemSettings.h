@@ -25,7 +25,7 @@ class SystemSettings : public QObject
 {
 	Q_OBJECT
 	Q_PROPERTY(FileManagerRootType fileManagerRootType READ fileManagerRootType WRITE setFileManagerRootType NOTIFY
-			   fileManagerRootTypeChanged)
+			fileManagerRootTypeChanged)
 
 public:
 	enum class FileManagerRootType { ScriptsDir, AllFS };

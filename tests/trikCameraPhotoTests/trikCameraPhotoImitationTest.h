@@ -26,7 +26,7 @@ class trikCameraPhotoImitationTest : public testing::Test
 
 protected:
 	void SetUp() override;
-//	void TearDown() override;
+	//	void TearDown() override;
 
 public:
 	QScopedPointer<trikControl::BrickInterface> testBrick;
