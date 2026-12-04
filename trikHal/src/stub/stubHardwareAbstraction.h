@@ -18,8 +18,7 @@
 
 #include <QtCore/QScopedPointer>
 
-namespace trikHal {
-namespace stub {
+namespace trikHal::stub {
 
 /// Hardware abstraction for use without real robot.
 class StubHardwareAbstraction : public HardwareAbstractionInterface
@@ -45,6 +44,7 @@ public:
 	FbOutputInterface *createFbOutput() const override;
 	RgaInterface *createRga() const override;
 	DmaHeapInterface *createDmaHeap() const override;
+	[[nodiscard]] RknnSessionInterface *createRknnSession() const override;
 	FrameBufferPtr acquireFrameBuffer(const FrameFormat &format, int count) override;
 
 private:
@@ -52,5 +52,4 @@ private:
 	QScopedPointer<SystemConsoleInterface> mSystemConsole;
 };
 
-}
-}
+} // namespace trikHal::stub
