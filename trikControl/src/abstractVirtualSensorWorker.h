@@ -45,9 +45,8 @@ public:
 	/// @param inputFile - sensor input fifo. Note that we will write data here, not read it.
 	/// @param outputFile - sensor output fifo. Note that we will read sensor data from here.
 	/// @param state - shared state of a sensor.
-	AbstractVirtualSensorWorker(QString script, const QString &inputFile, QString outputFile,
-		DeviceState &state, trikHal::HardwareAbstractionInterface &hardwareAbstraction,
-		QString sensorName);
+	AbstractVirtualSensorWorker(QString script, const QString &inputFile, QString outputFile, DeviceState &state,
+		trikHal::HardwareAbstractionInterface &hardwareAbstraction, QString sensorName);
 
 	~AbstractVirtualSensorWorker() override;
 

@@ -28,11 +28,8 @@
 
 using namespace trikControl;
 
-AbstractVirtualSensorWorker::AbstractVirtualSensorWorker(QString script,
-	const QString &inputFile,
-	QString outputFile, DeviceState &state,
-	trikHal::HardwareAbstractionInterface &hardwareAbstraction,
-	QString sensorName)
+AbstractVirtualSensorWorker::AbstractVirtualSensorWorker(QString script, const QString &inputFile, QString outputFile,
+	DeviceState &state, trikHal::HardwareAbstractionInterface &hardwareAbstraction, QString sensorName)
 	: mSystemConsole(hardwareAbstraction.systemConsole())
 	, mScript(std::move(script))
 	, mInputFile(hardwareAbstraction.createOutputDeviceFile(inputFile))
