@@ -98,7 +98,8 @@ void trikHal::trik::TrikIIOFile::readFile()
 		uint64_t timestamp;
 		memcpy(&timestamp, &buffer[8], sizeof(timestamp));
 		const uint64_t timestamp_mcsec = timestamp / 1000;
-		trikKernel::TimeVal eventTime(static_cast<int>(timestamp_mcsec / 1000000), static_cast<int>(timestamp_mcsec % 1000000));
+		trikKernel::TimeVal eventTime(static_cast<int>(timestamp_mcsec / 1000000),
+			static_cast<int>(timestamp_mcsec % 1000000));
 
 		QVector<int> sensorValues;
 		if (mScanType == ScanType::Accel) {

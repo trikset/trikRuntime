@@ -115,7 +115,8 @@ void TrikEventFile::readFile()
 
 	while ((size = static_cast<int>(::read(mEventFileDescriptor, static_cast<void *>(&event), sizeof(event))))
 		== static_cast<int>(sizeof(event))) {
-		trikKernel::TimeVal eventTime(static_cast<int>(event.time.tv_sec), static_cast<int>(event.time.tv_usec));
+		trikKernel::TimeVal eventTime(static_cast<int>(event.time.tv_sec),
+			static_cast<int>(event.time.tv_usec));
 		Q_EMIT newEvent(event.type, event.code, event.value, eventTime);
 	}
 

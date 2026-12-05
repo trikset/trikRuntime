@@ -24,8 +24,7 @@
 
 using namespace trikControl;
 
-ImitationCameraImplementation::ImitationCameraImplementation(QStringList filter,
-	const QString &path)
+ImitationCameraImplementation::ImitationCameraImplementation(QStringList filter, const QString &path)
 	: mFilters(std::move(filter))
 {
 	setTempDir(path);

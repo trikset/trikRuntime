@@ -77,6 +77,7 @@ public Q_SLOTS:
 	}
 
 	void setPeriod(int uSec) override;
+
 private:
 	QScopedPointer<trikHal::OutputDeviceFileInterface> mDutyFile;
 	QScopedPointer<trikHal::OutputDeviceFileInterface> mPeriodFile;

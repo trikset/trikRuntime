@@ -181,9 +181,15 @@ void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 		mLastUpdate = t;
 	} else {
 
-		const auto r0 = (static_cast<float>(mRawData[0]) * static_cast<float>(1 << GYRO_ARITHM_PRECISION) - static_cast<float>(mBias[0])) * GYRO_250DPS;
-		const auto r1 = (static_cast<float>(mRawData[1]) * static_cast<float>(1 << GYRO_ARITHM_PRECISION) - static_cast<float>(mBias[1])) * GYRO_250DPS;
-		const auto r2 = (static_cast<float>(mRawData[2]) * static_cast<float>(1 << GYRO_ARITHM_PRECISION) - static_cast<float>(mBias[2])) * GYRO_250DPS;
+		const auto r0 = (static_cast<float>(mRawData[0]) * static_cast<float>(1 << GYRO_ARITHM_PRECISION)
+					- static_cast<float>(mBias[0]))
+		                * GYRO_250DPS;
+		const auto r1 = (static_cast<float>(mRawData[1]) * static_cast<float>(1 << GYRO_ARITHM_PRECISION)
+					- static_cast<float>(mBias[1]))
+		                * GYRO_250DPS;
+		const auto r2 = (static_cast<float>(mRawData[2]) * static_cast<float>(1 << GYRO_ARITHM_PRECISION)
+					- static_cast<float>(mBias[2]))
+		                * GYRO_250DPS;
 
 		constexpr auto deltaConst = PI / 180 / 1000 / 1000000 / 2;
 		const auto dt = static_cast<float>((t - mLastUpdate)) * deltaConst;

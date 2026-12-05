@@ -76,8 +76,7 @@ private:
 TEST(differentOwnerPointertest, foreignPointerTest)
 {
 	TestHelper helper;
-	auto *ptr =
-		new DifferentOwnerPointer<TestHelper::Destructable>(*helper.destructable());
+	auto *ptr = new DifferentOwnerPointer<TestHelper::Destructable>(*helper.destructable());
 
 	delete ptr;
 	ASSERT_FALSE(helper.isDestroyed());
@@ -86,8 +85,7 @@ TEST(differentOwnerPointertest, foreignPointerTest)
 TEST(differentOwnerPointertest, ownPointerTest)
 {
 	TestHelper helper;
-	auto *ptr =
-		new DifferentOwnerPointer<TestHelper::Destructable>(helper.destructable());
+	auto *ptr = new DifferentOwnerPointer<TestHelper::Destructable>(helper.destructable());
 
 	delete ptr;
 	ASSERT_TRUE(helper.isDestroyed());
