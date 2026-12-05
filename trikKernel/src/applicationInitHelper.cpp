@@ -60,7 +60,7 @@ ApplicationInitHelper::ApplicationInitHelper(QCoreApplication &app)
 	mCommandLineParser.addOption("c", "config-path",
 		QObject::tr("Path to a directory where all configs for TRIK runtime are stored. Config files are\n"
 			    "\tsystem-config.xml (system-wide configuration of robot hardware for trikControl library) "
-	                    "and\n"
+			    "and\n"
 			    "\tmodel-config.xml (configuration of current model)."));
 
 	mCommandLineParser.addOption("d", "coredump-path",
