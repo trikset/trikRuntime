@@ -23,7 +23,7 @@ class Line : public Shape
 {
 public:
 	/// Line defined by its end points (x1,y1) and (x2, y2).
-	Line(int x1, int y1, int x2, int y2, QColor color, int penWidth);
+	Line(int x1, int y1, int x2, int y2, const QColor &color, int penWidth);
 
 	void draw(QPainter *painter) override;
 

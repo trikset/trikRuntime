@@ -42,84 +42,89 @@
 #include <trikControl/soundSensorInterface.h>
 #include <trikControl/vectorSensorInterface.h>
 
-trikControl::BrickFactory* PythonQtWrapper_trikControl__BrickFactory::new_trikControl__BrickFactory()
-{ 
-return new trikControl::BrickFactory(); }
-
-trikControl::BrickInterface*  PythonQtWrapper_trikControl__BrickFactory::static_trikControl__BrickFactory_create(const QString&  configFilesPath, const QString&  mediaPath)
+trikControl::BrickFactory *PythonQtWrapper_trikControl__BrickFactory::new_trikControl__BrickFactory()
 {
-  return (trikControl::BrickFactory::create(configFilesPath, mediaPath));
+	return new trikControl::BrickFactory();
 }
 
-trikControl::BrickInterface*  PythonQtWrapper_trikControl__BrickFactory::static_trikControl__BrickFactory_create(const QString&  systemConfig, const QString&  modelConfig, const QString&  mediaPath)
+trikControl::BrickInterface *PythonQtWrapper_trikControl__BrickFactory::static_trikControl__BrickFactory_create(
+	const QString &configFilesPath, const QString &mediaPath)
 {
-  return (trikControl::BrickFactory::create(systemConfig, modelConfig, mediaPath));
+	return (trikControl::BrickFactory::create(configFilesPath, mediaPath));
 }
 
-
-
-void PythonQtWrapper_trikControl__DisplayWidgetInterface::hidden(trikControl::DisplayWidgetInterface* theWrappedObject)
+trikControl::BrickInterface *PythonQtWrapper_trikControl__BrickFactory::static_trikControl__BrickFactory_create(
+	const QString &systemConfig, const QString &modelConfig, const QString &mediaPath)
 {
-  ( theWrappedObject->hidden());
+	return (trikControl::BrickFactory::create(systemConfig, modelConfig, mediaPath));
 }
 
-const QMetaObject*  PythonQtWrapper_trikControl__DisplayWidgetInterface::metaObject(trikControl::DisplayWidgetInterface* theWrappedObject) const
+void PythonQtWrapper_trikControl__DisplayWidgetInterface::hidden(trikControl::DisplayWidgetInterface *theWrappedObject)
 {
-  return ( theWrappedObject->metaObject());
+	(theWrappedObject->hidden());
 }
 
-void*  PythonQtWrapper_trikControl__DisplayWidgetInterface::qt_metacast(trikControl::DisplayWidgetInterface* theWrappedObject, const char*  arg__1)
+const QMetaObject *PythonQtWrapper_trikControl__DisplayWidgetInterface::metaObject(
+	trikControl::DisplayWidgetInterface *theWrappedObject) const
 {
-  return ( theWrappedObject->qt_metacast(arg__1));
+	return (theWrappedObject->metaObject());
 }
 
-void PythonQtWrapper_trikControl__DisplayWidgetInterface::shown(trikControl::DisplayWidgetInterface* theWrappedObject)
+void *PythonQtWrapper_trikControl__DisplayWidgetInterface::qt_metacast(
+	trikControl::DisplayWidgetInterface *theWrappedObject, const char *arg__1)
 {
-  ( theWrappedObject->shown());
+	return (theWrappedObject->qt_metacast(arg__1));
 }
 
-QString  PythonQtWrapper_trikControl__DisplayWidgetInterface::static_trikControl__DisplayWidgetInterface_tr(const char*  s, const char*  c, int  n)
+void PythonQtWrapper_trikControl__DisplayWidgetInterface::shown(trikControl::DisplayWidgetInterface *theWrappedObject)
 {
-  return (trikControl::DisplayWidgetInterface::tr(s, c, n));
+	(theWrappedObject->shown());
 }
 
-QString  PythonQtWrapper_trikControl__DisplayWidgetInterface::static_trikControl__DisplayWidgetInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__DisplayWidgetInterface::static_trikControl__DisplayWidgetInterface_tr(
+	const char *s, const char *c, int n)
 {
-  return (trikControl::DisplayWidgetInterface::trUtf8(s, c, n));
+	return (trikControl::DisplayWidgetInterface::tr(s, c, n));
 }
 
-
-
-trikControl::DisplayWidgetInterface*  PythonQtWrapper_trikControl__InternalBrickInterface::graphicsWidget(trikControl::InternalBrickInterface* theWrappedObject)
+QString PythonQtWrapper_trikControl__DisplayWidgetInterface::static_trikControl__DisplayWidgetInterface_trUtf8(
+	const char *s, const char *c, int n)
 {
-  return ( theWrappedObject->graphicsWidget());
+	return (trikControl::DisplayWidgetInterface::trUtf8(s, c, n));
 }
 
-QString  PythonQtWrapper_trikControl__InternalBrickInterface::static_trikControl__InternalBrickInterface_tr(const char*  s, const char*  c, int  n)
+trikControl::DisplayWidgetInterface *PythonQtWrapper_trikControl__InternalBrickInterface::graphicsWidget(
+	trikControl::InternalBrickInterface *theWrappedObject)
 {
-  return (trikControl::InternalBrickInterface::tr(s, c, n));
+	return (theWrappedObject->graphicsWidget());
 }
 
-QString  PythonQtWrapper_trikControl__InternalBrickInterface::static_trikControl__InternalBrickInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__InternalBrickInterface::static_trikControl__InternalBrickInterface_tr(
+	const char *s, const char *c, int n)
 {
-  return (trikControl::InternalBrickInterface::trUtf8(s, c, n));
+	return (trikControl::InternalBrickInterface::tr(s, c, n));
 }
 
-
-
-trikControl::DisplayWidgetInterface*  PythonQtWrapper_trikControl__InternalDisplayInterface::graphicsWidget(trikControl::InternalDisplayInterface* theWrappedObject)
+QString PythonQtWrapper_trikControl__InternalBrickInterface::static_trikControl__InternalBrickInterface_trUtf8(
+	const char *s, const char *c, int n)
 {
-  return &( theWrappedObject->graphicsWidget());
+	return (trikControl::InternalBrickInterface::trUtf8(s, c, n));
 }
 
-QString  PythonQtWrapper_trikControl__InternalDisplayInterface::static_trikControl__InternalDisplayInterface_tr(const char*  s, const char*  c, int  n)
+trikControl::DisplayWidgetInterface *PythonQtWrapper_trikControl__InternalDisplayInterface::graphicsWidget(
+	trikControl::InternalDisplayInterface *theWrappedObject)
 {
-  return (trikControl::InternalDisplayInterface::tr(s, c, n));
+	return &(theWrappedObject->graphicsWidget());
 }
 
-QString  PythonQtWrapper_trikControl__InternalDisplayInterface::static_trikControl__InternalDisplayInterface_trUtf8(const char*  s, const char*  c, int  n)
+QString PythonQtWrapper_trikControl__InternalDisplayInterface::static_trikControl__InternalDisplayInterface_tr(
+	const char *s, const char *c, int n)
 {
-  return (trikControl::InternalDisplayInterface::trUtf8(s, c, n));
+	return (trikControl::InternalDisplayInterface::tr(s, c, n));
 }
 
-
+QString PythonQtWrapper_trikControl__InternalDisplayInterface::static_trikControl__InternalDisplayInterface_trUtf8(
+	const char *s, const char *c, int n)
+{
+	return (trikControl::InternalDisplayInterface::trUtf8(s, c, n));
+}

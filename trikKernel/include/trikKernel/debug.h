@@ -30,7 +30,7 @@ class TRIKKERNEL_EXPORT Debugger : public QObject
 public:
 	/// Constructor.
 	/// @param methodName - name of a method to be logged
-	Debugger(const QString &methodName);
+	Debugger(QString methodName);
 
 	~Debugger() override;
 

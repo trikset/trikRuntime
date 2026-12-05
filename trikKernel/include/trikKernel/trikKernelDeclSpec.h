@@ -17,9 +17,9 @@
 #include <QtCore/qglobal.h>
 
 #ifndef TRIKKERNEL_EXPORT
-#  if defined(TRIKKERNEL_LIBRARY)
-#    define TRIKKERNEL_EXPORT Q_DECL_EXPORT
-#  else
-#    define TRIKKERNEL_EXPORT Q_DECL_IMPORT
-#  endif
+#	if defined(TRIKKERNEL_LIBRARY)
+#		define TRIKKERNEL_EXPORT Q_DECL_EXPORT
+#	else
+#		define TRIKKERNEL_EXPORT Q_DECL_IMPORT
+#	endif
 #endif

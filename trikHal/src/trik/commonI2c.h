@@ -21,11 +21,12 @@ namespace trikHal {
 namespace trik {
 
 /// Implementing an I2c device using linux I2c and I2c_RDRW
-class CommonI2c: public trikHal::MspI2cInterface
+class CommonI2c : public trikHal::MspI2cInterface
 {
 public:
 	/// Constructor
-	explicit CommonI2c(uint8_t regSize): mRegSize(regSize) {};
+	explicit CommonI2c(uint8_t regSize)
+		: mRegSize(regSize) {};
 
 	~CommonI2c() override;
 
@@ -55,7 +56,7 @@ private:
 	uint8_t mRegSize;
 	int mDeviceFileDescriptor = -1;
 	ushort mDeviceAddress = 0;
-	int write(uchar* writeData, ushort length);
+	int write(uchar *writeData, ushort length);
 };
 
 }

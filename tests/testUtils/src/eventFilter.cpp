@@ -17,19 +17,20 @@
 #include <QtCore/private/qobject_p.h>
 #include <QMetaMethod>
 
-bool tests::utils::EventFilter::eventFilter(QObject *o, QEvent *e) {
+bool tests::utils::EventFilter::eventFilter(QObject *o, QEvent *e)
+{
 	QMessageLogger log;
 	auto print = log.debug();
 	print << o << e;
-	switch(e->type()) {
-	default:break;
+	switch (e->type()) {
+	default:
+		break;
 	case QEvent::Type::MetaCall:
-		QMetaCallEvent * mev = static_cast<QMetaCallEvent*>(e);
+		QMetaCallEvent *mev = static_cast<QMetaCallEvent *>(e);
 		QMetaMethod slot = o->metaObject()->method(mev->id());
 		print << slot.methodSignature() << slot.methodType() << slot.name() << slot.typeName();
 		break;
 	}
-
 
 	return false;
 }

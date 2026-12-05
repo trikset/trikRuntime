@@ -42,7 +42,8 @@ class Keys : public KeysInterface
 public:
 	/// Constructor.
 	/// @param configurer - configurer object containing preparsed XML files with sensor parameters.
-	Keys(const trikKernel::Configurer &configurer, const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
+	Keys(const trikKernel::Configurer &configurer,
+		const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 
 	~Keys() override;
 
@@ -55,7 +56,7 @@ public Q_SLOTS:
 
 	bool isPressed(int code) override;
 
-	int buttonCode(bool wait = true) override;
+	int buttonCode(bool wait) override;
 
 Q_SIGNALS:
 	/// Emitted when a button's state changed.

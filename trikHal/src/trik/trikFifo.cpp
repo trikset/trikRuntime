@@ -64,14 +64,14 @@ bool TrikFifo::open()
 			termios t1 = t;
 			tcsetattr(mFileDescriptor, TCSANOW, &t);
 			if (tcgetattr(mFileDescriptor, &t1)
-					|| std::make_tuple(t.c_iflag, t.c_oflag, t.c_cflag, t.c_lflag)
-						!= std::make_tuple(t1.c_iflag, t1.c_oflag, t1.c_cflag, t1.c_lflag)) {
+				|| std::make_tuple(t.c_iflag, t.c_oflag, t.c_cflag, t.c_lflag)
+					   != std::make_tuple(t1.c_iflag, t1.c_oflag, t1.c_cflag, t1.c_lflag)) {
 				QLOG_ERROR() << __PRETTY_FUNCTION__ << ": tcsetattr failed for" << mFileName;
 			}
-			if (cfsetospeed (&t, B230400)) {
+			if (cfsetospeed(&t, B230400)) {
 				QLOG_ERROR() << __PRETTY_FUNCTION__ << ": cfsetospeed 230400 failed for" << mFileName;
 			}
-			if (cfsetispeed (&t, B230400)) {
+			if (cfsetispeed(&t, B230400)) {
 				QLOG_ERROR() << __PRETTY_FUNCTION__ << ": cfsetispeed 230400 failed for" << mFileName;
 			}
 		}
@@ -101,7 +101,7 @@ void TrikFifo::readFile()
 	}
 	bytes.resize(static_cast<int>(bytesRead));
 	Q_EMIT newData(bytes);
-	mBuffer += QByteArray(reinterpret_cast<char*>(bytes.data()), bytes.size());
+	mBuffer += QByteArray(reinterpret_cast<char *>(bytes.data()), bytes.size());
 	if (mBuffer.contains("\n")) {
 		QStringList lines = mBuffer.split('\n', Qt::KeepEmptyParts);
 

@@ -27,7 +27,7 @@ class StubFifo : public FifoInterface
 public:
 	/// Constructor.
 	/// @param fileName - FIFO file name.
-	StubFifo(const QString &fileName);
+	StubFifo(QString fileName);
 
 	bool open() override;
 	bool close() override;

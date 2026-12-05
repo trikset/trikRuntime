@@ -29,8 +29,8 @@
 
 using namespace trikHal::trik;
 
-TrikEventFile::TrikEventFile(const QString &fileName)
-	: mFileName(fileName)
+TrikEventFile::TrikEventFile(QString fileName)
+	: mFileName(std::move(fileName))
 {
 }
 
@@ -47,7 +47,6 @@ bool TrikEventFile::open()
 		checkTimer.start(100);
 
 		QTimer::singleShot(2000, mInitWaitingLoop.data(), &QEventLoop::quit);
-
 
 		mInitWaitingLoop->exec();
 	}
@@ -114,10 +113,10 @@ void TrikEventFile::readFile()
 
 	mSocketNotifier->setEnabled(false);
 
-	while ((size = ::read(mEventFileDescriptor, static_cast<void*>(&event), sizeof(event)))
-			== static_cast<int>(sizeof(event)))
-	{
-		trikKernel::TimeVal eventTime(event.time.tv_sec, event.time.tv_usec);
+	while ((size = static_cast<int>(::read(mEventFileDescriptor, static_cast<void *>(&event), sizeof(event))))
+		== static_cast<int>(sizeof(event))) {
+		trikKernel::TimeVal eventTime(static_cast<int>(event.time.tv_sec),
+			static_cast<int>(event.time.tv_usec));
 		Q_EMIT newEvent(event.type, event.code, event.value, eventTime);
 	}
 

@@ -32,8 +32,8 @@ bool TrikSystemConsole::startProcess(const QString &processName, const QStringLi
 	return QProcess::startDetached(processName, arguments);
 }
 
-bool TrikSystemConsole::startProcessSynchronously(const QString &processName, const QStringList &arguments
-		, QString * const output)
+bool TrikSystemConsole::startProcessSynchronously(const QString &processName, const QStringList &arguments,
+	QString *const output)
 {
 	const QFileInfo executableFileInfo(processName);
 
@@ -46,14 +46,14 @@ bool TrikSystemConsole::startProcessSynchronously(const QString &processName, co
 
 	if (process.state() != QProcess::Running) {
 		QLOG_ERROR() << "Cannot launch process" << executableFileInfo.filePath() << " in "
-				<< executableFileInfo.absolutePath();
+			     << executableFileInfo.absolutePath();
 
 		return false;
 	}
 
 	if (!process.waitForFinished()) {
-		QLOG_ERROR() << "Process" << executableFileInfo.filePath() << " in " << executableFileInfo.absolutePath()
-				<< "hanged up or finished unexpectedly!";
+		QLOG_ERROR() << "Process" << executableFileInfo.filePath() << " in "
+			     << executableFileInfo.absolutePath() << "hanged up or finished unexpectedly!";
 
 		return false;
 	}

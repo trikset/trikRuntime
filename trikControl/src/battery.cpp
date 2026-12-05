@@ -26,7 +26,7 @@ Battery::Battery(MspCommunicatorInterface &communicator)
 float Battery::readVoltage()
 {
 	/// @todo: Remove these arcane numbers, or Something may be unexpectedly summoned by them.
-	return (readRawDataVoltage() / 1023.0) * 3.3 * (7.15 + 2.37) / 2.37;
+	return (readRawDataVoltage() / 1023.0f) * 3.3f * static_cast<float>(7.15 + 2.37) / 2.37f;
 }
 
 float Battery::readRawDataVoltage()
@@ -38,7 +38,7 @@ float Battery::readRawDataVoltage()
 	command[2] = static_cast<char>(0x02);
 	command[3] = static_cast<char>(0x00);
 
-	return mCommunicator.read(command);
+	return static_cast<float>(mCommunicator.read(command));
 }
 
 Battery::Status Battery::status() const

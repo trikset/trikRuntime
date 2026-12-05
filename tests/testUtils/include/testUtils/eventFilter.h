@@ -19,12 +19,15 @@ namespace tests {
 namespace utils {
 
 /// Event filter for debug purposes
-class TESTUTILS_EXPORT EventFilter: public QObject
+class TESTUTILS_EXPORT EventFilter : public QObject
 {
 	Q_OBJECT
 public:
 	/// ctor
-	explicit EventFilter(QObject *parent = nullptr):QObject(parent) {}
+	explicit EventFilter(QObject *parent = nullptr)
+		: QObject(parent)
+	{
+	}
 
 	/// default method to filter events
 	bool eventFilter(QObject *o, QEvent *e) override;

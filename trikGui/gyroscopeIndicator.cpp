@@ -18,9 +18,13 @@
 using namespace trikGui;
 
 GyroscopeIndicator::GyroscopeIndicator(trikControl::GyroSensorInterface *gyroscope, QObject *parent)
-	: AbstractIndicator(parent), mGyroscope(gyroscope) {}
+	: AbstractIndicator(parent)
+	, mGyroscope(gyroscope)
+{
+}
 
-void GyroscopeIndicator::renew() {
+void GyroscopeIndicator::renew()
+{
 	auto value = mGyroscope != nullptr ? mGyroscope->read() : QVector<int>();
 	if (value.size() < 3) {
 		return;
@@ -30,4 +34,7 @@ void GyroscopeIndicator::renew() {
 	Q_EMIT coordsChanged();
 }
 
-QVector<int> GyroscopeIndicator::coords() { return mCoords; }
+QVector<int> GyroscopeIndicator::coords()
+{
+	return mCoords;
+}

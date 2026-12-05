@@ -22,8 +22,8 @@
 
 using namespace trikControl;
 
-ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &configurer
-		, const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &configurer,
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 	: mDutyFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "deviceFile")))
 	, mPeriodFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "periodFile")))
 	, mRunFile(hardwareAbstraction.createOutputDeviceFile(configurer.attributeByPort(port, "runFile")))
@@ -36,13 +36,13 @@ ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &config
 	QString captureFileAttribute = "";
 	captureFileAttribute = configurer.attributeByPort(port, "captureFile", &captureFileAttribute);
 	if (!captureFileAttribute.isEmpty()) {
-	    QScopedPointer<trikHal::OutputDeviceFileInterface> captureFile
-	            (hardwareAbstraction.createOutputDeviceFile(captureFileAttribute));
-	    if (!captureFile->open()) {
-	        mState.fail();
-	        return;
-	    }
-	    captureFile->write(QString::number(0));
+		QScopedPointer<trikHal::OutputDeviceFileInterface> captureFile(
+			hardwareAbstraction.createOutputDeviceFile(captureFileAttribute));
+		if (!captureFile->open()) {
+			mState.fail();
+			return;
+		}
+		captureFile->write(QString::number(0));
 	}
 
 	const auto configure = [this, &port, &configurer](const QString &parameterName) {
@@ -69,7 +69,6 @@ ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &config
 		mRunFile->write(QString::number(mRun ? 1 : 0));
 	}
 
-
 	if (!mDutyFile->open()) {
 		mState.fail();
 		return;
@@ -81,9 +80,7 @@ ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &config
 	setPeriod(mPeriod / 1000);
 }
 
-ServoMotor::~ServoMotor()
-{
-}
+ServoMotor::~ServoMotor() = default;
 
 ServoMotor::Status ServoMotor::status() const
 {
@@ -107,7 +104,7 @@ int ServoMotor::power() const
 
 int ServoMotor::frequency() const
 {
-	return 1000000000.0 / static_cast<qreal>(mPeriod);
+	return static_cast<int>(1000000000.0 / static_cast<qreal>(mPeriod));
 }
 
 int ServoMotor::duty() const
@@ -130,7 +127,7 @@ void ServoMotor::powerOff()
 
 void ServoMotor::setPeriod(int uSec)
 {
-	const QString command = QString::number(uSec * 1000);
+	const QString command = QString::number(static_cast<unsigned int>(uSec) * 1000u);
 	mPeriodFile->write(command);
 }
 

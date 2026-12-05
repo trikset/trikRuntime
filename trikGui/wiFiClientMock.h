@@ -30,7 +30,8 @@ struct NetworkInfoMock {
 	Q_PROPERTY(QString security READ security)
 
 public:
-	QString security() {
+	QString security()
+	{
 		if (this->mSecurity == trikWiFi::Security::wpa) {
 			return "wpa";
 		} else if (this->mSecurity == trikWiFi::Security::wep) {
@@ -86,8 +87,8 @@ public:
 class WiFiClientMock : public QAbstractListModel
 {
 	Q_OBJECT
-	Q_PROPERTY(
-	    QVector<trikGui::NetworkInfoMock> availableNetworks READ availableNetworks NOTIFY availableNetworksChanged)
+	Q_PROPERTY(QVector<trikGui::NetworkInfoMock> availableNetworks READ availableNetworks NOTIFY
+			availableNetworksChanged)
 	Q_PROPERTY(ConnectionState connectionState READ connectionState NOTIFY connectionStateChanged)
 	Q_PROPERTY(QString currentSsid READ currentSsid NOTIFY currentSsidChanged)
 	Q_PROPERTY(QString ipValue READ ipValue NOTIFY ipValueChanged)
@@ -129,9 +130,9 @@ private:
 	QVector<NetworkInfoMock> mAvailableNetworks;
 	QString mCurrentSsid;
 	QHash<QString, NetworkInfoMock> mNetworks;
-	ConnectionState mConnectionState{};
+	ConnectionState mConnectionState {};
 	QString mIpValue;
-	bool isScanning{true};
+	bool isScanning {true};
 
 	ConnectionState connectionState();
 	QString currentSsid();

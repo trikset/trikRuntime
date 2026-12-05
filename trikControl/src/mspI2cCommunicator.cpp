@@ -40,8 +40,8 @@ MspI2cCommunicator::MspI2cCommunicator(const trikKernel::Configurer &configurer,
 	}
 }
 
-MspI2cCommunicator::MspI2cCommunicator(const trikKernel::Configurer &configurer,
-		trikHal::MspI2cInterface &i2c, uint8_t bus, uint8_t deviceId)
+MspI2cCommunicator::MspI2cCommunicator(const trikKernel::Configurer &configurer, trikHal::MspI2cInterface &i2c,
+	uint8_t bus, uint8_t deviceId)
 	: mI2c(i2c)
 	, mState("I2C Communicator")
 {
@@ -92,7 +92,8 @@ int MspI2cCommunicator::read(const QByteArray &data)
 	return mI2c.read(data);
 }
 
-QVector<uint8_t> MspI2cCommunicator::readX(const QByteArray &data) {
+QVector<uint8_t> MspI2cCommunicator::readX(const QByteArray &data)
+{
 	if (!mState.isReady()) {
 		QLOG_ERROR() << "Trying to read data from I2C communicator which is not ready, ignoring";
 		return {};

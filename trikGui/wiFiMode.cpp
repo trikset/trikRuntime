@@ -22,24 +22,31 @@
 #include "wiFiInit.h"
 #include <QQmlContext>
 
-
 using namespace trikGui;
 
 WiFiMode::WiFiMode(trikWiFi::TrikWiFi &wiFi, QQmlApplicationEngine *engine, QObject *parent)
-	: QObject(parent), mWiFi(wiFi), mEngine(engine), mRcReader(trikKernel::Paths::trikRcName()) {}
+	: QObject(parent)
+	, mWiFi(wiFi)
+	, mEngine(engine)
+	, mRcReader(trikKernel::Paths::trikRcName())
+{
+}
 
-void WiFiMode::createWiFiClient() {
+void WiFiMode::createWiFiClient()
+{
 	auto *wiFiClient = new WiFiClient(mWiFi, this);
 	mEngine->rootContext()->setContextProperty("WiFiClientServer", wiFiClient);
 	wiFiClient->scanWiFi();
 }
 
-void WiFiMode::createWiFiAP() {
+void WiFiMode::createWiFiAP()
+{
 	auto *wiFiAP = new WiFiAP(this);
 	mEngine->rootContext()->setContextProperty("WiFiAPServer", wiFiAP);
 }
 
-void WiFiMode::setMode(Mode mode) {
+void WiFiMode::setMode(Mode mode)
+{
 	mRcReader.read();
 	const QString currentModeText = mRcReader.value("trik_wifi_mode");
 
@@ -102,11 +109,18 @@ void WiFiMode::setMode(Mode mode) {
 	}
 }
 
-QString WiFiMode::initStatus() { return mInitStatus; }
+QString WiFiMode::initStatus()
+{
+	return mInitStatus;
+}
 
-void WiFiMode::setQmlParent(QObject *parent) { setParent(parent); }
+void WiFiMode::setQmlParent(QObject *parent)
+{
+	setParent(parent);
+}
 
-WiFiMode::Mode WiFiMode::currentMode() {
+WiFiMode::Mode WiFiMode::currentMode()
+{
 	mRcReader.read();
 	const QString currentModeText = mRcReader.value("trik_wifi_mode");
 

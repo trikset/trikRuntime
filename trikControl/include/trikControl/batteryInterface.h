@@ -36,4 +36,4 @@ public Q_SLOTS:
 
 }
 
-Q_DECLARE_METATYPE(trikControl::BatteryInterface*)
+Q_DECLARE_METATYPE(trikControl::BatteryInterface *)

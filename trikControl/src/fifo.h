@@ -37,7 +37,7 @@ class FifoInterface;
 namespace trikControl {
 
 /// Class that represents linux FIFO file, which is commonly used by various sensors.
-class Fifo: public FifoInterface
+class Fifo : public FifoInterface
 {
 	Q_OBJECT
 
@@ -46,8 +46,8 @@ public:
 	/// @param virtualPort - port in system-config.xml on which this FIFO file is configured.
 	/// @param configurer - configurer object containing preparsed XML files with parameters.
 	/// @param hardwareAbstraction - interface to underlying hardware or operating system capabilities of a robot.
-	Fifo(const QString &virtualPort, const trikKernel::Configurer &configurer
-			, const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
+	Fifo(const QString &virtualPort, const trikKernel::Configurer &configurer,
+		const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 
 	/// Constructor. Creates FIFO worker and moves it in a separate thread.
 	/// @param fileName - name of a FIFO file.

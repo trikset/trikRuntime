@@ -28,11 +28,7 @@ class TRIKCONTROL_EXPORT SensorInterface : public QObject, public DeviceInterfac
 	Q_OBJECT
 
 public:
-	enum class Type {
-		analogSensor
-		, digitalSensor
-		, specialSensor
-	};
+	enum class Type { analogSensor, digitalSensor, specialSensor };
 
 	/// Gets minimal possible value for sensor reading received by read() slot.
 	virtual int minValue() const = 0;

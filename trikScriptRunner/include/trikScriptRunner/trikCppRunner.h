@@ -40,10 +40,8 @@ class TRIKSCRIPTRUNNER_EXPORT TrikCppRunner : public TrikScriptRunnerInterface
 	Q_OBJECT
 
 public:
-	TrikCppRunner(trikControl::BrickInterface *brick
-			, trikNetwork::MailboxInterface *mailbox
-			, TrikScriptControlInterface *scriptControl
-			);
+	TrikCppRunner(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *mailbox,
+		TrikScriptControlInterface *scriptControl);
 
 	~TrikCppRunner() override;
 
@@ -55,7 +53,10 @@ public:
 
 	QStringList knownMethodNames() const override;
 
-	bool wasError() override { return mHadError; }
+	bool wasError() override
+	{
+		return mHadError;
+	}
 
 public Q_SLOTS:
 	/// @param script  - ignored (C++ programs are precompiled; pass empty string).
@@ -73,8 +74,8 @@ private Q_SLOTS:
 private:
 	QPointer<CppEngineWorker> mWorker; // memory managed by mWorkerThread via deleteLater
 	QThread mWorkerThread;
-	int mMaxScriptId { 0 };
-	bool mHadError { false };
+	int mMaxScriptId {0};
+	bool mHadError {false};
 };
 
 } // namespace trikScriptRunner

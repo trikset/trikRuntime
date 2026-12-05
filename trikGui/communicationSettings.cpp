@@ -20,7 +20,9 @@
 using namespace trikGui;
 
 CommunicationSettings::CommunicationSettings(trikNetwork::MailboxInterface &mailbox, QObject *parent)
-	: QObject(parent), mMailbox(mailbox) {
+	: QObject(parent)
+	, mMailbox(mailbox)
+{
 
 	mHullNumber = mailbox.myHullNumber();
 	const auto hostAddressString = mailbox.serverIp();
@@ -43,7 +45,8 @@ static bool isValidOctet(const QString &s)
 	return ok && v >= 0 && v <= 255;
 }
 
-void CommunicationSettings::connectToLeader(const QString &newThirdFourthIpPart) {
+void CommunicationSettings::connectToLeader(const QString &newThirdFourthIpPart)
+{
 	mMailbox.renewIp();
 	QStringList result = mMailbox.myIp().split('.');
 	QStringList thirdFourthIpPart = newThirdFourthIpPart.split('.');
@@ -66,14 +69,24 @@ void CommunicationSettings::connectToLeader(const QString &newThirdFourthIpPart)
 	mMailbox.connect(result.join("."));
 }
 
-QString CommunicationSettings::hullNumber() const {
-	return QString("%1").arg(mHullNumber, 2, 10, QChar('0'));;
+QString CommunicationSettings::hullNumber() const
+{
+	return QString("%1").arg(mHullNumber, 2, 10, QChar('0'));
+	;
 }
 
-QString CommunicationSettings::thirdFourthIpPart() const {
-	return QString("%1").arg(mThirdFourthIpPart, 6, 10, QChar('0')).insert(3, ".");;
+QString CommunicationSettings::thirdFourthIpPart() const
+{
+	return QString("%1").arg(mThirdFourthIpPart, 6, 10, QChar('0')).insert(3, ".");
+	;
 }
 
-void CommunicationSettings::setHullNumber(int newHullNumber) { mMailbox.setHullNumber(newHullNumber); }
+void CommunicationSettings::setHullNumber(int newHullNumber)
+{
+	mMailbox.setHullNumber(newHullNumber);
+}
 
-void CommunicationSettings::setQmlParent(QObject *parent) { setParent(parent); }
+void CommunicationSettings::setQmlParent(QObject *parent)
+{
+	setParent(parent);
+}

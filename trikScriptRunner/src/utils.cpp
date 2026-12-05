@@ -20,7 +20,8 @@
 
 using namespace trikScriptRunner;
 
-QScriptValue Utils::clone(const QScriptValue &prototype, QScriptEngine * const engine)
+// NOLINTNEXTLINE(misc-no-recursion)
+QScriptValue Utils::clone(const QScriptValue &prototype, QScriptEngine *const engine)
 {
 	QScriptValue copy;
 	if (prototype.isFunction()) {
@@ -46,11 +47,8 @@ QScriptValue Utils::clone(const QScriptValue &prototype, QScriptEngine * const e
 	} else if (prototype.isNull()) {
 		copy = QScriptValue();
 	} else if (prototype.isObject()) {
-		if (prototype.toString() == "[object Math]"
-				|| prototype.toString() == "[object Object]"
-				|| prototype.toString() == "[object JSON]"
-				)
-		{
+		if (prototype.toString() == "[object Math]" || prototype.toString() == "[object Object]"
+			|| prototype.toString() == "[object JSON]") {
 			// Do not copy intrinsic objects, we will not be able to copy their functions properly anyway.
 			return prototype;
 		}
@@ -78,6 +76,7 @@ bool Utils::hasProperty(const QScriptValue &object, const QString &property)
 	return false;
 }
 
+// NOLINTNEXTLINE(misc-no-recursion)
 void Utils::copyRecursivelyTo(const QScriptValue &prototype, QScriptValue &target, QScriptEngine *engine)
 {
 	QScriptValueIterator iterator(prototype);

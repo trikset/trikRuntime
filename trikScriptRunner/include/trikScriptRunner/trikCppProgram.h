@@ -49,14 +49,13 @@ namespace trikScriptRunner {
 class TrikCppProgram
 {
 public:
-	TrikCppProgram(trikControl::BrickInterface *brick
-			, trikNetwork::MailboxInterface *mailbox
-			, TrikScriptControlInterface *scriptControl
-			)
+	TrikCppProgram(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *mailbox,
+		TrikScriptControlInterface *scriptControl)
 		: mBrick(brick)
 		, mMailbox(mailbox)
 		, mScriptControl(scriptControl)
-	{}
+	{
+	}
 
 	virtual ~TrikCppProgram() = default;
 
@@ -65,10 +64,11 @@ public:
 	///        Check it in your main loop: while (!isTerminate) { ... }
 	virtual void startProgram(const std::atomic<bool> &isTerminate) = 0;
 
-	TrikCppProgram (const TrikCppProgram&) = delete;
-	TrikCppProgram &operator=(const TrikCppProgram&) = delete;
+	TrikCppProgram(const TrikCppProgram &) = delete;
+	TrikCppProgram &operator=(const TrikCppProgram &) = delete;
 
-	QVector<int32_t> getPhoto(const QString &port = QStringLiteral("video2")) {
+	QVector<int32_t> getPhoto(const QString &port = QStringLiteral("video2"))
+	{
 		return trikControl::Utilities::rescalePhoto(mBrick->getStillImage(port));
 	}
 
@@ -79,11 +79,8 @@ protected:
 };
 
 /// Signature of the factory function that every user .so must export as extern "C".
-using TrikCppProgramFactory = TrikCppProgram* (*)(
-		trikControl::BrickInterface *brick,
-		trikNetwork::MailboxInterface *mailbox,
-		TrikScriptControlInterface *scriptControl
-);
+using TrikCppProgramFactory = TrikCppProgram *(*)(trikControl::BrickInterface * brick,
+	trikNetwork::MailboxInterface *mailbox, TrikScriptControlInterface *scriptControl);
 
 } // namespace trikScriptRunner
 
@@ -98,10 +95,8 @@ using TrikCppProgramFactory = TrikCppProgram* (*)(
 // NOTE: parentheses around ClassName would turn this into placement new — false positive.
 // NOLINTBEGIN(bugprone-macro-parentheses)
 #define TRIK_REGISTER_CPP_PROGRAM(ClassName) \
-	extern "C" trikScriptRunner::TrikCppProgram *createTrikCppProgram( \
-			trikControl::BrickInterface *brick, \
-			trikNetwork::MailboxInterface *mailbox, \
-			trikScriptRunner::TrikScriptControlInterface *scriptControl) \
+	extern "C" trikScriptRunner::TrikCppProgram *createTrikCppProgram(trikControl::BrickInterface *brick, \
+		trikNetwork::MailboxInterface *mailbox, trikScriptRunner::TrikScriptControlInterface *scriptControl) \
 	{ \
 		return new ClassName(brick, mailbox, scriptControl); \
 	}

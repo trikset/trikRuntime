@@ -14,6 +14,8 @@
 
 #include "src/abstractVirtualSensorWorker.h"
 
+#include <utility>
+
 #include <QtCore/QFileInfo>
 
 #include <unistd.h>
@@ -26,16 +28,15 @@
 
 using namespace trikControl;
 
-AbstractVirtualSensorWorker::AbstractVirtualSensorWorker(const QString &script, const QString &inputFile // NOLINT(modernize-pass-by-value)
-		, const QString &outputFile, DeviceState &state, trikHal::HardwareAbstractionInterface &hardwareAbstraction // NOLINT(modernize-pass-by-value)
-		, const QString &sensorName) // NOLINT(modernize-pass-by-value)
+AbstractVirtualSensorWorker::AbstractVirtualSensorWorker(QString script, const QString &inputFile, QString outputFile,
+	DeviceState &state, trikHal::HardwareAbstractionInterface &hardwareAbstraction, QString sensorName)
 	: mSystemConsole(hardwareAbstraction.systemConsole())
-	, mScript(script)
+	, mScript(std::move(script))
 	, mInputFile(hardwareAbstraction.createOutputDeviceFile(inputFile))
 	, mState(state)
 	, mHardwareAbstraction(hardwareAbstraction)
-	, mOutputFile(outputFile)
-	, mSensorName(sensorName)
+	, mOutputFile(std::move(outputFile))
+	, mSensorName(std::move(sensorName))
 {
 }
 
@@ -64,7 +65,8 @@ void AbstractVirtualSensorWorker::init()
 {
 	mOutputFifo.reset(mHardwareAbstraction.createFifo(mOutputFile));
 
-	if (mState.isReady() && QFileInfo::exists(mInputFile->fileName()) && QFileInfo::exists(mOutputFifo->fileName())) {
+	if (mState.isReady() && QFileInfo::exists(mInputFile->fileName())
+		&& QFileInfo::exists(mOutputFifo->fileName())) {
 		// Sensor is up and ready.
 		QLOG_ERROR() << "Trying to init video sensor that is already running, ignoring";
 		return;
@@ -128,14 +130,13 @@ void AbstractVirtualSensorWorker::openFifos()
 
 	QLOG_INFO() << "Opening" << mOutputFifo->fileName();
 
-	connect(mOutputFifo.data(), &trikHal::FifoInterface::newLine
-			, this, &AbstractVirtualSensorWorker::onNewDataInOutputFifo);
+	connect(mOutputFifo.data(), &trikHal::FifoInterface::newLine, this,
+		&AbstractVirtualSensorWorker::onNewDataInOutputFifo);
 
 	if (!mOutputFifo->open()) {
 		mState.fail();
 		return;
 	}
-
 
 	QLOG_INFO() << "Opening" << mInputFile->fileName();
 

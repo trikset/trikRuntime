@@ -36,13 +36,18 @@ public:
 	~WiFiInit() override;
 
 	enum class Result {
-		success   // script exited 0 — mode switch complete
-		, cancelled // user cancelled, sigterm_handler restored previous mode (exit 2)
-		, fail    // script error (exit 1 or crash)
+		success // script exited 0 — mode switch complete
+		,
+		cancelled // user cancelled, sigterm_handler restored previous mode (exit 2)
+		,
+		fail // script error (exit 1 or crash)
 	};
 
 	Q_PROPERTY(bool restoring READ isRestoring NOTIFY restoringChanged)
-	bool isRestoring() const { return mRestoring; }
+	bool isRestoring() const
+	{
+		return mRestoring;
+	}
 
 	/// Initialize wi-fi on the controller.
 	/// @param mode - wi-fi mode which we want to initialize.

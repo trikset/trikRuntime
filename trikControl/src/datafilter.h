@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-
 #pragma once
 
 #include <QObject>
@@ -32,7 +31,7 @@ public:
 	int applyFilter(int data);
 
 private:
-	int getMedian3(int data);
+	int getMedian3(int c);
 
 	std::function<int(int)> mFilterFunction;
 

@@ -15,6 +15,8 @@
 #include "imitationCameraImplementation.h"
 #include "cameraDeviceInterface.h"
 
+#include <utility>
+
 #include <QtCore/QDir>
 #include <QtGui/QImage>
 
@@ -22,19 +24,18 @@
 
 using namespace trikControl;
 
-ImitationCameraImplementation::ImitationCameraImplementation(const QStringList &filter, const QString &path) // NOLINT(modernize-pass-by-value)
-	: mFilters(filter)
+ImitationCameraImplementation::ImitationCameraImplementation(QStringList filter, const QString &path)
+	: mFilters(std::move(filter))
 {
 	setTempDir(path);
-	mFiles = QDir(getTempDir()).entryInfoList(mFilters
-			, QDir::Filter::NoDotAndDotDot | QDir::Filter::Readable | QDir::Filter::Files
-			, QDir::SortFlag::Name | QDir::SortFlag::IgnoreCase);
+	mFiles = QDir(getTempDir())
+	                 .entryInfoList(mFilters,
+				 QDir::Filter::NoDotAndDotDot | QDir::Filter::Readable | QDir::Filter::Files,
+				 QDir::SortFlag::Name | QDir::SortFlag::IgnoreCase);
 	if (mFiles.isEmpty()) {
-		QLOG_WARN() << "No files in directory " << getTempDir()
-				<< " matching" << mFilters;
+		QLOG_WARN() << "No files in directory " << getTempDir() << " matching" << mFilters;
 	} else {
-		QLOG_INFO() << "Few files matching regexps " << mFilters
-				<< " in file " << getTempDir();
+		QLOG_INFO() << "Few files matching regexps " << mFilters << " in file " << getTempDir();
 		if (mFiles.size() < 10) {
 			for (auto &&file : mFiles) {
 				QLOG_INFO() << file.fileName();
@@ -43,8 +44,8 @@ ImitationCameraImplementation::ImitationCameraImplementation(const QStringList &
 	}
 }
 
-
-QVector<uint8_t> ImitationCameraImplementation::getPhoto() {
+QVector<uint8_t> ImitationCameraImplementation::getPhoto()
+{
 	if (mFiles.isEmpty()) {
 		return {};
 	}

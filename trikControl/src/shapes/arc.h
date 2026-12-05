@@ -23,7 +23,7 @@ class Arc : public Shape
 {
 public:
 	/// Arc in rectangle defined by (x,y,width,height), with given start and span angles.
-	Arc(int x, int y, int width, int height, int startAngle, int spanAngle, QColor color, int penWidth);
+	Arc(int x, int y, int width, int height, int startAngle, int spanAngle, const QColor &color, int penWidth);
 
 	void draw(QPainter *painter) override;
 

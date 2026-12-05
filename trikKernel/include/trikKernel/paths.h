@@ -62,15 +62,15 @@ public:
 
 private:
 	enum class Resource {
-		configs
-		, translations
-		, media
-		, localSettings
-		, logs
-		, coreDump
-		, userScripts
-		, systemScripts
-		, images
+		configs,
+		translations,
+		media,
+		localSettings,
+		logs,
+		coreDump,
+		userScripts,
+		systemScripts,
+		images
 	};
 
 	static QString path(const Resource &resource);

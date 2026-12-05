@@ -57,7 +57,6 @@ public:
 	/// Returns true if a gamepad was connected
 	Q_INVOKABLE virtual bool disconnect() = 0;
 
-
 Q_SIGNALS:
 	/// Emitted when user pulls finger off a pad.
 	/// @param pad - id of a pad on which the event occurs.

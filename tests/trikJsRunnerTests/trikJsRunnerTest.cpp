@@ -25,7 +25,6 @@
 #include <QTimer>
 #include <QOperatingSystemVersion>
 
-
 using namespace tests;
 constexpr auto SCRIPT_EXECUTION_TIMEOUT = 10000;
 constexpr auto EXIT_TIMEOUT = -93;
@@ -43,7 +42,7 @@ QScriptValue scriptAssert(QScriptContext *context, QScriptEngine *engine)
 
 	if (!context->argument(0).toBool()) {
 		ADD_FAILURE() << "Assertion failure at\n"
-				<< QStringList(context->backtrace().mid(1)).join("\n").toStdString();
+			      << QStringList(context->backtrace().mid(1)).join("\n").toStdString();
 	}
 
 	return {};
@@ -51,13 +50,13 @@ QScriptValue scriptAssert(QScriptContext *context, QScriptEngine *engine)
 
 void TrikJsRunnerTest::SetUp()
 {
-	mBrick.reset(trikControl::BrickFactory::create("./test-system-config.xml"
-					, "./test-model-config.xml", "./media"));
+	mBrick.reset(
+		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media"));
 	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*mBrick, nullptr));
 	mScriptRunner->setDefaultRunner(trikScriptRunner::ScriptType::JAVASCRIPT);
 	mScriptRunner->registerUserFunction("assert", scriptAssert);
 	QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunnerInterface::textInStdOut,
-					 mScriptRunner.data(), [this](const QString &m) { mStdOut += m; });
+		mScriptRunner.data(), [this](const QString &m) { mStdOut += m; });
 }
 
 void TrikJsRunnerTest::TearDown()
@@ -70,14 +69,13 @@ void TrikJsRunnerTest::TearDown()
 int TrikJsRunnerTest::run(const QString &script, const QString &file)
 {
 	QEventLoop wait;
-	QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunner::completed
-					 , &wait, [&wait](QString error, int)
-	{
+	QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunner::completed, &wait,
+		[&wait](QString error, int) {
 		if (!error.isEmpty()) {
 			std::cout << "Engine returned error:" << error.toStdString() << std::endl;
 		}
 		wait.exit(error.isEmpty() ? EXIT_SCRIPT_SUCCESS : EXIT_SCRIPT_ERROR);
-	}, Qt::QueuedConnection ) ; // prevent `exit` before `exec` via QueuedConnection
+	}, Qt::QueuedConnection); // prevent `exit` before `exec` via QueuedConnection
 	QTimer::singleShot(SCRIPT_EXECUTION_TIMEOUT, &wait, std::bind(&QEventLoop::exit, &wait, EXIT_TIMEOUT));
 
 	mScriptRunner->run(script, file);
@@ -90,14 +88,13 @@ int TrikJsRunnerTest::run(const QString &script, const QString &file)
 int TrikJsRunnerTest::runDirectCommandAndWaitForQuit(const QString &script)
 {
 	QEventLoop wait;
-	QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunner::completed
-					 , &wait,  [&wait](QString error, int)
-	{
+	QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunner::completed, &wait,
+		[&wait](QString error, int) {
 		if (!error.isEmpty()) {
 			std::cout << "Engine returned error:" << error.toStdString() << std::endl;
 		}
 		wait.exit(error.isEmpty() ? EXIT_SCRIPT_SUCCESS : EXIT_SCRIPT_ERROR);
-	} , Qt::QueuedConnection ) ; // prevent `exit` before `exec` via QueuedConnection
+	}, Qt::QueuedConnection); // prevent `exit` before `exec` via QueuedConnection
 	QTimer::singleShot(SCRIPT_EXECUTION_TIMEOUT, &wait, std::bind(&QEventLoop::exit, &wait, EXIT_TIMEOUT));
 	mScriptRunner->runDirectCommand(script);
 
@@ -110,7 +107,7 @@ int TrikJsRunnerTest::runDirectCommandAndWaitForQuit(const QString &script)
 int TrikJsRunnerTest::runFromFile(const QString &fileName)
 {
 	try {
-		QString fileContents = trikKernel::FileUtils::readFromFile(":/data/"+fileName);
+		QString fileContents = trikKernel::FileUtils::readFromFile(":/data/" + fileName);
 
 		if (QOperatingSystemVersion::currentType() == QOperatingSystemVersion::OSType::Windows) {
 			fileContents = fileContents.replace("&&", ";");
@@ -147,8 +144,8 @@ TEST_F(TrikJsRunnerTest, AbortWhileTrueCheck)
 	t.setInterval(1000);
 	t.setSingleShot(true);
 	using trikScriptRunner::TrikScriptRunnerInterface;
-	QObject::connect(&scriptRunner(), &TrikScriptRunnerInterface::startedScript
-					 , &t, QOverload<>::of(&QTimer::start));
+	QObject::connect(&scriptRunner(), &TrikScriptRunnerInterface::startedScript, &t,
+		QOverload<>::of(&QTimer::start));
 	QObject::connect(&t, &QTimer::timeout, &scriptRunner(), &TrikScriptRunnerInterface::abort);
 	auto err = run("print('before'); while(1) { /**/ } print('after');", "_.js");
 	ASSERT_EQ(mStdOut.toStdString(), "before\n");
@@ -159,14 +156,14 @@ TEST_F(TrikJsRunnerTest, AbortWhileTrueCheck)
 TEST_F(TrikJsRunnerTest, scriptWaitQuit)
 {
 	const QString test = "s = Date.now();"
-				   "timeout=%1;"
-				   "script.wait(timeout);"
-				   "e = Date.now();"
-				   "print('Elapsed ', e-s, ' ms with expected ', timeout, ' ms');"
-				   "/*assert(Math.abs(e-s-timeout) <= Math.max(2, timeout/111));*/"
-				   "script.quit();";
+			     "timeout=%1;"
+			     "script.wait(timeout);"
+			     "e = Date.now();"
+			     "print('Elapsed ', e-s, ' ms with expected ', timeout, ' ms');"
+			     "/*assert(Math.abs(e-s-timeout) <= Math.max(2, timeout/111));*/"
+			     "script.quit();";
 
-	for (auto &&t: { 1000, 500, 200, 100, 50, 20, 10, 5, 3, 0}) {
+	for (auto &&t : {1000, 500, 200, 100, 50, 20, 10, 5, 3, 0}) {
 		auto err = runDirectCommandAndWaitForQuit(test.arg(t));
 		EXPECT_EQ(err, EXIT_SCRIPT_SUCCESS);
 		mStdOut.clear();
@@ -238,11 +235,11 @@ TEST_F(TrikJsRunnerTest, directCommandTest)
 
 	runDirectCommandAndWaitForQuit("script.system('"
 #ifdef Q_OS_WIN
-"DEL"
+				       "DEL"
 #else
-"rm"
+				       "rm"
 #endif
-	" test', true);");
+				       " test', true);");
 	ASSERT_FALSE(testFile.exists());
 	runDirectCommandAndWaitForQuit("script.quit();");
 }
@@ -252,17 +249,18 @@ TEST_F(TrikJsRunnerTest, directCommandThatQuitsImmediatelyTest)
 	auto testFileName = "test" + QString::number(QRandomGenerator::global()->generate(), 16);
 	::remove(testFileName.toStdString().c_str());
 	ASSERT_FALSE(QFileInfo::exists(testFileName));
-	auto exitCode = runDirectCommandAndWaitForQuit("script.system('echo 123 > "
-												   + testFileName + "', true); script.quit();");
+	auto exitCode = runDirectCommandAndWaitForQuit(
+		"script.system('echo 123 > " + testFileName + "', true); script.quit();");
 	ASSERT_EQ(exitCode, EXIT_SCRIPT_SUCCESS);
 	ASSERT_TRUE(QFileInfo::exists(testFileName));
 	tests::utils::Wait::wait(300);
 	runDirectCommandAndWaitForQuit("script.system('"
 #ifdef Q_OS_WIN
-	"DEL"
+				       "DEL"
 #else
-	"rm"
+				       "rm"
 #endif
-	" " + testFileName + "', true); script.quit();");
+				       " "
+				       + testFileName + "', true); script.quit();");
 	ASSERT_FALSE(QFileInfo::exists(testFileName));
 }

@@ -40,7 +40,7 @@ public Q_SLOTS:
 private:
 	QTimer mUpdateTimer;
 	Controller &mController;
-	WiFiMode::Mode mMode{trikGui::WiFiMode::Mode::Unknown};
+	WiFiMode::Mode mMode {trikGui::WiFiMode::Mode::Unknown};
 	WiFiMode::Mode mode();
 
 Q_SIGNALS:

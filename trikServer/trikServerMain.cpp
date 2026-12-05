@@ -15,9 +15,9 @@
 #include <QtCore/qglobal.h>
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-	#include <QtGui/QApplication>
+#	include <QtGui/QApplication>
 #else
-	#include <QtWidgets/QApplication>
+#	include <QtWidgets/QApplication>
 #endif
 
 #include <QtCore/QDebug>
@@ -49,13 +49,11 @@ int main(int argc, char *argv[])
 
 	QLOG_INFO() << "TrikServer started on port" << port;
 
-	QScopedPointer<trikControl::BrickInterface> brick(trikControl::BrickFactory::create(
-			initHelper.configPath(), trikKernel::Paths::mediaPath()));
+	QScopedPointer<trikControl::BrickInterface> brick(
+		trikControl::BrickFactory::create(initHelper.configPath(), trikKernel::Paths::mediaPath()));
 
-	trikKernel::Configurer configurer(
-			initHelper.configPath() + "/system-config.xml"
-			, initHelper.configPath() + "/model-config.xml"
-			);
+	trikKernel::Configurer configurer(initHelper.configPath() + "/system-config.xml",
+		initHelper.configPath() + "/model-config.xml");
 
 	QScopedPointer<trikNetwork::MailboxInterface> mailbox(trikNetwork::MailboxFactory::create(configurer));
 

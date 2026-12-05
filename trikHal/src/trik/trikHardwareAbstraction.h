@@ -40,10 +40,9 @@ public:
 	InputDeviceFileInterface *createInputDeviceFile(const QString &fileName) const override;
 	OutputDeviceFileInterface *createOutputDeviceFile(const QString &fileName) const override;
 	VideoDeviceFileInterface *createVideoDeviceFile( // NOLINT(google-default-arguments)
-			const QString &devicePath, uint32_t width, uint32_t height,
-			uint32_t fourcc, bool isWebcam = false) const override;
-	bool initVideoSensor(const QString &deviceFile, int i2cBus, int i2cAddress,
-			int gpioNumber) const override;
+		const QString &devicePath, uint32_t width, uint32_t height, uint32_t fourcc,
+		bool isWebcam = false) const override;
+	bool initVideoSensor(const QString &deviceFile, int i2cBus, int i2cAddress, int gpioNumber) const override;
 	FbOutputInterface *createFbOutput() const override;
 
 private:

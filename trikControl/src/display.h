@@ -25,7 +25,7 @@ namespace trikControl {
 class GuiWorker;
 
 /// Implementation of display interface for real robot.
-class /* TRIKCONTROL_EXPORT for ScriptRunner/PythonQt */ TRIKCONTROL_EXPORT  Display : public InternalDisplayInterface
+class /* TRIKCONTROL_EXPORT for ScriptRunner/PythonQt */ TRIKCONTROL_EXPORT Display : public InternalDisplayInterface
 {
 	Q_OBJECT
 
@@ -33,7 +33,7 @@ public:
 	/// Constructor.
 	/// @param guiThread - GUI thread of an application.
 	/// @param mediaPath - path to the directory with media files (it is expected to be ending with "/").
-	explicit Display(const QString &mediaPath);
+	explicit Display(QString mediaPath);
 
 	~Display() override;
 
@@ -64,7 +64,7 @@ public Q_SLOTS:
 
 private:
 	const QString mMediaPath;
-	GuiWorker *mGuiWorker;  // Has ownership.
+	GuiWorker *mGuiWorker; // Has ownership.
 };
 
 }

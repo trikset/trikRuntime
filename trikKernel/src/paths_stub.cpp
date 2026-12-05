@@ -24,14 +24,14 @@ using namespace trikKernel;
 
 QString Paths::path(const Resource &resource)
 {
-	QDir appPath = QCoreApplication::applicationDirPath();  // ../bin/debug/myapp.app/Contents/MacOS/ or ../bin/debug
+	QDir appPath = QCoreApplication::applicationDirPath(); // ../bin/debug/myapp.app/Contents/MacOS/ or ../bin/debug
 	if (appPath.dirName() == "MacOS") {
 		appPath.cdUp();
 		appPath.cdUp();
 		appPath.cdUp();
 	}
 
-	const QString currentPath = FileUtils::normalizePath(appPath.path());
+	QString currentPath = FileUtils::normalizePath(appPath.path());
 
 	if (resource == Resource::userScripts) {
 		return currentPath + "scripts/";

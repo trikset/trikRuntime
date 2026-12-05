@@ -17,9 +17,13 @@
 using namespace trikGui;
 
 Accelerometer::Accelerometer(trikControl::VectorSensorInterface *accelerometer, QObject *parent)
-	: AbstractIndicator(parent), mAccelerometer(accelerometer) {}
+	: AbstractIndicator(parent)
+	, mAccelerometer(accelerometer)
+{
+}
 
-void Accelerometer::renew() {
+void Accelerometer::renew()
+{
 	auto value = mAccelerometer != nullptr ? mAccelerometer->read() : QVector<int>();
 
 	if (value.size() < 3) {
@@ -30,4 +34,7 @@ void Accelerometer::renew() {
 	Q_EMIT coordsChanged();
 }
 
-QVector<int> Accelerometer::coords() { return mCoords; }
+QVector<int> Accelerometer::coords()
+{
+	return mCoords;
+}

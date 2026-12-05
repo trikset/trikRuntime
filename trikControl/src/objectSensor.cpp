@@ -23,8 +23,8 @@ using namespace trikControl;
 ObjectSensor::ObjectSensor(const QString &port, const trikKernel::Configurer &configurer)
 	: m("Object Sensor on " + port, configurer, port, trikDsp::Algorithm::Object)
 {
-	mToleranceFactor = ConfigurerHelper::configureChildReal(
-	                       configurer, m.state(), port, "objectSensor", "toleranceFactor");
+	mToleranceFactor =
+		ConfigurerHelper::configureChildReal(configurer, m.state(), port, "objectSensor", "toleranceFactor");
 
 	if (!m.state().isFailed()) {
 		m.state().ready();
@@ -95,8 +95,7 @@ void ObjectSensor::onResult(const trikDsp::OutArgs &result)
 
 	{
 		QWriteLocker locker(&mReadingLock);
-		mReading = {result.location.x, result.location.y,
-		            static_cast<int>(result.location.size)};
+		mReading = {result.location.x, result.location.y, static_cast<int>(result.location.size)};
 	}
 
 	if (hsvUpdated) {
@@ -107,4 +106,3 @@ void ObjectSensor::onResult(const trikDsp::OutArgs &result)
 		Q_EMIT activateRequested(m.inArgs(), m.videoOut(), false);
 	}
 }
-

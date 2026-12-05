@@ -41,17 +41,20 @@ public:
 	/// Constructor.
 	/// @param brick - reference to trikControl::Brick instance.
 	/// @param mailbox - mailbox object used to communicate with other robots.
-	TrikJavaScriptRunner(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface * mailbox
-						 , TrikScriptControlInterface *scriptControl);
+	TrikJavaScriptRunner(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *mailbox,
+		TrikScriptControlInterface *scriptControl);
 
 	~TrikJavaScriptRunner() override;
 
 	void registerUserFunction(const QString &name, QScriptEngine::FunctionSignature function) override;
-	void addCustomEngineInitStep(const std::function<void (QScriptEngine *)> &step) override;
+	void addCustomEngineInitStep(const std::function<void(QScriptEngine *)> &step) override;
 
 	QStringList knownMethodNames() const override;
 
-	bool wasError() override { return false; }
+	bool wasError() override
+	{
+		return false;
+	}
 
 public Q_SLOTS:
 	void run(const QString &script, const QString &fileName = "") override;
@@ -74,7 +77,7 @@ private:
 
 	QHash<int, QString> mScriptFileNames;
 	QScopedPointer<TrikVariablesServer> mVariablesServer;
-	QAtomicInt mFinishing { 0 };
+	QAtomicInt mFinishing {0};
 };
 
 }

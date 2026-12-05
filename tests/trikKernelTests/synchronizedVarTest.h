@@ -20,7 +20,6 @@ namespace tests {
 
 /// Test fixture for SynchronizedVar class.
 class SynchronizedVarTest : public testing::Test
-{
-};
+{};
 
 }

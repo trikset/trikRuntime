@@ -30,7 +30,8 @@ class TRIKCONTROL_EXPORT DisplayWidgetInterface : public QQuickPaintedItem
 public:
 	explicit DisplayWidgetInterface(QQuickItem *parent = nullptr)
 		: QQuickPaintedItem(parent)
-	{}
+	{
+	}
 
 	~DisplayWidgetInterface() override = default;
 

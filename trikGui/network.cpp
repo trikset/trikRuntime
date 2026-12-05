@@ -23,7 +23,9 @@
 using namespace trikKernel;
 using namespace trikGui;
 
-Network::Network(QObject *parent) : QObject(parent) {
+Network::Network(QObject *parent)
+	: QObject(parent)
+{
 	mUpdateTimer.setInterval(5000);
 	connect(&mUpdateTimer, &QTimer::timeout, this, &Network::updateIP);
 	connect(&mUpdateTimer, &QTimer::timeout, this, &Network::updateHostname);
@@ -31,12 +33,12 @@ Network::Network(QObject *parent) : QObject(parent) {
 	mUpdateTimer.start();
 }
 
-void Network::updateIP() {
+void Network::updateIP()
+{
 	QString newIp = "";
 	const auto &interfaces = QNetworkInterface::allInterfaces();
-	const auto &interface =
-		std::find_if(interfaces.begin(), interfaces.end(),
-			 [](const QNetworkInterface &interface) { return interface.name() == "wlan0"; });
+	const auto &interface = std::find_if(interfaces.begin(), interfaces.end(),
+		[](const QNetworkInterface &interface) { return interface.name() == "wlan0"; });
 	if (interface != interfaces.end()) {
 		const auto &entries = interface[0].addressEntries();
 		const auto &entry = std::find_if(entries.begin(), entries.end(), [](const QNetworkAddressEntry &entry) {
@@ -53,19 +55,30 @@ void Network::updateIP() {
 	}
 }
 
-void Network::updateHostname() {
+void Network::updateHostname()
+{
 	const QString name = trikKernel::FileUtils::readFromFile(trikKernel::Paths::hostnameName()).trimmed();
 	mHostName = name;
 	Q_EMIT hostNameChanged();
 }
 
-void Network::updateHullNumber() {
+void Network::updateHullNumber()
+{
 	QSettings settings(trikKernel::Paths::localSettings(), QSettings::IniFormat);
 	auto hullNumber = settings.value("hullNumber");
 	mHullNumber = QString::number(hullNumber.toInt());
 	Q_EMIT hullNumberChanged();
 }
 
-QString Network::hostName() { return mHostName; }
-QString Network::ip() { return mIp; }
-QString Network::hullNumber() { return mHullNumber; }
+QString Network::hostName()
+{
+	return mHostName;
+}
+QString Network::ip()
+{
+	return mIp;
+}
+QString Network::hullNumber()
+{
+	return mHullNumber;
+}

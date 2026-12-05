@@ -63,16 +63,15 @@ private:
 	const int mSampleSize;
 
 	/// Mode of device
-	const bool mBuffered { false };
+	const bool mBuffered {false};
 
-	long long mY1 { 0 };
+	long long mY1 {0};
 
-	long long mY2 { 0 };
+	long long mY2 {0};
 
-	long long mB { 0 };
+	long long mB {0};
 
 	static constexpr int M = 1 << 30;
 
-	double mOmega { std::nan("") };
+	double mOmega {std::nan("")};
 };
-

@@ -84,7 +84,6 @@ public Q_SLOTS:
 	/// Resets script execution state, clearing all flags and stopping all timers.
 	void reset() override;
 
-
 	// NOTE: If this incorrectly overriden signals removed, JS test expose the problem:
 	// quitSignal and stopWaiting are not delivered to the recivers. Very strange.
 Q_SIGNALS:
@@ -105,7 +104,6 @@ private:
 
 	QList<QTimer *> mTimers; // Has ownership.
 	trikControl::BrickInterface *mBrick {}; //Does not have ownership
-
 
 	/// True, if a system is in event-driven running mode, so it shall wait for events when script is executed.
 	/// If it is false, script will exit immediately.

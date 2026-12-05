@@ -16,9 +16,13 @@
 using namespace trikControl;
 using namespace trikGui;
 
-EncoderMock::EncoderMock(QObject *parent) { setParent(parent); }
+EncoderMock::EncoderMock(QObject *parent)
+{
+	setParent(parent);
+}
 
-int EncoderMock::read() {
+int EncoderMock::read()
+{
 	if (!reverse && mValue < mMaxValue) {
 		mValue += 30;
 	} else {
@@ -32,8 +36,16 @@ int EncoderMock::read() {
 	return mValue;
 }
 
-int EncoderMock::readRawData() { return 0; }
+int EncoderMock::readRawData()
+{
+	return 0;
+}
 
-void EncoderMock::reset() {}
+void EncoderMock::reset()
+{
+}
 
-trikControl::DeviceInterface::Status EncoderMock::status() const { return trikControl::DeviceInterface::Status::ready; }
+trikControl::DeviceInterface::Status EncoderMock::status() const
+{
+	return trikControl::DeviceInterface::Status::ready;
+}

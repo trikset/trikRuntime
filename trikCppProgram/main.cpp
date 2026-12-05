@@ -102,7 +102,7 @@ public:
 					if (start == 0) {
 						povorot_lev();
 					} else {
-						if (cth_bk == 1) {  // Исправлено: в JS было = вместо ==
+						if (cth_bk == 1) { // Исправлено: в JS было = вместо ==
 							povorot_lev();
 						} else {
 							mBrick->motor("M4")->setPower(-20);

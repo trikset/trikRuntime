@@ -27,12 +27,15 @@
 using namespace trikGui;
 
 LanguageSelection::LanguageSelection(QQmlApplicationEngine *engine, QObject *parent)
-	: QAbstractListModel(parent), mEngine(engine) {
+	: QAbstractListModel(parent)
+	, mEngine(engine)
+{
 	mAvailableLocales.push_back("en");
 	loadLocales();
 }
 
-void LanguageSelection::loadLocales() {
+void LanguageSelection::loadLocales()
+{
 	const QDir translationsDirectory(trikKernel::Paths::translationsPath());
 	QDirIterator files(translationsDirectory.absolutePath(), QDir::Files);
 	while (files.hasNext()) {
@@ -50,25 +53,31 @@ void LanguageSelection::loadLocales() {
 	}
 }
 
-int LanguageSelection::rowCount(const QModelIndex &parent) const {
+int LanguageSelection::rowCount(const QModelIndex &parent) const
+{
 	if (parent.isValid()) {
 		return -1;
 	}
 	return mAvailableLocales.size();
 }
 
-QVariant LanguageSelection::data(const QModelIndex &index, int role) const {
+QVariant LanguageSelection::data(const QModelIndex &index, int role) const
+{
 	if (!index.isValid() || role != Qt::DisplayRole) {
 		return {};
 	}
 
-	const int index_row{static_cast<int>(index.row())};
+	const int index_row {static_cast<int>(index.row())};
 	return QVariant::fromValue(mAvailableLocales[index_row]);
 }
 
-QVector<QString> LanguageSelection::availableLocales() { return mAvailableLocales; }
+QVector<QString> LanguageSelection::availableLocales()
+{
+	return mAvailableLocales;
+}
 
-void LanguageSelection::switchLanguage(QString targetLanguage) {
+void LanguageSelection::switchLanguage(QString targetLanguage)
+{
 	QSettings settings(trikKernel::Paths::localSettings(), QSettings::IniFormat);
 	settings.setValue("locale", targetLanguage);
 	settings.sync();
@@ -80,4 +89,3 @@ void LanguageSelection::setQmlParent(QObject *parent)
 {
 	setParent(parent);
 }
-

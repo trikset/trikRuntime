@@ -29,9 +29,7 @@
 #include <QFileInfo>
 #include <QsLog.h>
 
-#define REGISTER_METATYPE_FOR_ENGINE(TYPE) \
-	Scriptable<TYPE>::registerMetatype(engine);
-
+#define REGISTER_METATYPE_FOR_ENGINE(TYPE) Scriptable<TYPE>::registerMetatype(engine);
 
 using namespace trikScriptRunner;
 
@@ -41,12 +39,13 @@ QScriptValue include(QScriptContext *context, QScriptEngine *engine)
 {
 	const auto &filename = context->argument(0).toString();
 
-	const auto & scriptValue = engine->globalObject().property(scriptEngineWorkerName);
-	if (auto scriptWorkerValue = qobject_cast<ScriptEngineWorker *> (scriptValue.toQObject())) {
-		auto connection = (QThread::currentThread() != engine->thread()) ?
-					Qt::BlockingQueuedConnection : Qt::DirectConnection;
-		QMetaObject::invokeMethod(scriptWorkerValue, [scriptWorkerValue, filename, engine]()
-					{scriptWorkerValue->evalInclude(filename, engine);}, connection);
+	const auto &scriptValue = engine->globalObject().property(scriptEngineWorkerName);
+	if (auto scriptWorkerValue = qobject_cast<ScriptEngineWorker *>(scriptValue.toQObject())) {
+		auto connection = (QThread::currentThread() != engine->thread()) ? Qt::BlockingQueuedConnection
+		                                                                 : Qt::DirectConnection;
+		QMetaObject::invokeMethod(scriptWorkerValue, [scriptWorkerValue, filename, engine]() {
+			scriptWorkerValue->evalInclude(filename, engine);
+		}, connection);
 	}
 
 	return QScriptValue();
@@ -58,8 +57,7 @@ QScriptValue print(QScriptContext *context, QScriptEngine *engine)
 	result.reserve(100000);
 	int argumentCount = context->argumentCount();
 	for (int i = 0; i < argumentCount; ++i) {
-		std::function<QString(const QVariant &)> prettyPrinter
-			= [&prettyPrinter](QVariant const & elem) {
+		std::function<QString(const QVariant &)> prettyPrinter = [&prettyPrinter](QVariant const &elem) {
 			auto const &arrayPrettyPrinter = [&prettyPrinter](const QVariantList &array) {
 				qint32 arrayLength = array.length();
 
@@ -71,7 +69,7 @@ QScriptValue print(QScriptContext *context, QScriptEngine *engine)
 				res.reserve(100000);
 				res.append("[" % prettyPrinter(array.first()));
 
-				for(auto i = 1; i < arrayLength; ++i) {
+				for (auto i = 1; i < arrayLength; ++i) {
 					res.append(", " % prettyPrinter(array.at(i)));
 				}
 
@@ -79,9 +77,8 @@ QScriptValue print(QScriptContext *context, QScriptEngine *engine)
 				return res;
 			};
 
-			return elem.canConvert(QMetaType::QVariantList)
-				? arrayPrettyPrinter(elem.toList())
-				: elem.toString();
+			return elem.canConvert(QMetaType::QVariantList) ? arrayPrettyPrinter(elem.toList())
+			                                                : elem.toString();
 		};
 		QScriptValue argument = context->argument(i);
 		result.append(prettyPrinter(argument.toVariant()));
@@ -89,9 +86,9 @@ QScriptValue print(QScriptContext *context, QScriptEngine *engine)
 
 	auto scriptValue = engine->globalObject().property("script");
 
-	if (auto script = qobject_cast<TrikScriptControlInterface*> (scriptValue.toQObject())) {
+	if (auto script = qobject_cast<TrikScriptControlInterface *>(scriptValue.toQObject())) {
 		result.append('\n');
-		QTimer::singleShot(0, script, [script, result](){ Q_EMIT script->textInStdOut(result);});
+		QTimer::singleShot(0, script, [script, result]() { Q_EMIT script->textInStdOut(result); });
 		/// In case of user loop with `print' this gives some time for events to be processed
 		script->wait(0);
 	}
@@ -99,18 +96,16 @@ QScriptValue print(QScriptContext *context, QScriptEngine *engine)
 	return engine->toScriptValue(result);
 }
 
-ScriptEngineWorker::ScriptEngineWorker(trikControl::BrickInterface *brick
-		, trikNetwork::MailboxInterface * mailbox
-		, TrikScriptControlInterface *scriptControl
-		)
+ScriptEngineWorker::ScriptEngineWorker(trikControl::BrickInterface *brick, trikNetwork::MailboxInterface *mailbox,
+	TrikScriptControlInterface *scriptControl)
 	: mBrick(brick)
 	, mMailbox(mailbox)
 	, mScriptControl(scriptControl)
 	, mThreading(this, *scriptControl)
 	, mWorkingDirectory(trikKernel::Paths::userScriptsPath())
 {
-	connect(mScriptControl, &TrikScriptControlInterface::quitSignal,
-		this, &ScriptEngineWorker::onScriptRequestingToQuit);
+	connect(mScriptControl, &TrikScriptControlInterface::quitSignal, this,
+		&ScriptEngineWorker::onScriptRequestingToQuit);
 	connect(this, &ScriptEngineWorker::getVariables, &mThreading, &Threading::getVariables);
 	connect(&mThreading, &Threading::variablesReady, this, &ScriptEngineWorker::variablesReady);
 
@@ -123,7 +118,7 @@ void ScriptEngineWorker::brickBeep()
 	mBrick->playTone(2500, 150);
 }
 
-void ScriptEngineWorker::evalInclude(const QString &filename, QScriptEngine * const engine)
+void ScriptEngineWorker::evalInclude(const QString &filename, QScriptEngine *const engine)
 {
 	QFileInfo fi(mWorkingDirectory, filename);
 	evalExternalFile(fi.absoluteFilePath(), engine);
@@ -155,7 +150,6 @@ void ScriptEngineWorker::stopScript()
 		return;
 	}
 
-
 	QLOG_INFO() << "ScriptEngineWorker: stopping script";
 
 	mState = stopping;
@@ -176,8 +170,8 @@ void ScriptEngineWorker::stopScript()
 		mDirectScriptsEngine->abortEvaluation();
 		QLOG_INFO() << "ScriptEngineWorker : ending interpretation";
 		const auto &msg = mDirectScriptsEngine->hasUncaughtException()
-				   ? mDirectScriptsEngine->uncaughtException().toString()
-				   : "";
+		                          ? mDirectScriptsEngine->uncaughtException().toString()
+		                          : "";
 		// This method is called from script.quit()
 		// Thus deletion of the mDirectScriptsEngine should be postponed
 		// Instead of deleteLater() we use zero timer
@@ -197,10 +191,9 @@ void ScriptEngineWorker::resetBrick()
 {
 	QLOG_INFO() << "Stopping robot";
 	auto currentThread = QThread::currentThread();
-	if ( currentThread != thread()) {
-		QLOG_WARN() << "Unsafe call to" << __PRETTY_FUNCTION__
-					 << "from thread" << currentThread
-					 << "instead of" << thread();
+	if (currentThread != thread()) {
+		QLOG_WARN() << "Unsafe call to" << __PRETTY_FUNCTION__ << "from thread" << currentThread << "instead of"
+			    << thread();
 		QEventLoop w;
 		connect(this, &ScriptEngineWorker::resetCompleted, &w, &QEventLoop::quit, Qt::QueuedConnection);
 		QMetaObject::invokeMethod(this, &ScriptEngineWorker::resetBrick);
@@ -214,8 +207,9 @@ void ScriptEngineWorker::resetBrick()
 		t.setSingleShot(true);
 		t.setTimerType(Qt::TimerType::CoarseTimer);
 		t.setInterval(200);
-		connect(&t, &QTimer::timeout, &w, [&w](){ w.exit(-1); }, Qt::QueuedConnection);
-		connect(mMailbox, &trikNetwork::MailboxInterface::resetCompleted, &w, &QEventLoop::quit, Qt::QueuedConnection);
+		connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
+		connect(mMailbox, &trikNetwork::MailboxInterface::resetCompleted, &w, &QEventLoop::quit,
+			Qt::QueuedConnection);
 		t.start();
 		QMetaObject::invokeMethod(mMailbox, &trikNetwork::MailboxInterface::reset);
 		auto rc = w.exec();
@@ -230,8 +224,9 @@ void ScriptEngineWorker::resetBrick()
 		t.setSingleShot(true);
 		t.setTimerType(Qt::TimerType::CoarseTimer);
 		t.setInterval(200000);
-		connect(&t, &QTimer::timeout, &w, [&w](){ w.exit(-1); }, Qt::QueuedConnection);
-		connect(mBrick, &trikControl::BrickInterface::resetCompleted, &w, &QEventLoop::quit, Qt::QueuedConnection);
+		connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
+		connect(mBrick, &trikControl::BrickInterface::resetCompleted, &w, &QEventLoop::quit,
+			Qt::QueuedConnection);
 		t.start();
 		QMetaObject::invokeMethod(mBrick, &trikControl::BrickInterface::reset);
 		auto rc = w.exec();
@@ -304,15 +299,16 @@ void ScriptEngineWorker::startScriptEvaluation(int scriptId)
 	Q_EMIT startedScript(mScriptId);
 }
 
-void ScriptEngineWorker::evalExternalFile(const QString & filepath, QScriptEngine * const engine)
+void ScriptEngineWorker::evalExternalFile(const QString &filepath, QScriptEngine *const engine)
 {
 	if (QFileInfo::exists(filepath)) {
 		engine->evaluate(trikKernel::FileUtils::readFromFile(filepath), filepath);
 		if (engine->hasUncaughtException()) {
 			const auto line = engine->uncaughtExceptionLineNumber();
-			const auto & message = engine->uncaughtException().toString();
-			const auto & backtrace = engine->uncaughtExceptionBacktrace().join("\n");
-			const auto & error = tr("Line %1: %2").arg(QString::number(line), message) + "\nBacktrace"+ backtrace;
+			const auto &message = engine->uncaughtException().toString();
+			const auto &backtrace = engine->uncaughtExceptionBacktrace().join("\n");
+			const auto &error =
+				tr("Line %1: %2").arg(QString::number(line), message) + "\nBacktrace" + backtrace;
 			Q_EMIT completed(error, mScriptId);
 			QLOG_ERROR() << "Uncaught exception with error" << error;
 		}
@@ -345,7 +341,7 @@ static void timeValFromScriptValue(const QScriptValue &object, trikKernel::TimeV
 	out = trikKernel::TimeVal(0, object.property("mcsec").toInt32());
 }
 
-QScriptEngine * ScriptEngineWorker::createScriptEngine(bool supportThreads)
+QScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 {
 	QScriptEngine *engine = new QScriptEngine();
 	QLOG_INFO() << "New script engine" << engine << ", thread:" << QThread::currentThread();
@@ -387,7 +383,7 @@ QScriptEngine * ScriptEngineWorker::createScriptEngine(bool supportThreads)
 	return engine;
 }
 
-QScriptEngine *ScriptEngineWorker::copyScriptEngine(const QScriptEngine * const original)
+QScriptEngine *ScriptEngineWorker::copyScriptEngine(const QScriptEngine *const original)
 {
 	QScriptEngine *const result = createScriptEngine();
 
@@ -407,12 +403,12 @@ void ScriptEngineWorker::registerUserFunction(const QString &name, QScriptEngine
 	mRegisteredUserFunctions[name] = function;
 }
 
-void ScriptEngineWorker::addCustomEngineInitStep(const std::function<void (QScriptEngine *)> &step)
+void ScriptEngineWorker::addCustomEngineInitStep(const std::function<void(QScriptEngine *)> &step)
 {
 	mCustomInitSteps.append(step);
 }
 
-void ScriptEngineWorker::evalSystemJs(QScriptEngine * const engine)
+void ScriptEngineWorker::evalSystemJs(QScriptEngine *const engine)
 {
 	const QString systemJsPath = trikKernel::Paths::systemScriptsPath() + "system.js";
 	evalExternalFile(systemJsPath, engine);

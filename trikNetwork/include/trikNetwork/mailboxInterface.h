@@ -57,7 +57,6 @@ public:
 	/// Returns true if there are incoming messages. Returns immediately.
 	virtual bool hasMessages() = 0;
 
-
 public Q_SLOTS:
 	/// Connects to robot by IP and port.
 	virtual void connect(const QString &ip, int port) = 0;
@@ -105,4 +104,4 @@ Q_SIGNALS:
 
 }
 
-Q_DECLARE_METATYPE(trikNetwork::MailboxInterface*)
+Q_DECLARE_METATYPE(trikNetwork::MailboxInterface *)

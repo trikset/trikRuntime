@@ -16,8 +16,8 @@
 
 #include <QsLog.h>
 
-trikHal::stub::StubIIOFile::StubIIOFile(const QString &fileName, const QString &scanType)
-	: mFileName(fileName)
+trikHal::stub::StubIIOFile::StubIIOFile(QString fileName, const QString &scanType)
+	: mFileName(std::move(fileName))
 {
 	Q_UNUSED(scanType)
 }

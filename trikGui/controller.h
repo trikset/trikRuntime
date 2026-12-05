@@ -122,7 +122,6 @@ private:
 	QScopedPointer<trikTelemetry::TrikTelemetry> mTelemetry;
 	QScopedPointer<trikWiFi::TrikWiFi> mWiFi;
 	QScopedPointer<AutoRunner> mAutoRunner;
-
 };
 
 }

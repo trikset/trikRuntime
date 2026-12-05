@@ -22,9 +22,13 @@
 
 using namespace trikGui;
 
-Information::Information(QObject *parent) : QObject(parent) {}
+Information::Information(QObject *parent)
+	: QObject(parent)
+{
+}
 
-QString Information::macAddress() const {
+QString Information::macAddress() const
+{
 	QString mac = "";
 
 	for (auto &&interface : QNetworkInterface::allInterfaces()) {
@@ -36,7 +40,8 @@ QString Information::macAddress() const {
 	return mac;
 }
 
-QString Information::osVersion() const {
+QString Information::osVersion() const
+{
 	QFile version("/etc/version");
 	if (!version.exists()) {
 		return "";

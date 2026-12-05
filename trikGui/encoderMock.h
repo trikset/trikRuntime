@@ -26,12 +26,12 @@ public:
 
 	Status status() const override;
 
-	const int mMaxValue{360};
-	const int mMinValue{-360};
+	const int mMaxValue {360};
+	const int mMinValue {-360};
 
-	bool reverse{false};
+	bool reverse {false};
 
-	int mValue{mMinValue};
+	int mValue {mMinValue};
 
 public Q_SLOTS:
 	int read() override;

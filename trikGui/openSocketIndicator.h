@@ -35,7 +35,7 @@ public Q_SLOTS:
 
 private:
 	bool mIsConnected;
-	bool isConnected();
+	bool isConnected() const;
 Q_SIGNALS:
 	/// Emitted when connected status changed
 	void isConnectedChanged();

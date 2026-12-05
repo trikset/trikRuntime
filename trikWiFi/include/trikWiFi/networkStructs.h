@@ -19,39 +19,33 @@
 namespace trikWiFi {
 
 /// Enum with possible network security
-enum class Security
-{
+enum class Security {
 	/// Uses some kind of WPA security algorithm. Authorization required.
 	wpa
 
 	/// Uses some kind of WEP security algorithm. Authorization may be required.
-	, wep
+	,
+	wep
 
 	/// It is an open network.
-	, none
+	,
+	none
 };
 
 /// Enum with possible reasons of "disconnect" message.
-enum class DisconnectReason
-{
+enum class DisconnectReason {
 	/// Disconnected ourselves.
 	planned
 
 	/// Disconnected for some external reason.
-	, unplanned
+	,
+	unplanned
 };
 
-enum class SignalStrength
-{
-	undefined
-	, low
-	, medium
-	, high
-};
+enum class SignalStrength { undefined, low, medium, high };
 
 /// Contains info about current connection.
-struct Status
-{
+struct Status {
 	/// True, if there is active WiFi connection. All other fields are meaningless if this field is false.
 	bool connected = false;
 
@@ -63,8 +57,7 @@ struct Status
 };
 
 /// Contains description of a network obtained by scanning.
-struct ScanResult
-{
+struct ScanResult {
 	/// SSID of a network.
 	QString ssid;
 
@@ -76,4 +69,3 @@ struct ScanResult
 };
 
 }
-

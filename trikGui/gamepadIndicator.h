@@ -42,8 +42,8 @@ public Q_SLOTS:
 
 private:
 	Controller &mController;
-	bool isConnected();
-	bool mIsConnected{false};
+	bool isConnected() const;
+	bool mIsConnected {false};
 Q_SIGNALS:
 	/// Emitted when connected status changed
 	void isConnectedChanged();

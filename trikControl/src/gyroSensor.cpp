@@ -22,7 +22,7 @@
 using namespace trikControl;
 
 static constexpr int GYRO_ARITHM_PRECISION = 0;
-static constexpr auto GYRO_250DPS = 8.75f / (1 << GYRO_ARITHM_PRECISION) ;
+static constexpr auto GYRO_250DPS = 8.75f / (1 << GYRO_ARITHM_PRECISION);
 static constexpr auto PI = 3.14159265358979323846f;
 static constexpr auto PI_2 = 1.57079632679489661923f;
 static constexpr auto RAD_TO_MDEG = 1000 * 180 / PI;
@@ -30,9 +30,9 @@ static constexpr auto RAD_TO_MDEG = 1000 * 180 / PI;
 #define L3GD20_GYRO_NAME "l3gd20"
 #define L3GD20H_GYRO_NAME "l3gd20h"
 
-GyroSensor::GyroSensor(const QString &deviceName, const trikKernel::Configurer &configurer
-					, const trikHal::HardwareAbstractionInterface &hardwareAbstraction
-	                , VectorSensorInterface *accelerometer, const QString &port)
+GyroSensor::GyroSensor(const QString &deviceName, const trikKernel::Configurer &configurer,
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction, VectorSensorInterface *accelerometer,
+	const QString &port)
 	: mState(deviceName)
 	, mIsCalibrated(false)
 	, mQ(QQuaternion(1, 0, 0, 0))
@@ -58,7 +58,7 @@ GyroSensor::GyroSensor(const QString &deviceName, const trikKernel::Configurer &
 
 	if (!mState.isFailed()) {
 		mIIOFile.reset(hardwareAbstraction.createIIOFile(configurer.attributeByPort(port, "deviceFile"),
-														 configurer.attributeByPort(port, "scanType")));
+			configurer.attributeByPort(port, "scanType")));
 		if (!mIIOFile.data()->open()) {
 			QLOG_ERROR() << "Gyroscope init failed";
 			mState.fail();
@@ -66,9 +66,9 @@ GyroSensor::GyroSensor(const QString &deviceName, const trikKernel::Configurer &
 		}
 
 		connect(mIIOFile.data(), &trikHal::IIOFileInterface::newData, this, &GyroSensor::countTilt);
-	    connect(&mCalibrationTimer, &QTimer::timeout, this, &GyroSensor::countCalibrationParameters);
-	    QLOG_INFO() << "Starting GyroSensor";
-	    mState.ready();
+		connect(&mCalibrationTimer, &QTimer::timeout, this, &GyroSensor::countCalibrationParameters);
+		QLOG_INFO() << "Starting GyroSensor";
+		mState.ready();
 	}
 }
 
@@ -78,13 +78,13 @@ GyroSensor::~GyroSensor()
 	mWorkerThread.wait();
 }
 
-void GyroSensor::readModelName(QString modelNameFile)
+void GyroSensor::readModelName(const QString &modelNameFile)
 {
 	QString usedModelName = QString::fromUtf8(L3GD20_GYRO_NAME);
 
 	// set default for L3GD20_GYRO_NAME
 	getCorrectGyroValues = [](const QVector<int> &gyroData) {
-		return QVector<int>{-gyroData[1], -gyroData[0], gyroData[2]};
+		return QVector<int> {-gyroData[1], -gyroData[0], gyroData[2]};
 	};
 
 	if (!modelNameFile.isEmpty()) {
@@ -101,7 +101,7 @@ void GyroSensor::readModelName(QString modelNameFile)
 
 			if (modelName == QString::fromUtf8(L3GD20H_GYRO_NAME)) {
 				getCorrectGyroValues = [](const QVector<int> &gyroData) {
-					return QVector<int>{gyroData[0], -gyroData[1], gyroData[2]};
+					return QVector<int> {gyroData[0], -gyroData[1], gyroData[2]};
 				};
 				usedModelName = QString::fromUtf8(L3GD20H_GYRO_NAME);
 			}
@@ -109,7 +109,6 @@ void GyroSensor::readModelName(QString modelNameFile)
 	}
 
 	QLOG_INFO() << "Set gyro axes for model " << usedModelName;
-
 }
 
 GyroSensor::Status GyroSensor::status() const
@@ -150,7 +149,7 @@ void GyroSensor::setCalibrationValues(const QVector<int> &values)
 
 	QLOG_INFO() << "Gyro bias(raw): " << mBias;
 
-	QVector3D acc(values[3], values[4], values[5]);
+	QVector3D acc(static_cast<float>(values[3]), static_cast<float>(values[4]), static_cast<float>(values[5]));
 	acc.normalize();
 	QLOG_INFO() << "Calibrated accelerometer: " << acc;
 
@@ -174,7 +173,7 @@ void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 {
 	mRawData = getCorrectGyroValues(gyroData);
 	mRawData.resize(4);
-	mRawData[3] = t.packedUInt32();
+	mRawData[3] = static_cast<int>(t.packedUInt32());
 
 	static bool timeInited = false;
 	if (!timeInited) {
@@ -182,12 +181,18 @@ void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 		mLastUpdate = t;
 	} else {
 
-		const auto r0 = (mRawData[0] * (1 << GYRO_ARITHM_PRECISION) - mBias[0]) * GYRO_250DPS;
-		const auto r1 = (mRawData[1] * (1 << GYRO_ARITHM_PRECISION) - mBias[1]) * GYRO_250DPS;
-		const auto r2 = (mRawData[2] * (1 << GYRO_ARITHM_PRECISION) - mBias[2]) * GYRO_250DPS;
+		const auto r0 = (static_cast<float>(mRawData[0]) * static_cast<float>(1 << GYRO_ARITHM_PRECISION)
+					- static_cast<float>(mBias[0]))
+		                * GYRO_250DPS;
+		const auto r1 = (static_cast<float>(mRawData[1]) * static_cast<float>(1 << GYRO_ARITHM_PRECISION)
+					- static_cast<float>(mBias[1]))
+		                * GYRO_250DPS;
+		const auto r2 = (static_cast<float>(mRawData[2]) * static_cast<float>(1 << GYRO_ARITHM_PRECISION)
+					- static_cast<float>(mBias[2]))
+		                * GYRO_250DPS;
 
 		constexpr auto deltaConst = PI / 180 / 1000 / 1000000 / 2;
-		const auto dt = (t - mLastUpdate) * deltaConst;
+		const auto dt = static_cast<float>((t - mLastUpdate)) * deltaConst;
 
 		auto x = r0 * dt;
 		auto y = r1 * dt;
@@ -219,14 +224,14 @@ void GyroSensor::countTilt(const QVector<int> &gyroData, trikKernel::TimeVal t)
 
 		QWriteLocker locker(&mResultLock);
 		mResult.resize(7);
-		mResult[0] = r0;
-		mResult[1] = r1;
-		mResult[2] = r2;
-		mResult[3] = t.packedUInt32();
+		mResult[0] = static_cast<int>(r0);
+		mResult[1] = static_cast<int>(r1);
+		mResult[2] = static_cast<int>(r2);
+		mResult[3] = static_cast<int>(t.packedUInt32());
 
-		mResult[4] = euler.x();
-		mResult[5] = euler.z();
-		mResult[6] = -euler.y();
+		mResult[4] = static_cast<int>(euler.x());
+		mResult[5] = static_cast<int>(euler.z());
+		mResult[6] = static_cast<int>(-euler.y());
 		locker.unlock();
 
 		Q_EMIT newData(mResult, t);
@@ -272,7 +277,7 @@ void GyroSensor::sumAccelerometer(const QVector<int> &accelerometerData, const t
 
 void GyroSensor::sumGyroscope(const QVector<int> &gyroData, const trikKernel::TimeVal &)
 {
-	QVector<int> correctGyroData =  getCorrectGyroValues(gyroData);
+	QVector<int> correctGyroData = getCorrectGyroValues(gyroData);
 	mGyroSum[0] += correctGyroData[0];
 	mGyroSum[1] += correctGyroData[1];
 	mGyroSum[2] += correctGyroData[2];
@@ -302,35 +307,35 @@ QVector3D GyroSensor::getEulerAngles(const QQuaternion &q)
 
 	const float squaredLength = xx + yy + zz + w * w;
 	if (!qFuzzyIsNull(squaredLength - 1.0f) && !qFuzzyIsNull(squaredLength)) {
-		   xx /= squaredLength;
-		   xy /= squaredLength;
-		   xz /= squaredLength;
-		   xw /= squaredLength;
-		   yy /= squaredLength;
-		   yz /= squaredLength;
-		   yw /= squaredLength;
-		   zz /= squaredLength;
-		   zw /= squaredLength;
-	   }
+		xx /= squaredLength;
+		xy /= squaredLength;
+		xz /= squaredLength;
+		xw /= squaredLength;
+		yy /= squaredLength;
+		yz /= squaredLength;
+		yw /= squaredLength;
+		zz /= squaredLength;
+		zw /= squaredLength;
+	}
 
-	   pitch = std::asin(-2.0f * (yz - xw));
-	   if (pitch < PI_2) {
-		   if (pitch > -PI_2) {
-			   yaw = std::atan2(2.0f * (xz + yw), 1.0f - 2.0f * (xx + yy));
-			   roll = std::atan2(2.0f * (xy + zw), 1.0f - 2.0f * (xx + zz));
-		   } else {
-			   // not a unique solution
-			   roll = 0.0f;
-			   yaw = -std::atan2(-2.0f * (xy - zw), 1.0f - 2.0f * (yy + zz));
-		   }
-	   } else {
-		   // not a unique solution
-		   roll = 0.0f;
-		   yaw = std::atan2(-2.0f * (xy - zw), 1.0f - 2.0f * (yy + zz));
-	   }
+	pitch = std::asin(-2.0f * (yz - xw));
+	if (pitch < PI_2) {
+		if (pitch > -PI_2) {
+			yaw = std::atan2(2.0f * (xz + yw), 1.0f - 2.0f * (xx + yy));
+			roll = std::atan2(2.0f * (xy + zw), 1.0f - 2.0f * (xx + zz));
+		} else {
+			// not a unique solution
+			roll = 0.0f;
+			yaw = -std::atan2(-2.0f * (xy - zw), 1.0f - 2.0f * (yy + zz));
+		}
+	} else {
+		// not a unique solution
+		roll = 0.0f;
+		yaw = std::atan2(-2.0f * (xy - zw), 1.0f - 2.0f * (yy + zz));
+	}
 
-	   pitch = pitch * RAD_TO_MDEG;
-	   yaw = yaw * RAD_TO_MDEG;
-	   roll = roll * RAD_TO_MDEG;
-	   return {pitch, roll, yaw};
+	pitch = pitch * RAD_TO_MDEG;
+	yaw = yaw * RAD_TO_MDEG;
+	roll = roll * RAD_TO_MDEG;
+	return {pitch, roll, yaw};
 }

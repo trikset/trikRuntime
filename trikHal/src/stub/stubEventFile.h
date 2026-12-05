@@ -27,7 +27,7 @@ class StubEventFile : public EventFileInterface
 public:
 	/// Constructor.
 	/// @param fileName - file name (with path, relative or absolute) of an event file.
-	StubEventFile(const QString &fileName);
+	StubEventFile(QString fileName);
 
 	bool open() override;
 	bool close() override;

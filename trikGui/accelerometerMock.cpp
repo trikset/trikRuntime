@@ -13,16 +13,23 @@
  * limitations under the License. */
 
 #include "accelerometerMock.h"
+#include <QRandomGenerator>
 using namespace trikControl;
 namespace trikGui {
-AccelerometerMock::AccelerometerMock(QObject *parent) { setParent(parent); }
-QVector<int> AccelerometerMock::read() const {
-	int x = rand() % 2000 - 1000;
-	int y = rand() % 2000 - 1000;
-	int z = rand() % 2000 - 1000;
-	return QVector<int>{x, y, z};
+AccelerometerMock::AccelerometerMock(QObject *parent)
+{
+	setParent(parent);
 }
-trikControl::DeviceInterface::Status AccelerometerMock::status() const {
+QVector<int> AccelerometerMock::read() const
+{
+	auto *rng = QRandomGenerator::global();
+	int x = rng->bounded(2000) - 1000;
+	int y = rng->bounded(2000) - 1000;
+	int z = rng->bounded(2000) - 1000;
+	return {x, y, z};
+}
+trikControl::DeviceInterface::Status AccelerometerMock::status() const
+{
 	return trikControl::DeviceInterface::Status::ready;
 }
 } // namespace trikGui

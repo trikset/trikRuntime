@@ -22,7 +22,7 @@ SystemSettings::SystemSettings(FileManagerRootType fileManagerRoot, QObject *par
 	qmlRegisterUncreatableType<SystemSettings>("SystemSettings", 1, 0, "RootType", "Enum is not a type");
 }
 
-SystemSettings::~SystemSettings() {}
+SystemSettings::~SystemSettings() = default;
 SystemSettings::FileManagerRootType SystemSettings::fileManagerRootType() { return mFileManagerRootType; }
 
 void SystemSettings::setFileManagerRootType(FileManagerRootType fileManagerRootType) {
