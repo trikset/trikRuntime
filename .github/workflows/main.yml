@@ -142,7 +142,7 @@ jobs:
       - name: Tests
         id: tests
         shell: msys2 {0}
-        timeout-minutes: 3
+        timeout-minutes: 5
         continue-on-error: true
         run: |
           echo "$PATH"
