@@ -132,7 +132,7 @@ public:
 
 	/// Gets all method names from executive objects (brick, script, etc.) from ScriptEngineWorker
 	/// (useful when used from outside of the TrikRuntime).
-	virtual QStringList knownMethodNames() const = 0;
+	[[nodiscard]] virtual QStringList knownMethodNames() const = 0;
 
 	struct Helper {
 		/// Helper function collects all methods names from given metaObject.

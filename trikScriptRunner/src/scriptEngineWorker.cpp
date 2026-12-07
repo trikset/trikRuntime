@@ -62,7 +62,7 @@ static QScriptValue include(QScriptContext *context, QScriptEngine *engine)
 		}, connection);
 	}
 
-	return QScriptValue();
+	return {};
 }
 
 static QScriptValue print(QScriptContext *context, QScriptEngine *engine)
