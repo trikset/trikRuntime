@@ -22,7 +22,7 @@ Point::Point(int x, int y, const QColor &color, int penWidth)
 {
 }
 
-void Point::draw(QPainter *painter)
+void Point::draw(QPainter *painter) const
 {
 	painter->setPen(QPen(mColor, mPenWidth, Qt::SolidLine, Qt::SquareCap, Qt::BevelJoin));
 	painter->drawPoint(mCoord);

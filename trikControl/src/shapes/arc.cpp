@@ -24,7 +24,7 @@ Arc::Arc(int x, int y, int width, int height, int startAngle, int spanAngle, con
 {
 }
 
-void Arc::draw(QPainter *painter)
+void Arc::draw(QPainter *painter) const
 {
 	painter->setPen(QPen(mColor, mPenWidth, Qt::SolidLine, Qt::SquareCap, Qt::BevelJoin));
 	painter->drawArc(mArc, mStartAngle, mSpanAngle);

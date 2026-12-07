@@ -53,7 +53,7 @@ Q_SIGNALS:
 
 public Q_SLOTS:
 	void init(bool showOnDisplay) override;
-	void stop(int flags = StopAll) override; // NOLINT(google-default-arguments)
+	void stop(int flags) override;
 
 private:
 	DspSensorHelper m;
