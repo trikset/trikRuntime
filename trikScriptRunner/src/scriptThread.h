@@ -37,9 +37,9 @@ public:
 	/// @param threading - threading manager for this thread
 	/// @param engine - script engine which will do the work
 	/// @param script - a script to run
-	ScriptThread(Threading &threading, const QString &id, ScriptEngine *engine, const QString &script);
+	ScriptThread(Threading &threading, QString id, ScriptEngine *engine, QString script);
 
-	~ScriptThread() override;
+	~ScriptThread() override = default;
 
 	/// Aborts execution. Asynchronous: a thread will not be finished on return from this function
 	void abort();

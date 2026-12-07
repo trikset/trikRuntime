@@ -29,15 +29,11 @@
 
 using namespace trikScriptRunner;
 
-ScriptThread::ScriptThread(Threading &threading, const QString &id, ScriptEngine *engine, const QString &script)
-	: mId(id)
+ScriptThread::ScriptThread(Threading &threading, QString id, ScriptEngine *engine, QString script)
+	: mId(std::move(id))
 	, mEngine(engine)
-	, mScript(script)
+	, mScript(std::move(script))
 	, mThreading(threading)
-{
-}
-
-ScriptThread::~ScriptThread()
 {
 }
 
