@@ -91,7 +91,7 @@ protected:
 	void applyWebcamDefaults();
 
 	/// Set a single V4L2 control on the device.
-	bool setControl(uint32_t id, int32_t value);
+	bool setControl(uint32_t id, int32_t value) const;
 
 	/// Requests and maps the mmap capture buffers. Cleans up partial state on
 	/// failure, so it is safe to call without relying on the caller to close().

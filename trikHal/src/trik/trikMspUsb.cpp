@@ -21,8 +21,6 @@
 
 using namespace trikHal::trik;
 
-TrikMspUsb::~TrikMspUsb() = default;
-
 int TrikMspUsb::send(const QByteArray &data)
 {
 	return static_cast<int>(send_USBMSP(data));

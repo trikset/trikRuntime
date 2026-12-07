@@ -66,7 +66,7 @@ public:
 };
 
 /// Extract number from packet
-uint32_t hex2num(char *string, uint16_t pos, uint16_t numsize)
+uint32_t hex2num(const char *string, uint16_t pos, uint16_t numsize)
 {
 	uint32_t resnum = 0;
 	uint32_t tmpnum = 0;

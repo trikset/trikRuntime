@@ -18,7 +18,7 @@
 #pragma once
 
 /// Extract number from packet
-uint32_t hex2num(char *string // Input string
+uint32_t hex2num(const char *string // Input string
 	,
 	uint16_t pos // Start position
 	,
