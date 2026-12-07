@@ -18,7 +18,11 @@
 
 #include <QtCore/QObject>
 #include <QtCore/QTimer>
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <QtMultimedia/QAudioOutput>
+#else
+#include <QtMultimedia/QMediaPlayer>
+#endif
 
 namespace trikControl {
 
@@ -37,10 +41,13 @@ public Q_SLOTS:
 	void play(int freqHz, int durationMs);
 
 private:
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 	QAudioFormat mFormat;
-
 	AudioSynthDevice *mDevice; // Has ownership
 	QAudioOutput *mOutput; // Has ownership
+#else
+	QScopedPointer<QMediaPlayer> mPlayer;
+#endif
 	QTimer mTimer;
 
 	void initializeAudio();

@@ -21,6 +21,9 @@ EventCode::EventCode(int code)
 {
 }
 
+// clang-tidy 17 FP: flags onEvent as const-able, but Q_EMIT modifies Qt internal connection state.
+// Remove NOLINT when clang-tidy understands Q_EMIT const semantics.
+// NOLINTNEXTLINE(readability-make-member-function-const)
 void EventCode::onEvent(int code, int value, int eventTime)
 {
 	if (code == mEventCode) {

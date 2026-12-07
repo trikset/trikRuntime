@@ -54,7 +54,6 @@ public:
 
 	Q_INVOKABLE bool hasMessages() override;
 
-	// NOLINTNEXTLINE(google-default-arguments)
 	Q_INVOKABLE QString receive(bool wait = true) override;
 
 	Q_INVOKABLE int myHullNumber() const override;
@@ -62,7 +61,6 @@ public:
 	/// True iff the server is running.
 	Q_INVOKABLE bool hasServer() const;
 
-	// NOLINTNEXTLINE(google-default-arguments)
 	Q_INVOKABLE void joinNetwork(const QString &ip, int port = -1, int hullNumber = -1) override;
 
 public Q_SLOTS:
