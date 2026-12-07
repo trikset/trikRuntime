@@ -77,7 +77,7 @@ QVector<int> ColorSensor::read(int mIdx, int nIdx)
 	return mReading[mIdx - 1][nIdx - 1];
 }
 
-void ColorSensor::stop(int flags) // NOLINT(google-default-arguments)
+void ColorSensor::stop(int flags)
 {
 	m.doStop();
 	Q_EMIT stopRequested(flags);

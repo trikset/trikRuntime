@@ -23,7 +23,7 @@ Line::Line(int x1, int y1, int x2, int y2, const QColor &color, int penWidth)
 {
 }
 
-void Line::draw(QPainter *painter)
+void Line::draw(QPainter *painter) const
 {
 	painter->setPen(QPen(mColor, mPenWidth, Qt::SolidLine, Qt::SquareCap, Qt::BevelJoin));
 	painter->drawLine(mCoord1, mCoord2);

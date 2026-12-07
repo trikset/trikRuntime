@@ -25,7 +25,7 @@ Ellipse::Ellipse(int x, int y, int width, int height, const QColor &color, int p
 {
 }
 
-void Ellipse::draw(QPainter *painter)
+void Ellipse::draw(QPainter *painter) const
 {
 	painter->setPen(QPen(mColor, mPenWidth, Qt::SolidLine, Qt::SquareCap, Qt::BevelJoin));
 	if (mFilled) {

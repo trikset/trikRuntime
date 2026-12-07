@@ -25,7 +25,7 @@ public:
 	/// Point defined by its coordinates (x,y).
 	Point(int x, int y, const QColor &color, int penWidth);
 
-	void draw(QPainter *painter) override;
+	void draw(QPainter *painter) const override;
 
 	bool equals(const Shape *other) const override;
 

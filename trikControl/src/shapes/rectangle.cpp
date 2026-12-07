@@ -23,7 +23,7 @@ Rectangle::Rectangle(int x, int y, int width, int height, const QColor &color, i
 {
 }
 
-void Rectangle::draw(QPainter *painter)
+void Rectangle::draw(QPainter *painter) const
 {
 	painter->setPen(QPen(mColor, mPenWidth, Qt::SolidLine, Qt::SquareCap, Qt::BevelJoin));
 	painter->drawRect(mRect);
