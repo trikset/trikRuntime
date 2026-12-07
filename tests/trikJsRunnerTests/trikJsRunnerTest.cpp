@@ -31,30 +31,26 @@ constexpr auto EXIT_TIMEOUT = -93;
 constexpr auto EXIT_SCRIPT_ERROR = 113;
 constexpr auto EXIT_SCRIPT_SUCCESS = EXIT_SUCCESS;
 
-QScriptValue scriptAssert(QScriptContext *context, QScriptEngine *engine)
-{
-	Q_UNUSED(engine)
-
-	if (context->argumentCount() != 1) {
-		ADD_FAILURE() << "'assert' shall have exactly one argument";
-		return {};
-	}
-
-	if (!context->argument(0).toBool()) {
-		ADD_FAILURE() << "Assertion failure at\n"
-			      << QStringList(context->backtrace().mid(1)).join("\n").toStdString();
-	}
-
-	return {};
-}
-
 void TrikJsRunnerTest::SetUp()
 {
 	mBrick.reset(
 		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media"));
 	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*mBrick, nullptr));
 	mScriptRunner->setDefaultRunner(trikScriptRunner::ScriptType::JAVASCRIPT);
-	mScriptRunner->registerUserFunction("assert", scriptAssert);
+	// scriptAssert adapted from QScriptEngine::FunctionSignature to ScriptFunctionSignature
+	auto wrappedAssert = [](ScriptValue /*thisObj*/, const QVector<ScriptValue> &args) -> ScriptValue {
+		if (args.size() != 1) {
+			ADD_FAILURE() << "'assert' shall have exactly one argument";
+			return {};
+		}
+
+		if (!args[0].toBool()) {
+			ADD_FAILURE() << "Assertion failure";
+		}
+
+		return {};
+	};
+	mScriptRunner->registerUserFunction("assert", std::move(wrappedAssert));
 	QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunnerInterface::textInStdOut,
 		mScriptRunner.data(), [this](const QString &m) { mStdOut += m; });
 }

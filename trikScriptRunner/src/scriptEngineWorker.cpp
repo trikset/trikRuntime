@@ -478,8 +478,8 @@ ScriptEngine *ScriptEngineWorker::copyScriptEngine(const ScriptEngine *const ori
 	ScriptEngine *const result = createScriptEngine();
 
 	ScriptValue globalObject = result->globalObject();
-	Utils::copyRecursivelyTo(original->globalObject(), globalObject, result);
 #ifndef TRIK_NOQSCRIPT
+	Utils::copyRecursivelyTo(original->globalObject(), globalObject, result);
 	result->setGlobalObject(globalObject);
 #endif
 	evalSystemJs(result);

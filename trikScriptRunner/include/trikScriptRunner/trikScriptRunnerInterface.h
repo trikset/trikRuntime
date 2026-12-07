@@ -21,16 +21,18 @@
 #include <QtCore/QThread>
 #include <QtScript/QScriptEngine>
 
-#ifdef TRIK_NOQSCRIPT
+#ifndef TRIK_NOQSCRIPT
+#include <QtScript/QScriptEngine>
+using ScriptEngine = QScriptEngine;
+using ScriptValue = QScriptValue;
+#else
 #include <QtQml/QJSEngine>
 using ScriptEngine = QJSEngine;
 using ScriptValue = QJSValue;
-using ScriptFunctionSignature = std::function<ScriptValue(const QJSValueList &)>;
-#else
-using ScriptEngine = QScriptEngine;
-using ScriptValue = QScriptValue;
-using ScriptFunctionSignature = QScriptEngine::FunctionSignature;
 #endif
+/// Unified callback: (thisObject, args) -> result.
+/// Adapts QScriptEngine::FunctionSignature and QJSEngine::newFunction to one interface.
+using ScriptFunctionSignature = std::function<ScriptValue(ScriptValue, const QVector<ScriptValue> &)>;
 
 #include <trikControl/batteryInterface.h>
 #include <trikControl/colorSensorInterface.h>
