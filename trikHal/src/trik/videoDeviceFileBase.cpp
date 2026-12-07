@@ -112,7 +112,7 @@ void VideoDeviceFileBase::fixExposure()
 	mExposureFixed = true;
 }
 
-bool VideoDeviceFileBase::setControl(uint32_t id, int32_t value)
+bool VideoDeviceFileBase::setControl(uint32_t id, int32_t value) const
 {
 	v4l2_control ctrl = {};
 	ctrl.id = id;

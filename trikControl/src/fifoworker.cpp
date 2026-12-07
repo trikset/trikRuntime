@@ -26,10 +26,7 @@ trikControl::FifoWorker::FifoWorker(const QString &fileName,
 	mWaitForInit.acquire(1);
 }
 
-trikControl::FifoWorker::~FifoWorker()
-{
-	mFifo.reset();
-}
+trikControl::FifoWorker::~FifoWorker() = default;
 
 trikControl::DeviceInterface::Status trikControl::FifoWorker::status() const
 {

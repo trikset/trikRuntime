@@ -66,8 +66,10 @@ PwmCapture::PwmCapture(const QString &port, const trikKernel::Configurer &config
 
 	mState.ready();
 }
-
 PwmCapture::~PwmCapture() = default;
+
+
+
 
 PwmCapture::Status PwmCapture::status() const
 {
