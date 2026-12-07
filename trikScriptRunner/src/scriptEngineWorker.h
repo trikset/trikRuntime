@@ -15,18 +15,25 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 
 #include <QtCore/QString>
 #include <QtCore/QThread>
-#include <QtScript/QScriptEngine>
 #include <QtCore/QDir>
 #include <QtCore/QPointer>
+
+#ifndef TRIK_NOQSCRIPT
+#	include <QtScript/QScriptEngine>
+#else
+#	include <QtQml/QJSEngine>
+#endif
 
 #include <trikControl/brickInterface.h>
 #include <trikNetwork/mailboxInterface.h>
 
 #include "scriptExecutionControl.h"
 #include "threading.h"
+#include "trikScriptRunnerInterface.h"
 
 namespace trikScriptRunner {
 
@@ -48,20 +55,30 @@ public:
 	/// Create and initialize a new script engine.
 	/// Can be safely called from other threads.
 	/// @param supportThreads - true if created engine should support creation of threads.
-	QScriptEngine *createScriptEngine(bool supportThreads = true);
+	ScriptEngine *createScriptEngine(bool supportThreads = true);
 
 	/// Copies given script engine creating a new one with the same context as existing one.
 	/// Note that functions will not be copied to a new engine due to limitations of Qt Scripting engine,
 	/// they need to be re-evaluated manually.
 	/// Can be safely called from other threads (to some extent. Original engine shall not simultaneously evaluate).
-	QScriptEngine *copyScriptEngine(const QScriptEngine *original);
+	ScriptEngine *copyScriptEngine(const ScriptEngine *original);
+
+#ifndef TRIK_NOQSCRIPT
+#else
+	/// Returns the QJSEngine for the current thread, or nullptr if none.
+	static ScriptEngine *currentEngineForThread();
+
+	/// Per-thread engine storage for QJSEngine path (QJSValue has no engine() accessor).
+	static thread_local ScriptEngine *sEngineForThread;
+	QHash<Qt::HANDLE, QPointer<ScriptEngine>> mScriptEngines;
+#endif
 
 	/// Registers given C++ function as callable from script, with given name.
 	/// Can be safely called from other threads (but it shall not be called simultaneously with engine creation).
-	void registerUserFunction(const QString &name, QScriptEngine::FunctionSignature function);
+	void registerUserFunction(const QString &name, ScriptFunctionSignature function);
 
 	/// Helper for adding custom initialization steps when creating script engine from outside of the TrikRuntime.
-	void addCustomEngineInitStep(const std::function<void(QScriptEngine *)> &step);
+	void addCustomEngineInitStep(const std::function<void(ScriptEngine *)> &step);
 
 	/// Clears execution state and stops robot.
 	/// Can be safely called from other threads.
@@ -101,8 +118,15 @@ public Q_SLOTS:
 	/// by calling reset() first.
 	/// @param script - QtScript code to evaluate
 	/// @param scriptId - an id of a script, used to distinguish between different scripts run by a worker
-	/// Can be safely called from other threads.
+	/// @see run(), runDirect()
 	void run(const QString &script, int scriptId);
+
+	/// Bridge for script callbacks: dispatches registered ScriptFunctionSignature by name.
+#ifndef TRIK_NOQSCRIPT
+	QScriptValue __trikDispatch(const QString &name, const QScriptValue &args);
+#else
+	QJSValue __trikDispatch(const QString &name, const QJSValue &args);
+#endif
 
 	/// Runs a command in a `current` context. Permits to run a script line by line.
 	/// The command will be executed asynchronously.
@@ -116,7 +140,7 @@ public Q_SLOTS:
 	void brickBeep();
 
 	/// Eval file from include
-	void evalInclude(const QString &filename, QScriptEngine *const engine);
+	void evalInclude(const QString &filename, ScriptEngine *const engine);
 
 	/// Set default directory for includes (not a working dir, actually...)
 	void setWorkingDir(const QString &workingDir);
@@ -132,7 +156,7 @@ private Q_SLOTS:
 	void doRunDirect(const QString &command, int scriptId);
 
 	/// Evaluate external file with filepath in the current state of the engine
-	void evalExternalFile(const QString &filepath, QScriptEngine *const engine);
+	void evalExternalFile(const QString &filepath, ScriptEngine *const engine);
 
 private:
 	Q_SIGNAL void resetCompleted();
@@ -148,18 +172,29 @@ private:
 	void startScriptEvaluation(int scriptId);
 
 	/// Evaluates "system.js" file in given engine.
-	void evalSystemJs(QScriptEngine *engine);
+	void evalSystemJs(ScriptEngine *engine);
 
 	QPointer<trikControl::BrickInterface> mBrick; // Does not have ownership.
 	QPointer<trikNetwork::MailboxInterface> mMailbox; // Does not have ownership.
 	QPointer<TrikScriptControlInterface> mScriptControl; // Does not have ownership.
 	Threading mThreading;
-	QScopedPointer<QScriptEngine> mDirectScriptsEngine;
+	QScopedPointer<ScriptEngine> mDirectScriptsEngine;
 	int mScriptId = 0;
 
+#ifndef TRIK_NOQSCRIPT
+	/// Native callback type for the current engine path.
+	using NativeFunctionSignature = QScriptEngine::FunctionSignature;
+
+	/// Built-in functions registered as raw function pointers (include, print).
+	QHash<QString, NativeFunctionSignature> mRegisteredUserFunctions;
+#endif
+
 	volatile State mState = State::ready;
-	QHash<QString, QScriptEngine::FunctionSignature> mRegisteredUserFunctions;
-	QVector<std::function<void(QScriptEngine *)>> mCustomInitSteps;
+	/// External functions registered via ScriptFunctionSignature adapter.
+	/// shared_ptr keeps the object alive even if QHash rehashes;
+	/// raw pointer is stored in the QScriptEngine function's data().
+	QHash<QString, std::shared_ptr<ScriptFunctionSignature>> mAdaptedUserFunctions;
+	QVector<std::function<void(ScriptEngine *)>> mCustomInitSteps;
 
 	/// Ensures that there is only one instance of StopScript running at any given time, to prevent unpredicted
 	/// behavior when programs are started and stopped actively.
