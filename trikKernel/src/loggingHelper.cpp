@@ -41,9 +41,9 @@ LoggingHelper::LoggingHelper(const QString &pathToLog, QsLogging::Level consoleL
 
 	sConsoleLogLevel = consoleLogLevel;
 	QsLogging::Logger::instance().addDestination(QsLogging::DestinationFactory::MakeFunctorDestination(
-		[](const QString &message, QsLogging::Level level) {
-		if (level >= LoggingHelper::sConsoleLogLevel) {
-			std::cerr << qPrintable(message) << std::endl << std::flush;
+		[](const QsLogging::LogMessage &logMessage) {
+		if (logMessage.level >= LoggingHelper::sConsoleLogLevel) {
+			std::cerr << qPrintable(logMessage.message) << std::endl << std::flush;
 		}
 	}));
 }
