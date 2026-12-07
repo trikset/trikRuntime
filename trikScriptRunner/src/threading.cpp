@@ -52,12 +52,14 @@ void Threading::startMainThread(const QString &script)
 	startThread(mMainThreadName, e, needCallMain ? script + "\nmain();" : script);
 }
 
+#ifndef TRIK_NOQSCRIPT
 void Threading::startThread(const QScriptValue &threadId, const QScriptValue &function)
 {
 	startThread(threadId.toString(), cloneEngine(function.engine()), mScript + "\n" + function.toString() + "();");
 }
+#endif
 
-void Threading::startThread(const QString &threadId, QScriptEngine *engine, const QString &script)
+void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script)
 {
 	QMutexLocker resetMutexLocker(&mResetMutex);
 
@@ -140,9 +142,9 @@ void Threading::joinThread(const QString &threadId)
 	mThreads[threadId]->wait();
 }
 
-QScriptEngine *Threading::cloneEngine(QScriptEngine *engine)
+ScriptEngine *Threading::cloneEngine(ScriptEngine *engine)
 {
-	QScriptEngine *result = mScriptWorker->copyScriptEngine(engine);
+	ScriptEngine *result = mScriptWorker->copyScriptEngine(engine);
 	result->evaluate(mScript);
 	return result;
 }
@@ -158,9 +160,11 @@ void Threading::reset()
 	QLOG_INFO() << "Threading: reset started";
 
 	mMessageMutex.lock();
+	#ifndef TRIK_NOQSCRIPT
 	for (auto &&condition : mMessageQueueConditions) {
 		condition->wakeAll();
 	}
+#endif
 
 	mMessageMutex.unlock();
 	mThreadsMutex.lock();
@@ -176,11 +180,13 @@ void Threading::reset()
 
 	waitForAll();
 
+	#ifndef TRIK_NOQSCRIPT
 	qDeleteAll(mMessageQueueMutexes);
 	qDeleteAll(mMessageQueueConditions);
 	mMessageQueueMutexes.clear();
 	mMessageQueueConditions.clear();
 	mMessageQueues.clear();
+#endif
 
 	QLOG_INFO() << "Threading: reset ended";
 	mResetStarted = false;
@@ -211,6 +217,7 @@ void Threading::threadFinished(const QString &id)
 	}
 }
 
+#ifndef TRIK_NOQSCRIPT
 void Threading::sendMessage(const QString &threadId, const QScriptValue &message)
 {
 	if (!tryLockReset()) {
@@ -268,6 +275,7 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 	mResetMutex.unlock();
 	return result;
 }
+#endif
 
 void Threading::killThread(const QString &threadId)
 {
