@@ -21,6 +21,17 @@
 #include <QtCore/QThread>
 #include <QtScript/QScriptEngine>
 
+#ifdef TRIK_NOQSCRIPT
+#include <QtQml/QJSEngine>
+using ScriptEngine = QJSEngine;
+using ScriptValue = QJSValue;
+using ScriptFunctionSignature = std::function<ScriptValue(const QJSValueList &)>;
+#else
+using ScriptEngine = QScriptEngine;
+using ScriptValue = QScriptValue;
+using ScriptFunctionSignature = QScriptEngine::FunctionSignature;
+#endif
+
 #include <trikControl/batteryInterface.h>
 #include <trikControl/colorSensorInterface.h>
 #include <trikControl/displayInterface.h>
@@ -112,10 +123,10 @@ class TRIKSCRIPTRUNNER_EXPORT TrikScriptRunnerInterface : public QObject
 
 public:
 	/// Registers given C++ function as callable from script, with given name.
-	virtual void registerUserFunction(const QString &name, QScriptEngine::FunctionSignature function) = 0;
+	virtual void registerUserFunction(const QString &name, ScriptFunctionSignature function) = 0;
 
 	/// Adds custom initialization steps when creating script engine (useful when used from outside of the TrikRuntime).
-	virtual void addCustomEngineInitStep(const std::function<void(QScriptEngine *)> &step) = 0;
+	virtual void addCustomEngineInitStep(const std::function<void(ScriptEngine *)> &step) = 0;
 
 	/// Gets all method names from executive objects (brick, script, etc.) from ScriptEngineWorker
 	/// (useful when used from outside of the TrikRuntime).

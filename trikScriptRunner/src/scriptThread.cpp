@@ -16,7 +16,12 @@
 
 #include <QtCore/QEventLoop>
 #include <QtCore/QDateTime>
-#include <QScriptValueIterator>
+#include <QtCore/QRandomGenerator>
+#ifndef TRIK_NOQSCRIPT
+#	include <QScriptValueIterator>
+#else
+#	include <QtQml/QJSValueIterator>
+#endif
 #include <QJsonObject>
 
 #include "threading.h"
@@ -24,23 +29,30 @@
 
 using namespace trikScriptRunner;
 
-ScriptThread::ScriptThread(Threading &threading, QString id, QScriptEngine *engine, QString script)
-	: mId(std::move(id))
+ScriptThread::ScriptThread(Threading &threading, const QString &id, ScriptEngine *engine, const QString &script)
+	: mId(id)
 	, mEngine(engine)
-	, mScript(std::move(script))
+	, mScript(script)
 	, mThreading(threading)
 {
 }
 
-ScriptThread::~ScriptThread() = default;
+ScriptThread::~ScriptThread()
+{
+}
 
 void ScriptThread::run()
 {
 	mThreading.releaseThreadInitializationSemaphore();
 	QLOG_INFO() << "Started thread" << this;
 
+	#ifndef TRIK_NOQSCRIPT
 	qsrand(QDateTime::currentMSecsSinceEpoch());
+#else
+	std::srand(static_cast<unsigned>(QDateTime::currentMSecsSinceEpoch()));
+#endif
 
+#ifndef TRIK_NOQSCRIPT
 	mEngine->evaluate(mScript);
 
 	if (mEngine->hasUncaughtException()) {
@@ -53,6 +65,18 @@ void ScriptThread::run()
 		}
 		QLOG_ERROR() << "Uncaught exception with next backtrace" << backtrace;
 	} else if (mThreading.inEventDrivenMode()) {
+#else
+	{
+		QJSValue result = mEngine->evaluate(mScript);
+		if (result.isError()) {
+			mError =
+				tr("Line %1: %2")
+					.arg(QString::number(result.property("lineNumber").toInt()), result.toString());
+			QLOG_ERROR() << "Uncaught exception" << mError;
+		}
+	}
+	if (mThreading.inEventDrivenMode()) {
+#endif
 		QEventLoop loop;
 		connect(this, &ScriptThread::stopRunning, &loop, &QEventLoop::quit, Qt::QueuedConnection);
 		loop.exec();
@@ -64,9 +88,15 @@ void ScriptThread::run()
 
 void ScriptThread::abort()
 {
+#ifndef TRIK_NOQSCRIPT
 	if (isEvaluating()) {
 		mEngine->abortEvaluation();
 	}
+#else
+	if (mEngine) {
+		mEngine->setInterrupted(true);
+	}
+#endif
 	Q_EMIT stopRunning();
 }
 
@@ -82,15 +112,21 @@ QString ScriptThread::error() const
 
 bool ScriptThread::isEvaluating() const
 {
+#ifndef TRIK_NOQSCRIPT
 	return mEngine && mEngine->isEvaluating();
+#else
+	return mEngine != nullptr;
+#endif
 }
 
-// TODO: Fix design error. This slot is called on wrong thread (probably)
-// mEngine must be accessed from the correct worker thread instead
 void ScriptThread::onGetVariables(const QString &propertyName)
 {
 	if (mEngine != nullptr) {
+#ifndef TRIK_NOQSCRIPT
 		QScriptValueIterator it(mEngine->globalObject().property(propertyName));
+#else
+		QJSValueIterator it(mEngine->globalObject().property(propertyName));
+#endif
 		QJsonObject json;
 		while (it.hasNext()) {
 			it.next();

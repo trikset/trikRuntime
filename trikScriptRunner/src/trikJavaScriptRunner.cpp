@@ -77,12 +77,12 @@ TrikJavaScriptRunner::~TrikJavaScriptRunner()
 	}
 }
 
-void TrikJavaScriptRunner::registerUserFunction(const QString &name, QScriptEngine::FunctionSignature function)
+void TrikJavaScriptRunner::registerUserFunction(const QString &name, ScriptFunctionSignature function)
 {
 	mScriptEngineWorker->registerUserFunction(name, function);
 }
 
-void TrikJavaScriptRunner::addCustomEngineInitStep(const std::function<void(QScriptEngine *)> &step)
+void TrikJavaScriptRunner::addCustomEngineInitStep(const std::function<void(ScriptEngine *)> &step)
 {
 	mScriptEngineWorker->addCustomEngineInitStep(step);
 }
