@@ -311,7 +311,6 @@ TEST_F(TrikJsRunnerTest, threadErrorPropagation)
 	auto err = run("Threading.startThread(\"bad\", function() { throw \"oops\"; }); Threading.joinThread(\"bad\");", "_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
-
 TEST_F(TrikJsRunnerTest, threadGlobalVarCopy)
 {
 	auto err = run("var shared = \"original\"; Threading.startThread(\"worker\", function() { assert(shared == \"original\"); shared = \"modified\"; }); Threading.joinThread(\"worker\"); assert(shared == \"original\");", "_.js");
@@ -338,7 +337,6 @@ TEST_F(TrikJsRunnerTest, threadPythonError)
 	// Python threading is not supported — see THREADING_ARCHITECTURE.md
 	SUCCEED() << "Python threading is not supported - see THREADING_ARCHITECTURE.md";
 }
-
 TEST_F(TrikJsRunnerTest, directCommandDuringEventDriven)
 {
 	scriptRunner().run("script.repeat(100, function() { });", "_.js");
