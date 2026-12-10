@@ -59,7 +59,9 @@ static QScriptValue include(QScriptContext *context, QScriptEngine *engine)
 
 	const auto &scriptValue = engine->globalObject().property(scriptEngineWorkerName);
 	if (auto scriptWorkerValue = qobject_cast<ScriptEngineWorker *>(scriptValue.toQObject())) {
-		scriptWorkerValue->evalInclude(filename, engine);
+		QMetaObject::invokeMethod(scriptWorkerValue, [scriptWorkerValue, filename, engine]() {
+			scriptWorkerValue->evalInclude(filename, engine);
+		}, Qt::BlockingQueuedConnection);
 	}
 
 	return {};
@@ -123,7 +125,12 @@ static ScriptValue includeFn(ScriptValue /*thisObj*/, const QVector<ScriptValue>
 	auto *worker = dynamic_cast<ScriptEngineWorker *>(
 		engine->globalObject().property(scriptEngineWorkerName).toQObject());
 	if (worker) {
-		worker->evalInclude(filename, engine);
+		QMetaObject::invokeMethod(worker, [worker, filename]() {
+			auto *engine = ScriptEngineWorker::currentEngineForThread();
+			if (engine) {
+				worker->evalInclude(filename, engine);
+			}
+		}, Qt::BlockingQueuedConnection);
 	}
 	return ScriptValue();
 }
@@ -470,9 +477,6 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 #else
 	mScriptEngines[QThread::currentThreadId()] = engine;
 	sEngineForThread = engine;
-	// Prevent QJSEngine from deleting the worker during engine destruction.
-	// QJSEngine::newQObject() takes JS ownership by default.
-	QQmlEngine::setObjectOwnership(this, QQmlEngine::CppOwnership);
 #endif
 
 	engine->globalObject().setProperty("brick", engine->newQObject(mBrick));

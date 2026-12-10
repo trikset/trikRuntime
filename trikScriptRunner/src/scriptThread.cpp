@@ -17,11 +17,7 @@
 #include <QtCore/QEventLoop>
 #include <QtCore/QDateTime>
 #include <QtCore/QRandomGenerator>
-#ifndef TRIK_NOQSCRIPT
-#	include <QScriptValueIterator>
-#else
-#	include <QtQml/QJSValueIterator>
-#endif
+#include <QScriptValueIterator>
 #include <QJsonObject>
 
 #include "threading.h"
@@ -29,12 +25,20 @@
 
 using namespace trikScriptRunner;
 
-ScriptThread::ScriptThread(Threading &threading, QString id, ScriptEngine *engine, QString script)
+ScriptThread::ScriptThread(Threading &threading, QString id, ScriptEngine *engine, QString script, bool ownsEngine)
 	: mId(std::move(id))
 	, mEngine(engine)
 	, mScript(std::move(script))
 	, mThreading(threading)
+	, mOwnsEngine(ownsEngine)
 {
+}
+
+ScriptThread::~ScriptThread()
+{
+	if (!mOwnsEngine) {
+		mEngine.take();
+	}
 }
 
 void ScriptThread::run()
@@ -42,60 +46,44 @@ void ScriptThread::run()
 	mThreading.releaseThreadInitializationSemaphore();
 	QLOG_INFO() << "Started thread" << this;
 
-	#ifndef TRIK_NOQSCRIPT
 	qsrand(QDateTime::currentMSecsSinceEpoch());
-#else
-	std::srand(static_cast<unsigned>(QDateTime::currentMSecsSinceEpoch()));
-#endif
 
-#ifndef TRIK_NOQSCRIPT
 	mEngine->evaluate(mScript);
 
 	if (mEngine->hasUncaughtException()) {
-		const auto line = mEngine->uncaughtExceptionLineNumber();
-		const auto &message = mEngine->uncaughtException().toString();
-		const auto &backtrace = mEngine->uncaughtExceptionBacktrace();
-		mError = tr("Line %1: %2").arg(QString::number(line), message);
-		if (!backtrace.isEmpty()) {
-			mError += "\n" + backtrace.join('\n');
+		if (!mAborted.loadRelaxed()) {
+			const auto line = mEngine->uncaughtExceptionLineNumber();
+			const auto &message = mEngine->uncaughtException().toString();
+			const auto &backtrace = mEngine->uncaughtExceptionBacktrace();
+			mError = tr("Line %1: %2").arg(QString::number(line), message);
+			if (!backtrace.isEmpty()) {
+				mError += "\n" + backtrace.join('\n');
+			}
+			QLOG_ERROR() << "Uncaught exception with next backtrace" << backtrace;
 		}
-		QLOG_ERROR() << "Uncaught exception with next backtrace" << backtrace;
 	} else if (mThreading.inEventDrivenMode()) {
-#else
-	{
-		QJSValue result = mEngine->evaluate(mScript);
-		if (result.isError()) {
-			mError =
-				tr("Line %1: %2")
-					.arg(QString::number(result.property("lineNumber").toInt()), result.toString());
-			QLOG_ERROR() << "Uncaught exception" << mError;
-		}
-	}
-	if (mThreading.inEventDrivenMode()) {
-#endif
 		QEventLoop loop;
 		connect(this, &ScriptThread::stopRunning, &loop, &QEventLoop::quit, Qt::QueuedConnection);
 		loop.exec();
 	}
 
 	mEvaluationFinished.storeRelaxed(1);
-	mEngine.reset();
+	if (mOwnsEngine) {
+		mEngine.reset();
+	}
 	QLOG_INFO() << "Ended evaluation, thread" << this;
 }
 
 void ScriptThread::abort()
 {
-#ifndef TRIK_NOQSCRIPT
-	if (isEvaluating()) {
+	mAborted.storeRelaxed(1);
+	if (mEvaluationFinished.loadRelaxed()) {
+		QLOG_WARN() << "ScriptThread::abort() called but evaluation already finished for thread" << mId;
+	} else if (isEvaluating()) {
 		mEngine->abortEvaluation();
 	} else {
 		QLOG_WARN() << "ScriptThread::abort() called but engine is not evaluating for thread" << mId;
 	}
-#else
-	if (mEngine && !mEvaluationFinished.loadRelaxed()) {
-		mEngine->setInterrupted(true);
-	}
-#endif
 	Q_EMIT stopRunning();
 }
 
@@ -111,21 +99,13 @@ QString ScriptThread::error() const
 
 bool ScriptThread::isEvaluating() const
 {
-#ifndef TRIK_NOQSCRIPT
 	return mEngine && mEngine->isEvaluating();
-#else
-	return mEngine != nullptr;
-#endif
 }
 
 void ScriptThread::onGetVariables(const QString &propertyName)
 {
 	if (mEngine != nullptr) {
-#ifndef TRIK_NOQSCRIPT
 		QScriptValueIterator it(mEngine->globalObject().property(propertyName));
-#else
-		QJSValueIterator it(mEngine->globalObject().property(propertyName));
-#endif
 		QJsonObject json;
 		while (it.hasNext()) {
 			it.next();
