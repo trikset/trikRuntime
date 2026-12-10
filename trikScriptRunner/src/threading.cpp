@@ -114,7 +114,7 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 	}
 
 	connect(&mScriptControl, &TrikScriptControlInterface::quitSignal, thread, &ScriptThread::stopRunning,
-		Qt::DirectConnection);
+		Qt::QueuedConnection);
 	if (threadId == mMainThreadName) {
 		connect(this, &Threading::getVariables, thread, &ScriptThread::onGetVariables);
 		connect(thread, &ScriptThread::variablesReady, this, &Threading::variablesReady);
@@ -184,7 +184,7 @@ ScriptEngine *Threading::cloneEngine(ScriptEngine *engine, const QString &script
 
 void Threading::reset()
 {
-	if (!tryLockReset()) {
+	if (!tryAcquireReset()) {
 		return;
 	}
 
@@ -195,7 +195,6 @@ void Threading::reset()
 		QMutexLocker locker(&mThreadsMutex);
 		for (auto &&t : mThreads) {
 			if (t.data() == QThread::currentThread()) {
-				mResetStarted = false;
 				mResetMutex.unlock();
 				QMetaObject::invokeMethod(this, &Threading::reset, Qt::QueuedConnection);
 				return;
@@ -203,7 +202,6 @@ void Threading::reset()
 		}
 	}
 
-	mResetStarted = true;
 	mResetMutex.unlock();
 	QLOG_INFO() << "Threading: reset started";
 
@@ -253,27 +251,25 @@ void Threading::threadFinished(const QString &id)
 {
 	QLOG_INFO() << "Finishing thread" << id;
 
-	mResetMutex.lock();
-	mThreadsMutex.lock();
+	QMutexLocker resetLocker(&mResetMutex);
+	QMutexLocker threadsLocker(&mThreadsMutex);
 	if (!mThreads.contains(id)) {
-		mThreadsMutex.unlock();
-		mResetMutex.unlock();
+		QLOG_WARN() << "Threading: threadFinished called for unknown thread" << id;
 		return;
 	}
 
-	if (!mThreads[id]->error().isEmpty() && mErrorMessage.isEmpty()) {
-		mErrorMessage = mThreads[id]->error();
+	auto thread = mThreads.take(id);
+	mFinishedThreads.insert(id);
+	if (!thread->error().isEmpty() && mErrorMessage.isEmpty()) {
+		mErrorMessage = thread->error();
 	}
 
-	QLOG_INFO() << "Thread" << id << "has finished, thread object" << mThreads[id];
-	auto thread = mThreads[id];
-	mThreads.remove(id);
-	mFinishedThreads.insert(id);
+	QLOG_INFO() << "Thread" << id << "has finished, thread object" << thread;
 	if (mJoinWaiters.contains(id)) {
 		mJoinWaiters[id]->wakeAll();
 	}
-	mThreadsMutex.unlock();
-	mResetMutex.unlock();
+	threadsLocker.unlock();
+	resetLocker.unlock();
 
 	thread->wait();
 
@@ -288,7 +284,7 @@ void Threading::threadFinished(const QString &id)
 
 void Threading::sendMessage(const QString &threadId, const QScriptValue &message)
 {
-	if (!tryLockReset()) {
+	if (!tryAcquireReset()) {
 		QLOG_WARN() << "Threading: sendMessage skipped for thread" << threadId << "due to reset";
 		return;
 	}
@@ -311,7 +307,7 @@ void Threading::sendMessage(const QString &threadId, const QScriptValue &message
 
 QScriptValue Threading::receiveMessage(bool waitForMessage)
 {
-	if (!tryLockReset()) {
+	if (!tryAcquireReset()) {
 		QLOG_WARN() << "Threading: receiveMessage skipped due to reset";
 		return {};
 	}
@@ -342,7 +338,7 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 		}
 
 		condition->wait(mutex);
-		if (!tryLockReset()) {
+		if (!tryAcquireReset()) {
 			mutex->unlock();
 			return {};
 		}
@@ -361,7 +357,7 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 
 void Threading::killThread(const QString &threadId)
 {
-	if (!tryLockReset()) {
+	if (!tryAcquireReset()) {
 		QLOG_WARN() << "Threading: killThread skipped for thread" << threadId << "due to reset";
 		return;
 	}
@@ -397,14 +393,15 @@ QString Threading::errorMessage() const
 	return mErrorMessage;
 }
 
-bool Threading::tryLockReset()
+bool Threading::tryAcquireReset()
 {
 	mResetMutex.lock();
 	if (mResetStarted) {
 		mResetMutex.unlock();
+		return false;
 	}
-
-	return !mResetStarted;
+	mResetStarted = true;
+	return true;
 }
 
 bool Threading::inEventDrivenMode() const

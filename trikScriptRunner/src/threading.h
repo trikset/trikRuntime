@@ -109,7 +109,7 @@ private:
 	ScriptEngine *cloneEngine(ScriptEngine *engine, const QString &script);
 
 	/// Utility function which locks reset mutex in case if reset is not started.
-	bool tryLockReset();
+	bool tryAcquireReset();
 
 	QHash<QString, QSharedPointer<ScriptThread>> mThreads;
 	QSet<QString> mFinishedThreads;

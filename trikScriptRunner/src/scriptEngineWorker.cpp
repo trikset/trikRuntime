@@ -268,17 +268,6 @@ void ScriptEngineWorker::resetBrick()
 	QLOG_INFO() << "Stopping robot";
 	QElapsedTimer rbTimer;
 	rbTimer.start();
-	auto currentThread = QThread::currentThread();
-	if (currentThread != thread()) {
-		QLOG_WARN() << "Unsafe call to" << __PRETTY_FUNCTION__ << "from thread" << currentThread << "instead of"
-			    << thread();
-		QLOG_INFO() << "ScriptEngineWorker: resetBrick re-queued from thread" << currentThread << "to" << thread();
-		QEventLoop w;
-		connect(this, &ScriptEngineWorker::resetCompleted, &w, &QEventLoop::quit, Qt::QueuedConnection);
-		QMetaObject::invokeMethod(this, [this]() { resetBrick(); }, Qt::QueuedConnection);
-		w.exec();
-		return;
-	}
 
 	if (mMailbox) {
 		QEventLoop w;
@@ -455,6 +444,11 @@ static void timeValFromScriptValue(const QScriptValue &object, trikKernel::TimeV
 
 ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 {
+	if (!mBrick) {
+		QLOG_WARN() << "ScriptEngineWorker: mBrick is null in createScriptEngine,"
+			    << " engine will be created without brick reference";
+	}
+
 	auto *engine = new ScriptEngine();
 	QLOG_INFO() << "New script engine" << engine << ", thread:" << QThread::currentThread();
 
@@ -473,6 +467,10 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 	// Prevent QJSEngine from deleting the worker during engine destruction.
 	// QJSEngine::newQObject() takes JS ownership by default.
 	QQmlEngine::setObjectOwnership(this, QQmlEngine::CppOwnership);
+	// Prevent QJSEngine from deleting the brick — Controller owns it.
+	if (mBrick) {
+		QQmlEngine::setObjectOwnership(mBrick, QQmlEngine::CppOwnership);
+	}
 #endif
 
 	engine->globalObject().setProperty("brick", engine->newQObject(mBrick));
