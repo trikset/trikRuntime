@@ -15,6 +15,7 @@
 #include "threading.h"
 
 #include <QtCore/QEventLoop>
+#include <QtCore/QCoreApplication>
 #include <QtCore/QElapsedTimer>
 #include <QtScript/QScriptValueIterator>
 #include <QJsonObject>
@@ -114,7 +115,7 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 	}
 
 	connect(&mScriptControl, &TrikScriptControlInterface::quitSignal, thread, &ScriptThread::stopRunning,
-		Qt::DirectConnection);
+		Qt::QueuedConnection);
 	if (threadId == mMainThreadName) {
 		connect(this, &Threading::getVariables, thread, &ScriptThread::onGetVariables);
 		connect(thread, &ScriptThread::variablesReady, this, &Threading::variablesReady);
@@ -135,21 +136,25 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 
 void Threading::waitForAll()
 {
-	if (mInWaitForAll) {
-		return;
+	while (true) {
+		bool anyRunning = false;
+		mThreadsMutex.lock();
+		for (auto &&thread : mThreads) {
+			if (thread && thread->isRunning()) {
+				anyRunning = true;
+				break;
+			}
+		}
+		mThreadsMutex.unlock();
+		if (!anyRunning) break;
+		QCoreApplication::processEvents();
 	}
-	mInWaitForAll = true;
 
-	QEventLoop wait;
-	connect(this, &Threading::finished, &wait, &QEventLoop::quit);
-	mThreadsMutex.lock();
-	auto hasThreads = !mThreads.isEmpty();
-	mThreadsMutex.unlock();
-	if (hasThreads) {
-		wait.exec();
-	}
-
-	mInWaitForAll = false;
+	// Drain any pending events (threadFinished slots queued via QueuedConnection
+	// from threads that finished between the last check and processEvents).
+	// This ensures error messages from ScriptThreads are propagated to mErrorMessage
+	// before waitForAll() returns.
+	QCoreApplication::processEvents();
 }
 
 void Threading::joinThread(const QString &threadId)
@@ -184,7 +189,7 @@ ScriptEngine *Threading::cloneEngine(ScriptEngine *engine, const QString &script
 
 void Threading::reset()
 {
-	if (!tryLockReset()) {
+	if (!tryAcquireReset()) {
 		return;
 	}
 
@@ -203,7 +208,7 @@ void Threading::reset()
 		}
 	}
 
-	mResetStarted = true;
+mResetStarted = true;
 	mResetMutex.unlock();
 	QLOG_INFO() << "Threading: reset started";
 
@@ -253,7 +258,7 @@ void Threading::threadFinished(const QString &id)
 {
 	QLOG_INFO() << "Finishing thread" << id;
 
-	mResetMutex.lock();
+mResetMutex.lock();
 	mThreadsMutex.lock();
 	if (!mThreads.contains(id)) {
 		mThreadsMutex.unlock();
@@ -269,6 +274,11 @@ void Threading::threadFinished(const QString &id)
 	auto thread = mThreads[id];
 	mThreads.remove(id);
 	mFinishedThreads.insert(id);
+	if (!thread->error().isEmpty() && mErrorMessage.isEmpty()) {
+		mErrorMessage = thread->error();
+	}
+
+	QLOG_INFO() << "Thread" << id << "has finished, thread object" << thread;
 	if (mJoinWaiters.contains(id)) {
 		mJoinWaiters[id]->wakeAll();
 	}
@@ -288,7 +298,7 @@ void Threading::threadFinished(const QString &id)
 
 void Threading::sendMessage(const QString &threadId, const QScriptValue &message)
 {
-	if (!tryLockReset()) {
+	if (isResetInProgress()) {
 		QLOG_WARN() << "Threading: sendMessage skipped for thread" << threadId << "due to reset";
 		return;
 	}
@@ -305,13 +315,11 @@ void Threading::sendMessage(const QString &threadId, const QScriptValue &message
 	mMessageQueues[threadId].enqueue(message.toString());
 	mMessageQueueConditions[threadId]->wakeOne();
 	mMessageMutex.unlock();
-
-	mResetMutex.unlock();
 }
 
 QScriptValue Threading::receiveMessage(bool waitForMessage)
 {
-	if (!tryLockReset()) {
+	if (isResetInProgress()) {
 		QLOG_WARN() << "Threading: receiveMessage skipped due to reset";
 		return {};
 	}
@@ -335,14 +343,13 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 
 	mutex->lock();
 	if (queue.isEmpty()) {
-		mResetMutex.unlock();
 		if (!waitForMessage) {
 			mutex->unlock();
 			return {QString()};
 		}
 
 		condition->wait(mutex);
-		if (!tryLockReset()) {
+		if (isResetInProgress()) {
 			mutex->unlock();
 			return {};
 		}
@@ -350,7 +357,6 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 
 	mutex->unlock();
 	QString stored = queue.dequeue();
-	mResetMutex.unlock();
 	// Reconstruct QScriptValue in the receiver's engine — the stored string
 	// is cross-engine compatible whereas the original QScriptValue was not.
 	if (currentThread->engine()) {
@@ -361,7 +367,7 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 
 void Threading::killThread(const QString &threadId)
 {
-	if (!tryLockReset()) {
+	if (isResetInProgress()) {
 		QLOG_WARN() << "Threading: killThread skipped for thread" << threadId << "due to reset";
 		return;
 	}
@@ -389,7 +395,6 @@ void Threading::killThread(const QString &threadId)
 	}
 
 	mThreadsMutex.unlock();
-	mResetMutex.unlock();
 }
 
 QString Threading::errorMessage() const
@@ -397,14 +402,26 @@ QString Threading::errorMessage() const
 	return mErrorMessage;
 }
 
-bool Threading::tryLockReset()
+bool Threading::tryAcquireReset()
 {
 	mResetMutex.lock();
 	if (mResetStarted) {
 		mResetMutex.unlock();
+		return false;
 	}
+	mResetStarted = true;
+	return true;
+}
 
-	return !mResetStarted;
+bool Threading::isResetInProgress()
+{
+	mResetMutex.lock();
+	if (mResetStarted) {
+		mResetMutex.unlock();
+		return true;
+	}
+	mResetMutex.unlock();
+	return false;
 }
 
 bool Threading::inEventDrivenMode() const
