@@ -56,7 +56,11 @@ void TrikJsRunnerTest::SetUp()
 
 void TrikJsRunnerTest::TearDown()
 {
-	// Cleanup in proper order
+	if (mScriptRunner) {
+		mScriptRunner->abort();
+		QCoreApplication::processEvents();
+		QCoreApplication::processEvents();
+	}
 	mScriptRunner.reset();
 	mBrick.reset();
 }
