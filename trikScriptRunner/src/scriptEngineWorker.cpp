@@ -331,7 +331,7 @@ if (mBrick) {
 	} else {
 		QLOG_ERROR() << "Brick is null in doRun()";
 	}
-mThreading.startMainThread(processedScript);
+mThreading.startMainThread(script);
 	{ QMutexLocker stateLocker(&mScriptStateMutex); mState = running; }
 	mThreading.waitForAll();
 	const QString error = mThreading.errorMessage();
