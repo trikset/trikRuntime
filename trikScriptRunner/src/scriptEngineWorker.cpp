@@ -21,6 +21,7 @@
 #	include <QtQml/QJSEngine>
 #endif
 
+#include <QtCore/QElapsedTimer>
 #include <QtCore/QFile>
 #include <QtCore/QVector>
 #include <QtCore/QTextStream>
@@ -204,6 +205,8 @@ void ScriptEngineWorker::stopScript()
 {
 	QMutexLocker locker(&mScriptStateMutex);
 
+	QLOG_INFO() << "ScriptEngineWorker: stopScript called, current state:" << mState;
+
 	while (mState == starting) {
 		locker.unlock();
 		QThread::yieldCurrentThread();
@@ -211,10 +214,12 @@ void ScriptEngineWorker::stopScript()
 	}
 
 	if (mState == stopping) {
+		QLOG_WARN() << "ScriptEngineWorker: stopScript called while state is stopping (nothing to stop)";
 		return;
 	}
 
 	if (mState == ready) {
+		QLOG_WARN() << "ScriptEngineWorker: stopScript called while state is ready (nothing to stop)";
 		return;
 	}
 
@@ -255,10 +260,13 @@ void ScriptEngineWorker::stopScript()
 void ScriptEngineWorker::resetBrick()
 {
 	QLOG_INFO() << "Stopping robot";
+	QElapsedTimer rbTimer;
+	rbTimer.start();
 	auto currentThread = QThread::currentThread();
 	if (currentThread != thread()) {
 		QLOG_WARN() << "Unsafe call to" << __PRETTY_FUNCTION__ << "from thread" << currentThread << "instead of"
 			    << thread();
+		QLOG_INFO() << "ScriptEngineWorker: resetBrick re-queued from thread" << currentThread << "to" << thread();
 		QEventLoop w;
 		connect(this, &ScriptEngineWorker::resetCompleted, &w, &QEventLoop::quit, Qt::QueuedConnection);
 		QMetaObject::invokeMethod(this, &ScriptEngineWorker::resetBrick);
@@ -299,6 +307,7 @@ void ScriptEngineWorker::resetBrick()
 			QLOG_ERROR() << "Brick shutdown timeout exceeded";
 		}
 	}
+	QLOG_INFO() << "ScriptEngineWorker: resetBrick took" << rbTimer.elapsed() << "ms";
 	Q_EMIT resetCompleted();
 }
 
@@ -313,7 +322,7 @@ void ScriptEngineWorker::doRun(const QString &script)
 {
 	mBrick->keys()->reset();
 	mThreading.startMainThread(script);
-	mState = running;
+	{ QMutexLocker stateLocker(&mScriptStateMutex); mState = running; }
 	mThreading.waitForAll();
 	const QString error = mThreading.errorMessage();
 	Q_EMIT completed(error, mScriptId);
@@ -404,6 +413,8 @@ void ScriptEngineWorker::evalExternalFile(const QString &filepath, ScriptEngine 
 
 void ScriptEngineWorker::onScriptRequestingToQuit()
 {
+	QLOG_INFO() << "ScriptEngineWorker: onScriptRequestingToQuit called from thread" << QThread::currentThread();
+
 	if (!mScriptControl->isInEventDrivenMode()) {
 		mScriptControl->run();
 	}

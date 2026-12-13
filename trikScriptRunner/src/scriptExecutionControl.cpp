@@ -95,6 +95,7 @@ ScriptExecutionControl::~ScriptExecutionControl()
 
 void ScriptExecutionControl::reset()
 {
+	QLOG_INFO() << "ScriptExecutionControl::reset() from thread" << QThread::currentThread();
 	mInEventDrivenMode = false;
 	Q_EMIT stopWaiting();
 	for (auto &&timer : mTimers) {
@@ -185,6 +186,10 @@ int ScriptExecutionControl::random(int from, int to) const
 
 void ScriptExecutionControl::run()
 {
+	if (QThread::currentThread() != thread()) {
+		QLOG_WARN() << "ScriptExecutionControl::run() called from thread" << QThread::currentThread()
+			    << "but object lives on thread" << thread();
+	}
 	mInEventDrivenMode = true;
 }
 
@@ -195,6 +200,10 @@ bool ScriptExecutionControl::isInEventDrivenMode() const
 
 void ScriptExecutionControl::quit()
 {
+	if (QThread::currentThread() != thread()) {
+		QLOG_WARN() << "ScriptExecutionControl::quit() called from thread" << QThread::currentThread()
+			    << "but object lives on thread" << thread();
+	}
 	Q_EMIT quitSignal();
 }
 

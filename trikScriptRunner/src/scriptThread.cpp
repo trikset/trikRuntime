@@ -87,6 +87,8 @@ void ScriptThread::abort()
 #ifndef TRIK_NOQSCRIPT
 	if (isEvaluating()) {
 		mEngine->abortEvaluation();
+	} else {
+		QLOG_WARN() << "ScriptThread::abort() called but engine is not evaluating for thread" << mId;
 	}
 #else
 	if (mEngine) {
