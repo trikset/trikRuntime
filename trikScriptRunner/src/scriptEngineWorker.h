@@ -89,6 +89,9 @@ public:
 	/// Can be safely called from other threads.
 	void stopScript();
 
+	/// Returns true if a script was running before the last stopScript() call.
+	bool wasScriptRunning() const { return mWasScriptRunning; }
+
 	/// Gets all method names from executive objects (brick, script, etc.) from ScriptEngineWorker
 	/// (useful when used from outside of the TrikRuntime).
 	QStringList knownMethodNames() const;
@@ -190,6 +193,8 @@ private:
 #endif
 
 	volatile State mState = State::ready;
+	/// True if a script was running at the time of the last stopScript() call.
+	bool mWasScriptRunning = false;
 	/// External functions registered via ScriptFunctionSignature adapter.
 	/// shared_ptr keeps the object alive even if QHash rehashes;
 	/// raw pointer is stored in the QScriptEngine function's data().

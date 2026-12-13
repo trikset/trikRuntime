@@ -14,6 +14,8 @@
 
 #include "utils.h"
 
+#ifndef TRIK_NOQSCRIPT
+
 #include <QtCore/QDateTime>
 #include <QtCore/QRegExp>
 #include <QtScript/QScriptValueIterator>
@@ -89,3 +91,4 @@ void Utils::copyRecursivelyTo(const QScriptValue &prototype, QScriptValue &targe
 		}
 	}
 }
+#endif
