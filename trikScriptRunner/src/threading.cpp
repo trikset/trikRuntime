@@ -360,6 +360,8 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 	return {};
 }
 
+#endif
+
 void Threading::killThread(const QString &threadId)
 {
 	if (!tryLockReset()) {
