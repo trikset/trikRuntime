@@ -19,6 +19,7 @@
 #	include <QtScript/QScriptValueIterator>
 #else
 #	include <QtQml/QJSEngine>
+#	include <QtQml/QJSValueIterator>
 #	include <QtQml/QQmlEngine>
 #endif
 
@@ -533,6 +534,12 @@ ScriptEngine *ScriptEngineWorker::copyScriptEngine(const ScriptEngine *const ori
 #ifndef TRIK_NOQSCRIPT
 	Utils::copyRecursivelyTo(original->globalObject(), globalObject, result);
 	result->setGlobalObject(globalObject);
+#else
+	if (original) {
+		// QJSEngine QJSValues are engine-bound; setProperty with a value from
+		// another engine fails. Skip variable copying for now.
+		Q_UNUSED(original)
+	}
 #endif
 	evalSystemJs(result);
 
