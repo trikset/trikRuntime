@@ -326,12 +326,42 @@ void ScriptEngineWorker::run(const QString &script, int scriptId)
 
 void ScriptEngineWorker::doRun(const QString &script)
 {
-if (mBrick) {
+	if (mBrick) {
 		mBrick->keys()->reset();
 	} else {
 		QLOG_ERROR() << "Brick is null in doRun()";
 	}
-mThreading.startMainThread(script);
+
+	// Resolve include() calls at script start time so that variables
+	// declared in included files are in the same scope as the main script.
+	// QScriptEngine::evaluate() called from within a native function callback
+	// creates variables in a temporary scope, not the caller's scope.
+	QString processedScript = script;
+	{
+		const QRegularExpression includeRe(QStringLiteral("include\\s*\\(\\s*[\"']([^\"']+)[\"']\\s*\\)"));
+		QRegularExpressionMatch match;
+		while ((match = includeRe.match(processedScript)).hasMatch()) {
+			const auto &filename = match.captured(1);
+			QString filepath;
+			QFileInfo fi(mWorkingDirectory, filename);
+			const auto &absPath = fi.absoluteFilePath();
+			if (QFileInfo::exists(absPath)) {
+				filepath = absPath;
+			} else {
+				filepath = QStringLiteral(":/data/") + filename;
+			}
+
+			if (QFileInfo::exists(filepath)) {
+				const auto &includedCode = trikKernel::FileUtils::readFromFile(filepath);
+				processedScript.replace(match.capturedStart(), match.capturedLength(), includedCode);
+			} else {
+				QLOG_ERROR() << "Include file not found:" << filename;
+				break;
+			}
+		}
+	}
+
+	mThreading.startMainThread(processedScript);
 	{ QMutexLocker stateLocker(&mScriptStateMutex); mState = running; }
 	mThreading.waitForAll();
 	const QString error = mThreading.errorMessage();
