@@ -268,17 +268,6 @@ void ScriptEngineWorker::resetBrick()
 	QLOG_INFO() << "Stopping robot";
 	QElapsedTimer rbTimer;
 	rbTimer.start();
-	auto currentThread = QThread::currentThread();
-	if (currentThread != thread()) {
-		QLOG_WARN() << "Unsafe call to" << __PRETTY_FUNCTION__ << "from thread" << currentThread << "instead of"
-			    << thread();
-		QLOG_INFO() << "ScriptEngineWorker: resetBrick re-queued from thread" << currentThread << "to" << thread();
-		QEventLoop w;
-		connect(this, &ScriptEngineWorker::resetCompleted, &w, &QEventLoop::quit, Qt::QueuedConnection);
-		QMetaObject::invokeMethod(this, [this]() { resetBrick(); }, Qt::QueuedConnection);
-		w.exec();
-		return;
-	}
 
 	if (mMailbox) {
 		QEventLoop w;
