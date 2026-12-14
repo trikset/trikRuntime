@@ -103,28 +103,30 @@ Q_SIGNALS:
 
 private:
 	/// Starts a thread with given threadId
-	/// @param engine - script engine that will do the work; it will be owned by a newly created thread
+	/// @param engine - script engine that will do the work; if ownsEngine is false, engine is borrowed
 	/// @param script - exact script to evaluate in new thread
-	void startThread(const QString &threadId, ScriptEngine *engine, const QString &script);
+	/// @param ownsEngine - if true, engine ownership transfers to the ScriptThread
+	void startThread(const QString &threadId, ScriptEngine *engine, const QString &script, bool ownsEngine = true);
 
 	/// Create new engine and initialize it with a context of given engine
 	/// The caller is responsible for deletion of created engine.
-	ScriptEngine *cloneEngine(ScriptEngine *engine);
+	ScriptEngine *cloneEngine(ScriptEngine *engine, const QString &script);
 
-	/// Utility function which locks reset mutex in case if reset is not started.
+	/// Utility function which locks reset mutex in case if reset is not started, but does not claim the reset.
 	bool tryLockReset();
+	/// Utility function which locks reset mutex in case if reset is not started.
+	bool tryAcquireReset();
 
 	QHash<QString, QSharedPointer<ScriptThread>> mThreads;
 	QSet<QString> mFinishedThreads;
 	QSet<QString> mPreventFromStart;
+	QHash<QString, QWaitCondition *> mJoinWaiters;
 	QMutex mThreadsMutex;
 	QString mErrorMessage;
 
-	#ifndef TRIK_NOQSCRIPT
-	QHash<QString, QQueue<QScriptValue>> mMessageQueues;
+	QHash<QString, QQueue<QString>> mMessageQueues;
 	QHash<QString, QMutex *> mMessageQueueMutexes;
 	QHash<QString, QWaitCondition *> mMessageQueueConditions;
-#endif
 	QMutex mMessageMutex;
 
 	bool mResetStarted = false;

@@ -56,18 +56,41 @@ void Threading::startMainThread(const QString &script)
 #ifndef TRIK_NOQSCRIPT
 void Threading::startThread(const QScriptValue &threadId, const QScriptValue &function)
 {
-	startThread(threadId.toString(), cloneEngine(function.engine()), mScript + "\n" + function.toString() + "();");
+	// Check if the calling engine is a Python engine — Python threading is not supported.
+	// PythonQt's interpreter is not re-entrant and not thread-safe for concurrent evaluation.
+	auto *engine = function.engine();
+	if (engine->globalObject().property("_trik_brick_cpp").isValid()) {
+		// Python engine detected — return error
+		QScriptContext *context = engine->currentContext();
+		if (context) {
+			context->throwError(QScriptContext::SyntaxError,
+				"Threading is not supported in Python scripts");
+		}
+		return;
+	}
+
+	// Clone the engine for the new thread. copyRecursivelyTo copies the global
+	// object (primitives value-copied, QObjects shared, functions re-registered).
+	const QString fnScript = "(" + function.toString() + ")()";
+	auto *clonedEngine = cloneEngine(engine, fnScript);
+	if (!clonedEngine) {
+		QLOG_ERROR() << "Threading: failed to clone engine for thread" << threadId.toString();
+		return;
+	}
+	startThread(threadId.toString(), clonedEngine, fnScript, true);
 }
 #endif
 
-void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script)
+void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script, bool ownsEngine)
 {
 	QMutexLocker resetMutexLocker(&mResetMutex);
 
 	if (mResetStarted) {
 		QLOG_ERROR() << "Threading: can't start new thread" << threadId << "with engine" << engine
 			    << "due to reset";
-		delete engine;
+		if (ownsEngine) {
+			delete engine;
+		}
 		return;
 	}
 
@@ -87,11 +110,13 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 	}
 
 	QLOG_INFO() << "Starting new thread" << threadId << "with engine" << engine;
-	auto thread = new ScriptThread(*this, threadId, engine, script);
-	engine->moveToThread(thread);
+	auto thread = new ScriptThread(*this, threadId, engine, script, ownsEngine);
+	if (ownsEngine) {
+		engine->moveToThread(thread);
+	}
 
 	connect(&mScriptControl, &TrikScriptControlInterface::quitSignal, thread, &ScriptThread::stopRunning,
-		Qt::DirectConnection);
+		Qt::QueuedConnection);
 	if (threadId == mMainThreadName) {
 		connect(this, &Threading::getVariables, thread, &ScriptThread::onGetVariables);
 		connect(thread, &ScriptThread::variablesReady, this, &Threading::variablesReady);
@@ -113,6 +138,7 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 void Threading::waitForAll()
 {
 	if (mInWaitForAll) {
+		QLOG_WARN() << "Threading: waitForAll called re-entrantly";
 		return;
 	}
 	mInWaitForAll = true;
@@ -133,40 +159,35 @@ void Threading::joinThread(const QString &threadId)
 {
 	QMutexLocker threadsMutexLocker(&mThreadsMutex);
 
-	QElapsedTimer joinTimer;
-	joinTimer.start();
-	while ((!mThreads.contains(threadId) || !mThreads[threadId]->isRunning())
-		&& !mFinishedThreads.contains(threadId)) {
-		if (mResetStarted) {
-			QLOG_WARN() << "Threading: joinThread interrupted by reset for thread" << threadId;
-			return;
-		}
-		if (joinTimer.hasExpired(5000)) {
-			QLOG_WARN() << "Threading: joinThread busy-loop exceeded 5s for thread" << threadId;
-			break;
-		}
-		threadsMutexLocker.unlock();
-		QThread::yieldCurrentThread();
-		threadsMutexLocker.relock();
-	}
-
 	if (mFinishedThreads.contains(threadId)) {
 		return;
 	}
 
+	if (!mThreads.contains(threadId) || !mThreads[threadId]->isRunning()) {
+		if (!mJoinWaiters.contains(threadId)) {
+			mJoinWaiters[threadId] = new QWaitCondition();
+		}
+		QWaitCondition *waiter = mJoinWaiters[threadId];
+		waiter->wait(&mThreadsMutex, 5000);
+		if (!mFinishedThreads.contains(threadId)) {
+			QLOG_WARN() << "Threading: joinThread timed out after 5s for thread" << threadId;
+		}
+		return;
+	}
+
+	threadsMutexLocker.unlock();
 	mThreads[threadId]->wait();
 }
 
-ScriptEngine *Threading::cloneEngine(ScriptEngine *engine)
+ScriptEngine *Threading::cloneEngine(ScriptEngine *engine, const QString &script)
 {
-	ScriptEngine *result = mScriptWorker->copyScriptEngine(engine);
-	result->evaluate(mScript);
-	return result;
+	Q_UNUSED(script)
+	return mScriptWorker->copyScriptEngine(engine);
 }
 
 void Threading::reset()
 {
-	if (!tryLockReset()) {
+	if (!tryAcquireReset()) {
 		return;
 	}
 
@@ -177,24 +198,21 @@ void Threading::reset()
 		QMutexLocker locker(&mThreadsMutex);
 		for (auto &&t : mThreads) {
 			if (t.data() == QThread::currentThread()) {
-				mResetStarted = false;
 				mResetMutex.unlock();
+				QLOG_INFO() << "Threading: reset re-queued from ScriptThread to worker thread";
 				QMetaObject::invokeMethod(this, &Threading::reset, Qt::QueuedConnection);
 				return;
 			}
 		}
 	}
 
-	mResetStarted = true;
 	mResetMutex.unlock();
 	QLOG_INFO() << "Threading: reset started";
 
 	mMessageMutex.lock();
-	#ifndef TRIK_NOQSCRIPT
 	for (auto &&condition : mMessageQueueConditions) {
 		condition->wakeAll();
 	}
-#endif
 
 	mMessageMutex.unlock();
 	mThreadsMutex.lock();
@@ -220,13 +238,14 @@ void Threading::reset()
 		}
 	}
 
-	#ifndef TRIK_NOQSCRIPT
 	qDeleteAll(mMessageQueueMutexes);
 	qDeleteAll(mMessageQueueConditions);
 	mMessageQueueMutexes.clear();
 	mMessageQueueConditions.clear();
 	mMessageQueues.clear();
-#endif
+
+	qDeleteAll(mJoinWaiters);
+	mJoinWaiters.clear();
 
 	QLOG_INFO() << "Threading: reset ended";
 	mResetStarted = false;
@@ -236,24 +255,25 @@ void Threading::threadFinished(const QString &id)
 {
 	QLOG_INFO() << "Finishing thread" << id;
 
-	mResetMutex.lock();
-	mThreadsMutex.lock();
+	QMutexLocker resetLocker(&mResetMutex);
+	QMutexLocker threadsLocker(&mThreadsMutex);
 	if (!mThreads.contains(id)) {
-		mThreadsMutex.unlock();
-		mResetMutex.unlock();
+		QLOG_WARN() << "Threading: threadFinished called for unknown thread" << id;
 		return;
 	}
 
-	if (!mThreads[id]->error().isEmpty() && mErrorMessage.isEmpty()) {
-		mErrorMessage = mThreads[id]->error();
+	auto thread = mThreads.take(id);
+	mFinishedThreads.insert(id);
+	if (!thread->error().isEmpty() && mErrorMessage.isEmpty()) {
+		mErrorMessage = thread->error();
 	}
 
-	QLOG_INFO() << "Thread" << id << "has finished, thread object" << mThreads[id];
-	auto thread = mThreads[id];
-	mThreads.remove(id);
-	mFinishedThreads.insert(id);
-	mThreadsMutex.unlock();
-	mResetMutex.unlock();
+	QLOG_INFO() << "Thread" << id << "has finished, thread object" << thread;
+	if (mJoinWaiters.contains(id)) {
+		mJoinWaiters[id]->wakeAll();
+	}
+	threadsLocker.unlock();
+	resetLocker.unlock();
 
 	thread->wait();
 
@@ -280,7 +300,10 @@ void Threading::sendMessage(const QString &threadId, const QScriptValue &message
 		mMessageQueueConditions[threadId] = new QWaitCondition();
 	}
 
-	mMessageQueues[threadId].enqueue(message);
+	// Store as string — QScriptValue is engine-specific and cannot be used
+	// across cloned engines. The receiver reconstructs a QScriptValue from
+	// the string using its own engine.
+	mMessageQueues[threadId].enqueue(message.toString());
 	mMessageQueueConditions[threadId]->wakeOne();
 	mMessageMutex.unlock();
 
@@ -294,7 +317,12 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 		return {};
 	}
 
-	QString threadId = qobject_cast<ScriptThread *>(QThread::currentThread())->id();
+	auto *currentThread = qobject_cast<ScriptThread *>(QThread::currentThread());
+	if (!currentThread) {
+		QLOG_ERROR() << "Threading: receiveMessage called from non-ScriptThread";
+		return {};
+	}
+	const QString threadId = currentThread->id();
 	mMessageMutex.lock();
 	if (!mMessageQueueConditions.contains(threadId)) {
 		mMessageQueueMutexes[threadId] = new QMutex();
@@ -303,7 +331,7 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 
 	QMutex *mutex = mMessageQueueMutexes[threadId];
 	QWaitCondition *condition = mMessageQueueConditions[threadId];
-	QQueue<QScriptValue> &queue = mMessageQueues[threadId];
+	QQueue<QString> &queue = mMessageQueues[threadId];
 	mMessageMutex.unlock();
 
 	mutex->lock();
@@ -315,18 +343,22 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 		}
 
 		condition->wait(mutex);
-		if (!tryLockReset()) {
-			mutex->unlock();
-			return {};
-		}
+	if (!tryLockReset()) {
+		mutex->unlock();
+		return {};
+	}
 	}
 
 	mutex->unlock();
-	QScriptValue result = queue.dequeue();
+	QString stored = queue.dequeue();
 	mResetMutex.unlock();
-	return result;
+	// Reconstruct QScriptValue in the receiver's engine — the stored string
+	// is cross-engine compatible whereas the original QScriptValue was not.
+	if (currentThread->engine()) {
+		return currentThread->engine()->toScriptValue(stored);
+	}
+	return {};
 }
-#endif
 
 void Threading::killThread(const QString &threadId)
 {
@@ -347,6 +379,14 @@ void Threading::killThread(const QString &threadId)
 	} else {
 		QLOG_INFO() << "Threading: killing thread" << threadId;
 		mThreads[threadId]->abort();
+		// abortEvaluation() may not stop a tight loop immediately.
+		// Wait briefly; if the thread doesn't stop, terminate it.
+		if (!mThreads[threadId]->wait(2000)) {
+			QLOG_WARN() << "Threading: killThread abort timed out for thread" << threadId
+				    << ", terminating";
+			mThreads[threadId]->terminate();
+			mThreads[threadId]->wait();
+		}
 	}
 
 	mThreadsMutex.unlock();
@@ -358,14 +398,25 @@ QString Threading::errorMessage() const
 	return mErrorMessage;
 }
 
+bool Threading::tryAcquireReset()
+{
+	mResetMutex.lock();
+	if (mResetStarted) {
+		mResetMutex.unlock();
+		return false;
+	}
+	mResetStarted = true;
+	return true;
+}
+
 bool Threading::tryLockReset()
 {
 	mResetMutex.lock();
 	if (mResetStarted) {
 		mResetMutex.unlock();
+		return false;
 	}
-
-	return !mResetStarted;
+	return true;
 }
 
 bool Threading::inEventDrivenMode() const

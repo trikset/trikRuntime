@@ -35,11 +35,11 @@ class TRIKSCRIPTRUNNER_EXPORT ScriptThread : public QThread
 public:
 	/// Constructor
 	/// @param threading - threading manager for this thread
-	/// @param engine - script engine which will do the work
+	/// @param engine - script engine which will do the work; if ownsEngine is false, engine is a borrowed pointer
 	/// @param script - a script to run
-	ScriptThread(Threading &threading, QString id, ScriptEngine *engine, QString script);
+	ScriptThread(Threading &threading, QString id, ScriptEngine *engine, QString script, bool ownsEngine = true);
 
-	~ScriptThread() override = default;
+	~ScriptThread() override;
 
 	/// Aborts execution. Asynchronous: a thread will not be finished on return from this function
 	void abort();
@@ -52,6 +52,9 @@ public:
 
 	/// @returns true if the script engine is evaluating a script at the moment
 	bool isEvaluating() const;
+
+	/// @returns pointer to the script engine (for cross-engine message reconstruction)
+	ScriptEngine *engine() const { return mEngine.data(); }
 
 Q_SIGNALS:
 	/// Emitted when event loop must be stopped.
@@ -80,6 +83,8 @@ private:
 	QString mError;
 
 	QAtomicInt mEvaluationFinished {0};
+	QAtomicInt mAborted {0};
+	bool mOwnsEngine = true;
 };
 
 }
