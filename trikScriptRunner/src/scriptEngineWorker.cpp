@@ -475,6 +475,11 @@ static void timeValFromScriptValue(const QScriptValue &object, trikKernel::TimeV
 
 ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 {
+	if (!mBrick) {
+		QLOG_WARN() << "ScriptEngineWorker: mBrick is null in createScriptEngine,"
+			    << " engine will be created without brick reference";
+	}
+
 	auto *engine = new ScriptEngine();
 	QLOG_INFO() << "New script engine" << engine << ", thread:" << QThread::currentThread();
 
@@ -493,6 +498,10 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 	// Prevent QJSEngine from deleting the worker during engine destruction.
 	// QJSEngine::newQObject() takes JS ownership by default.
 	QQmlEngine::setObjectOwnership(this, QQmlEngine::CppOwnership);
+	// Prevent QJSEngine from deleting the brick — Controller owns it.
+	if (mBrick) {
+		QQmlEngine::setObjectOwnership(mBrick, QQmlEngine::CppOwnership);
+	}
 #endif
 
 	engine->globalObject().setProperty("brick", engine->newQObject(mBrick));
