@@ -19,6 +19,7 @@
 #	include <QtScript/QScriptValueIterator>
 #else
 #	include <QtQml/QJSEngine>
+#	include <QtQml/QQmlEngine>
 #endif
 
 #include <QtCore/QElapsedTimer>
@@ -38,6 +39,7 @@
 
 #include <QCoreApplication>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QsLog.h>
 
 #define REGISTER_METATYPE_FOR_ENGINE(TYPE) Scriptable<TYPE>::registerMetatype(engine);
@@ -57,11 +59,7 @@ static QScriptValue include(QScriptContext *context, QScriptEngine *engine)
 
 	const auto &scriptValue = engine->globalObject().property(scriptEngineWorkerName);
 	if (auto scriptWorkerValue = qobject_cast<ScriptEngineWorker *>(scriptValue.toQObject())) {
-		auto connection = (QThread::currentThread() != engine->thread()) ? Qt::BlockingQueuedConnection
-		                                                                 : Qt::DirectConnection;
-		QMetaObject::invokeMethod(scriptWorkerValue, [scriptWorkerValue, filename, engine]() {
-			scriptWorkerValue->evalInclude(filename, engine);
-		}, connection);
+		scriptWorkerValue->evalInclude(filename, engine);
 	}
 
 	return {};
@@ -122,13 +120,10 @@ static ScriptValue includeFn(ScriptValue /*thisObj*/, const QVector<ScriptValue>
 	if (!engine) {
 		return ScriptValue();
 	}
-	auto connection =
-		(QThread::currentThread() != engine->thread()) ? Qt::BlockingQueuedConnection : Qt::DirectConnection;
 	auto *worker = dynamic_cast<ScriptEngineWorker *>(
 		engine->globalObject().property(scriptEngineWorkerName).toQObject());
 	if (worker) {
-		QMetaObject::invokeMethod(worker,
-			[worker, filename, engine]() { worker->evalInclude(filename, engine); }, connection);
+		worker->evalInclude(filename, engine);
 	}
 	return ScriptValue();
 }
@@ -197,7 +192,13 @@ void ScriptEngineWorker::brickBeep()
 void ScriptEngineWorker::evalInclude(const QString &filename, ScriptEngine *const engine)
 {
 	QFileInfo fi(mWorkingDirectory, filename);
-	evalExternalFile(fi.absoluteFilePath(), engine);
+	const auto &absPath = fi.absoluteFilePath();
+	if (QFileInfo::exists(absPath)) {
+		evalExternalFile(absPath, engine);
+	} else {
+		// Fall back to Qt resources (for files bundled via .qrc)
+		evalExternalFile(":/data/" + filename, engine);
+	}
 }
 
 void ScriptEngineWorker::setWorkingDir(const QString &workingDir)
@@ -256,6 +257,7 @@ void ScriptEngineWorker::stopScript()
 		Q_EMIT completed(msg, mScriptId);
 	}
 
+	mWasScriptRunning = true;
 	mState = ready;
 
 	QLOG_INFO() << "ScriptEngineWorker: stopping complete";
@@ -273,7 +275,7 @@ void ScriptEngineWorker::resetBrick()
 		QLOG_INFO() << "ScriptEngineWorker: resetBrick re-queued from thread" << currentThread << "to" << thread();
 		QEventLoop w;
 		connect(this, &ScriptEngineWorker::resetCompleted, &w, &QEventLoop::quit, Qt::QueuedConnection);
-		QMetaObject::invokeMethod(this, &ScriptEngineWorker::resetBrick);
+		QMetaObject::invokeMethod(this, [this]() { resetBrick(); }, Qt::QueuedConnection);
 		w.exec();
 		return;
 	}
@@ -324,8 +326,12 @@ void ScriptEngineWorker::run(const QString &script, int scriptId)
 
 void ScriptEngineWorker::doRun(const QString &script)
 {
-	mBrick->keys()->reset();
-	mThreading.startMainThread(script);
+if (mBrick) {
+		mBrick->keys()->reset();
+	} else {
+		QLOG_ERROR() << "Brick is null in doRun()";
+	}
+mThreading.startMainThread(script);
 	{ QMutexLocker stateLocker(&mScriptStateMutex); mState = running; }
 	mThreading.waitForAll();
 	const QString error = mThreading.errorMessage();
@@ -385,6 +391,7 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 
 void ScriptEngineWorker::startScriptEvaluation(int scriptId)
 {
+	mWasScriptRunning = false;
 	QLOG_INFO() << "ScriptEngineWorker: starting script" << scriptId << ", thread:" << QThread::currentThread();
 	mState = starting;
 	mScriptId = scriptId;
@@ -463,6 +470,9 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 #else
 	mScriptEngines[QThread::currentThreadId()] = engine;
 	sEngineForThread = engine;
+	// Prevent QJSEngine from deleting the worker during engine destruction.
+	// QJSEngine::newQObject() takes JS ownership by default.
+	QQmlEngine::setObjectOwnership(this, QQmlEngine::CppOwnership);
 #endif
 
 	engine->globalObject().setProperty("brick", engine->newQObject(mBrick));
@@ -474,8 +484,10 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 		engine->globalObject().setProperty("mailbox", engine->newQObject(mMailbox));
 	}
 
-	if (auto gamepad = mBrick->gamepad()) {
-		engine->globalObject().setProperty("gamepad", engine->newQObject(gamepad));
+	if (mBrick) {
+		if (auto gamepad = mBrick->gamepad()) {
+			engine->globalObject().setProperty("gamepad", engine->newQObject(gamepad));
+		}
 	}
 
 	if (supportThreads) {

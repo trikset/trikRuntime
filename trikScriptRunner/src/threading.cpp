@@ -113,7 +113,6 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 void Threading::waitForAll()
 {
 	if (mInWaitForAll) {
-		QLOG_WARN() << "Threading: waitForAll called re-entrantly";
 		return;
 	}
 	mInWaitForAll = true;
@@ -126,6 +125,8 @@ void Threading::waitForAll()
 	if (hasThreads) {
 		wait.exec();
 	}
+
+	mInWaitForAll = false;
 }
 
 void Threading::joinThread(const QString &threadId)
@@ -178,7 +179,6 @@ void Threading::reset()
 			if (t.data() == QThread::currentThread()) {
 				mResetStarted = false;
 				mResetMutex.unlock();
-				QLOG_INFO() << "Threading: reset re-queued from ScriptThread to worker thread";
 				QMetaObject::invokeMethod(this, &Threading::reset, Qt::QueuedConnection);
 				return;
 			}
@@ -210,6 +210,16 @@ void Threading::reset()
 
 	waitForAll();
 
+	// Ensure all threads have actually stopped before mThreads is destroyed.
+	for (auto &&thread : mThreads) {
+		if (thread->isRunning()) {
+			if (!thread->wait(5000)) {
+				QLOG_WARN() << "Threading: thread" << thread->id()
+					    << "did not finish within 5000ms";
+			}
+		}
+	}
+
 	#ifndef TRIK_NOQSCRIPT
 	qDeleteAll(mMessageQueueMutexes);
 	qDeleteAll(mMessageQueueConditions);
@@ -229,7 +239,6 @@ void Threading::threadFinished(const QString &id)
 	mResetMutex.lock();
 	mThreadsMutex.lock();
 	if (!mThreads.contains(id)) {
-		QLOG_WARN() << "Threading: threadFinished called for unknown thread" << id;
 		mThreadsMutex.unlock();
 		mResetMutex.unlock();
 		return;
@@ -240,10 +249,13 @@ void Threading::threadFinished(const QString &id)
 	}
 
 	QLOG_INFO() << "Thread" << id << "has finished, thread object" << mThreads[id];
+	auto thread = mThreads[id];
 	mThreads.remove(id);
 	mFinishedThreads.insert(id);
 	mThreadsMutex.unlock();
 	mResetMutex.unlock();
+
+	thread->wait();
 
 	if (!mErrorMessage.isEmpty()) {
 		reset();

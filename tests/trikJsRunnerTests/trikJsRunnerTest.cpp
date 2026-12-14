@@ -263,3 +263,4 @@ TEST_F(TrikJsRunnerTest, directCommandThatQuitsImmediatelyTest)
 				       + testFileName + "', true); script.quit();");
 	ASSERT_FALSE(QFileInfo::exists(testFileName));
 }
+

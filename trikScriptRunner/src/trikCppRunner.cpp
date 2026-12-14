@@ -15,6 +15,7 @@
 #include "trikCppRunner.h"
 #include "src/cppEngineWorker.h"
 
+#include <QtCore/QThread>
 #include <QtCore/QEventLoop>
 
 #include <QsLog.h>
