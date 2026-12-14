@@ -34,7 +34,7 @@
 #include <trikKernel/paths.h>
 #include "trikScriptRunnerInterface.h"
 #ifndef TRIK_NOQSCRIPT
-#include "scriptable.h"
+#	include "scriptable.h"
 #endif
 #include "utils.h"
 
@@ -103,7 +103,8 @@ static QScriptValue print(QScriptContext *context, QScriptEngine *engine)
 
 	if (auto script = qobject_cast<TrikScriptControlInterface *>(scriptValue.toQObject())) {
 		result.append('\n');
-		QTimer::singleShot(0, script, [script, result]() { Q_EMIT script->textInStdOut(result); });
+		QMetaObject::invokeMethod(script, [script, result]() { Q_EMIT script->textInStdOut(result); },
+			Qt::QueuedConnection);
 		/// In case of user loop with `print' this gives some time for events to be processed
 		script->wait(0);
 	}
@@ -121,8 +122,8 @@ static ScriptValue includeFn(ScriptValue /*thisObj*/, const QVector<ScriptValue>
 	if (!engine) {
 		return ScriptValue();
 	}
-	auto *worker = dynamic_cast<ScriptEngineWorker *>(
-		engine->globalObject().property(scriptEngineWorkerName).toQObject());
+	auto *worker =
+		dynamic_cast<ScriptEngineWorker *>(engine->globalObject().property(scriptEngineWorkerName).toQObject());
 	if (worker) {
 		worker->evalInclude(filename, engine);
 	}
@@ -141,7 +142,8 @@ static ScriptValue printFn(ScriptValue /*thisObj*/, const QVector<ScriptValue> &
 		auto scriptVal = engine->globalObject().property("script");
 		if (auto script = qobject_cast<TrikScriptControlInterface *>(scriptVal.toQObject())) {
 			result.append('\n');
-			QTimer::singleShot(0, script, [script, result]() { Q_EMIT script->textInStdOut(result); });
+			QMetaObject::invokeMethod(script, [script, result]() { Q_EMIT script->textInStdOut(result); },
+				Qt::QueuedConnection);
 			script->wait(0);
 		}
 	}
@@ -352,7 +354,10 @@ void ScriptEngineWorker::doRun(const QString &script)
 	}
 
 	mThreading.startMainThread(processedScript);
-	{ QMutexLocker stateLocker(&mScriptStateMutex); mState = running; }
+	{
+		QMutexLocker stateLocker(&mScriptStateMutex);
+		mState = running;
+	}
 	mThreading.waitForAll();
 	const QString error = mThreading.errorMessage();
 	const QPointer<ScriptEngineWorker> guard(this);
@@ -370,7 +375,8 @@ void ScriptEngineWorker::runDirect(const QString &command, int scriptId)
 		stopScript();
 	}
 
-	QMetaObject::invokeMethod(this, [this, command, scriptId]() { doRunDirect(command, scriptId); }, Qt::QueuedConnection);
+	QMetaObject::invokeMethod(this, [this, command, scriptId]() { doRunDirect(command, scriptId); },
+		Qt::QueuedConnection);
 }
 
 void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
@@ -583,11 +589,12 @@ void ScriptEngineWorker::evalSystemJs(ScriptEngine *const engine)
 	{
 		QMutexLocker locker(&mAdaptedFunctionsMutex);
 		for (auto it = mAdaptedUserFunctions.begin(); it != mAdaptedUserFunctions.end(); ++it) {
-			engine->evaluate(QString("this.%1 = function() {\n"
-						 "  var args = [];\n"
-						 "  for (var i = 0; i < arguments.length; i++) args.push(arguments[i]);\n"
-						 "  return __trikW.__trikDispatch('%1', args);\n"
-						 "};")
+			engine->evaluate(
+				QString("this.%1 = function() {\n"
+					"  var args = [];\n"
+					"  for (var i = 0; i < arguments.length; i++) args.push(arguments[i]);\n"
+					"  return __trikW.__trikDispatch('%1', args);\n"
+					"};")
 					.arg(it.key()));
 		}
 	}
@@ -597,11 +604,12 @@ void ScriptEngineWorker::evalSystemJs(ScriptEngine *const engine)
 	{
 		QMutexLocker locker(&mAdaptedFunctionsMutex);
 		for (auto it = mAdaptedUserFunctions.begin(); it != mAdaptedUserFunctions.end(); ++it) {
-			engine->evaluate(QString("this.%1 = function() {\n"
-						 "  var args = [];\n"
-						 "  for (var i = 0; i < arguments.length; i++) args.push(arguments[i]);\n"
-						 "  return __trikW.__trikDispatch('%1', args);\n"
-						 "};")
+			engine->evaluate(
+				QString("this.%1 = function() {\n"
+					"  var args = [];\n"
+					"  for (var i = 0; i < arguments.length; i++) args.push(arguments[i]);\n"
+					"  return __trikW.__trikDispatch('%1', args);\n"
+					"};")
 					.arg(it.key()));
 		}
 	}

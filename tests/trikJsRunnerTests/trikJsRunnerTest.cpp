@@ -33,6 +33,7 @@ constexpr auto EXIT_SCRIPT_SUCCESS = EXIT_SUCCESS;
 
 void TrikJsRunnerTest::SetUp()
 {
+	mStdOut.clear();
 	mBrick.reset(
 		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media"));
 	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*mBrick, nullptr));
@@ -262,7 +263,9 @@ TEST_F(TrikJsRunnerTest, directCommandThatQuitsImmediatelyTest)
 
 TEST_F(TrikJsRunnerTest, eventDrivenTimerTest)
 {
-	auto err = run("var count = 0; script.repeat(50, function() { count++; }); script.wait(300); assert(count >= 2); script.quit();", "_.js");
+	auto err = run("var count = 0; script.repeat(50, function() { count++; }); script.wait(300); assert(count >= "
+		       "2); script.quit();",
+		"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
@@ -286,25 +289,34 @@ TEST_F(TrikJsRunnerTest, rapidRunAbortStress)
 
 TEST_F(TrikJsRunnerTest, threadForkJoin)
 {
-	auto err = run("Threading.startThread(\"worker\", \"function() { }\"); Threading.joinThread(\"worker\");", "_.js");
+	auto err =
+		run("Threading.startThread(\"worker\", \"function() { }\"); Threading.joinThread(\"worker\");", "_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
 TEST_F(TrikJsRunnerTest, threadMessaging)
 {
-	auto err = run("Threading.startThread(\"sender\", \"function() { Threading.sendMessage('receiver', 'ping'); }\"); Threading.startThread(\"receiver\", \"function() { var msg = Threading.receiveMessage(true); assert(msg == 'ping'); }\"); Threading.joinThread(\"sender\"); Threading.joinThread(\"receiver\");", "_.js");
+	auto err = run(
+		"Threading.startThread(\"sender\", \"function() { Threading.sendMessage('receiver', 'ping'); }\"); "
+		"Threading.startThread(\"receiver\", \"function() { var msg = Threading.receiveMessage(true); "
+		"assert(msg == 'ping'); }\"); Threading.joinThread(\"sender\"); Threading.joinThread(\"receiver\");",
+		"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
 TEST_F(TrikJsRunnerTest, threadKill)
 {
-	auto err = run("Threading.startThread(\"worker\", \"function() { while(true) { } }\"); Threading.killThread(\"worker\"); Threading.joinThread(\"worker\");", "_.js");
+	auto err = run("Threading.startThread(\"worker\", \"function() { while(true) { } }\"); "
+		       "Threading.killThread(\"worker\"); Threading.joinThread(\"worker\");",
+		"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
 TEST_F(TrikJsRunnerTest, threadErrorPropagation)
 {
-	auto err = run("Threading.startThread(\"bad\", \"function() { throw new Error('oops'); }\"); Threading.joinThread(\"bad\");", "_.js");
+	auto err = run("Threading.startThread(\"bad\", \"function() { throw new Error('oops'); }\"); "
+		       "Threading.joinThread(\"bad\");",
+		"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
 
@@ -313,7 +325,9 @@ TEST_F(TrikJsRunnerTest, threadGlobalVarCopy)
 	// QJSEngine QJSValues are engine-bound and cannot be copied across engines.
 	// Global variable copying is not supported in the QJS path.
 	// This test verifies that startThread and joinThread work correctly.
-	auto err = run("Threading.startThread(\"worker\", \"function() { var local = 'test'; }\"); Threading.joinThread(\"worker\");", "_.js");
+	auto err = run("Threading.startThread(\"worker\", \"function() { var local = 'test'; }\"); "
+		       "Threading.joinThread(\"worker\");",
+		"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
@@ -322,7 +336,9 @@ TEST_F(TrikJsRunnerTest, threadLocalVarIsolation)
 	// QJSEngine QJSValues are engine-bound and cannot be copied across engines.
 	// Global variable isolation is not supported in the QJS path.
 	// This test verifies that local variables in the worker function are isolated.
-	auto err = run("Threading.startThread(\"worker\", \"function() { var localVar = 'worker'; }\"); Threading.joinThread(\"worker\");", "_.js");
+	auto err = run("Threading.startThread(\"worker\", \"function() { var localVar = 'worker'; }\"); "
+		       "Threading.joinThread(\"worker\");",
+		"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
@@ -331,7 +347,12 @@ TEST_F(TrikJsRunnerTest, threadConcurrentMessaging)
 	// Echo pattern between two ScriptThreads. Both "echo" and "client" are
 	// real ScriptThreads, so both can use sendMessage/receiveMessage.
 	// The main thread (ScriptEngineWorker) cannot use receiveMessage.
-	auto err = run("Threading.startThread(\"echo\", \"function() { var msg = Threading.receiveMessage(true); Threading.sendMessage('client', msg); }\"); Threading.startThread(\"client\", \"function() { Threading.sendMessage('echo', 'hello'); var reply = Threading.receiveMessage(true); assert(reply == 'hello'); }\"); Threading.joinThread(\"echo\"); Threading.joinThread(\"client\");", "_.js");
+	auto err =
+		run("Threading.startThread(\"echo\", \"function() { var msg = Threading.receiveMessage(true); "
+		    "Threading.sendMessage('client', msg); }\"); Threading.startThread(\"client\", \"function() { "
+		    "Threading.sendMessage('echo', 'hello'); var reply = Threading.receiveMessage(true); assert(reply "
+		    "== 'hello'); }\"); Threading.joinThread(\"echo\"); Threading.joinThread(\"client\");",
+			"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
@@ -343,7 +364,13 @@ TEST_F(TrikJsRunnerTest, threadPythonError)
 
 TEST_F(TrikJsRunnerTest, directCommandDuringEventDriven)
 {
+	QEventLoop started;
+	QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::startedScript, &started,
+		[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
 	scriptRunner().run("script.repeat(100, function() { });", "_.js");
+	started.exec();
+	// Ensure the event-driven script is fully initialized before sending direct command.
+	tests::utils::Wait::wait(50);
 	auto err = runDirectCommandAndWaitForQuit("print('direct'); script.quit();");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 	ASSERT_TRUE(mStdOut.contains("direct"));
