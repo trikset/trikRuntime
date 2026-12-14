@@ -130,6 +130,8 @@ private:
 	bool mResetStarted = false;
 	QMutex mResetMutex;
 
+	bool mInWaitForAll = false;
+
 	ScriptEngineWorker *const mScriptWorker; // Doesn't have ownership.
 	TrikScriptControlInterface &mScriptControl;
 	QString mScript;

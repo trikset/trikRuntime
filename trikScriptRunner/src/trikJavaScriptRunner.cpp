@@ -57,6 +57,8 @@ TrikJavaScriptRunner::~TrikJavaScriptRunner()
 	QEventLoop wait;
 	connect(&mWorkerThread, &QThread::finished, &wait, &QEventLoop::quit);
 	mScriptEngineWorker->stopScript();
+	// Drain worker event queue: ensure queued Threading::reset() runs before quit()
+	QMetaObject::invokeMethod(mScriptEngineWorker, [](){}, Qt::BlockingQueuedConnection);
 	mWorkerThread.quit();
 	// We need an event loop to process pending calls from dying thread to the current
 	// mWorkerThread.wait(); // <-- !!! blocks pending calls

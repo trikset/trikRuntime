@@ -21,6 +21,8 @@
 #	include <QtQml/QJSEngine>
 #endif
 
+#include <QtCore/QElapsedTimer>
+#include <QtCore/QPointer>
 #include <QtCore/QFile>
 #include <QtCore/QVector>
 #include <QtCore/QTextStream>
@@ -174,8 +176,11 @@ ScriptEngineWorker::ScriptEngineWorker(trikControl::BrickInterface *brick, trikN
 	mRegisteredUserFunctions["include"] = include;
 #else
 	// QJSEngine builtins registered as ScriptFunctionSignature lambdas.
-	mAdaptedUserFunctions["print"] = std::make_shared<ScriptFunctionSignature>(printFn);
-	mAdaptedUserFunctions["include"] = std::make_shared<ScriptFunctionSignature>(includeFn);
+	{
+		QMutexLocker locker(&mAdaptedFunctionsMutex);
+		mAdaptedUserFunctions["print"] = std::make_shared<ScriptFunctionSignature>(printFn);
+		mAdaptedUserFunctions["include"] = std::make_shared<ScriptFunctionSignature>(includeFn);
+	}
 #endif
 
 	connect(mScriptControl, &TrikScriptControlInterface::quitSignal, this,
@@ -204,6 +209,8 @@ void ScriptEngineWorker::stopScript()
 {
 	QMutexLocker locker(&mScriptStateMutex);
 
+	QLOG_INFO() << "ScriptEngineWorker: stopScript called, current state:" << mState;
+
 	while (mState == starting) {
 		locker.unlock();
 		QThread::yieldCurrentThread();
@@ -211,10 +218,12 @@ void ScriptEngineWorker::stopScript()
 	}
 
 	if (mState == stopping) {
+		QLOG_WARN() << "ScriptEngineWorker: stopScript called while state is stopping (nothing to stop)";
 		return;
 	}
 
 	if (mState == ready) {
+		QLOG_WARN() << "ScriptEngineWorker: stopScript called while state is ready (nothing to stop)";
 		return;
 	}
 
@@ -255,10 +264,13 @@ void ScriptEngineWorker::stopScript()
 void ScriptEngineWorker::resetBrick()
 {
 	QLOG_INFO() << "Stopping robot";
+	QElapsedTimer rbTimer;
+	rbTimer.start();
 	auto currentThread = QThread::currentThread();
 	if (currentThread != thread()) {
 		QLOG_WARN() << "Unsafe call to" << __PRETTY_FUNCTION__ << "from thread" << currentThread << "instead of"
 			    << thread();
+		QLOG_INFO() << "ScriptEngineWorker: resetBrick re-queued from thread" << currentThread << "to" << thread();
 		QEventLoop w;
 		connect(this, &ScriptEngineWorker::resetCompleted, &w, &QEventLoop::quit, Qt::QueuedConnection);
 		QMetaObject::invokeMethod(this, &ScriptEngineWorker::resetBrick);
@@ -299,6 +311,7 @@ void ScriptEngineWorker::resetBrick()
 			QLOG_ERROR() << "Brick shutdown timeout exceeded";
 		}
 	}
+	QLOG_INFO() << "ScriptEngineWorker: resetBrick took" << rbTimer.elapsed() << "ms";
 	Q_EMIT resetCompleted();
 }
 
@@ -313,10 +326,13 @@ void ScriptEngineWorker::doRun(const QString &script)
 {
 	mBrick->keys()->reset();
 	mThreading.startMainThread(script);
-	mState = running;
+	{ QMutexLocker stateLocker(&mScriptStateMutex); mState = running; }
 	mThreading.waitForAll();
 	const QString error = mThreading.errorMessage();
-	Q_EMIT completed(error, mScriptId);
+	const QPointer<ScriptEngineWorker> guard(this);
+	if (!guard.isNull()) {
+		Q_EMIT completed(error, mScriptId);
+	}
 }
 
 void ScriptEngineWorker::runDirect(const QString &command, int scriptId)
@@ -360,7 +376,10 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 		// QJSValue destroyed before engine (use-after-free otherwise).
 		mDirectScriptsEngine.reset();
 #endif
-		Q_EMIT completed(msg, mScriptId);
+		const QPointer<ScriptEngineWorker> guard(this);
+		if (!guard.isNull()) {
+			Q_EMIT completed(msg, mScriptId);
+		}
 	}
 }
 
@@ -404,6 +423,8 @@ void ScriptEngineWorker::evalExternalFile(const QString &filepath, ScriptEngine 
 
 void ScriptEngineWorker::onScriptRequestingToQuit()
 {
+	QLOG_INFO() << "ScriptEngineWorker: onScriptRequestingToQuit called from thread" << QThread::currentThread();
+
 	if (!mScriptControl->isInEventDrivenMode()) {
 		mScriptControl->run();
 	}
@@ -489,6 +510,7 @@ ScriptEngine *ScriptEngineWorker::copyScriptEngine(const ScriptEngine *const ori
 
 void ScriptEngineWorker::registerUserFunction(const QString &name, ScriptFunctionSignature function)
 {
+	QMutexLocker locker(&mAdaptedFunctionsMutex);
 	mAdaptedUserFunctions[name] = std::make_shared<ScriptFunctionSignature>(std::move(function));
 }
 
@@ -511,24 +533,30 @@ void ScriptEngineWorker::evalSystemJs(ScriptEngine *const engine)
 
 	// Register adapted functions via evaluate() bridge.
 	// TODO: this creates JS wrappers; ensure they don't block engine destruction.
-	for (auto it = mAdaptedUserFunctions.begin(); it != mAdaptedUserFunctions.end(); ++it) {
-		engine->evaluate(QString("this.%1 = function() {\n"
-					 "  var args = [];\n"
-					 "  for (var i = 0; i < arguments.length; i++) args.push(arguments[i]);\n"
-					 "  return __trikW.__trikDispatch('%1', args);\n"
-					 "};")
-				.arg(it.key()));
+	{
+		QMutexLocker locker(&mAdaptedFunctionsMutex);
+		for (auto it = mAdaptedUserFunctions.begin(); it != mAdaptedUserFunctions.end(); ++it) {
+			engine->evaluate(QString("this.%1 = function() {\n"
+						 "  var args = [];\n"
+						 "  for (var i = 0; i < arguments.length; i++) args.push(arguments[i]);\n"
+						 "  return __trikW.__trikDispatch('%1', args);\n"
+						 "};")
+					.arg(it.key()));
+		}
 	}
 #else
 	// QJSEngine path: register JS wrapper functions via evaluate.
 	// QJSValue temporaries from evaluate() are destroyed immediately.
-	for (auto it = mAdaptedUserFunctions.begin(); it != mAdaptedUserFunctions.end(); ++it) {
-		engine->evaluate(QString("this.%1 = function() {\n"
-					 "  var args = [];\n"
-					 "  for (var i = 0; i < arguments.length; i++) args.push(arguments[i]);\n"
-					 "  return __trikW.__trikDispatch('%1', args);\n"
-					 "};")
-				.arg(it.key()));
+	{
+		QMutexLocker locker(&mAdaptedFunctionsMutex);
+		for (auto it = mAdaptedUserFunctions.begin(); it != mAdaptedUserFunctions.end(); ++it) {
+			engine->evaluate(QString("this.%1 = function() {\n"
+						 "  var args = [];\n"
+						 "  for (var i = 0; i < arguments.length; i++) args.push(arguments[i]);\n"
+						 "  return __trikW.__trikDispatch('%1', args);\n"
+						 "};")
+					.arg(it.key()));
+		}
 	}
 #endif
 }
@@ -539,10 +567,12 @@ QScriptValue ScriptEngineWorker::__trikDispatch(const QString &name, const QScri
 QJSValue ScriptEngineWorker::__trikDispatch(const QString &name, const QJSValue &argsVal)
 #endif
 {
+	QMutexLocker locker(&mAdaptedFunctionsMutex);
 	auto it = mAdaptedUserFunctions.find(name);
 	if (it == mAdaptedUserFunctions.end()) {
 		return {};
 	}
+	locker.unlock();
 	QVector<ScriptValue> vec;
 #ifndef TRIK_NOQSCRIPT
 	const int len = argsVal.property("length").toInt32();

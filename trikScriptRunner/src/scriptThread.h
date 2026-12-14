@@ -78,6 +78,8 @@ private:
 	Threading &mThreading;
 
 	QString mError;
+
+	QAtomicInt mEvaluationFinished {0};
 };
 
 }

@@ -37,7 +37,6 @@ void TrikJsRunnerTest::SetUp()
 		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media"));
 	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*mBrick, nullptr));
 	mScriptRunner->setDefaultRunner(trikScriptRunner::ScriptType::JAVASCRIPT);
-	// scriptAssert adapted from QScriptEngine::FunctionSignature to ScriptFunctionSignature
 	auto wrappedAssert = [](ScriptValue /*thisObj*/, const QVector<ScriptValue> &args) -> ScriptValue {
 		if (args.size() != 1) {
 			ADD_FAILURE() << "'assert' shall have exactly one argument";
@@ -57,7 +56,11 @@ void TrikJsRunnerTest::SetUp()
 
 void TrikJsRunnerTest::TearDown()
 {
-	// Cleanup in proper order
+	if (mScriptRunner) {
+		mScriptRunner->abort();
+		QCoreApplication::processEvents();
+		QCoreApplication::processEvents();
+	}
 	mScriptRunner.reset();
 	mBrick.reset();
 }

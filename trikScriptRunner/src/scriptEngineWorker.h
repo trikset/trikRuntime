@@ -194,6 +194,7 @@ private:
 	/// shared_ptr keeps the object alive even if QHash rehashes;
 	/// raw pointer is stored in the QScriptEngine function's data().
 	QHash<QString, std::shared_ptr<ScriptFunctionSignature>> mAdaptedUserFunctions;
+	mutable QMutex mAdaptedFunctionsMutex;
 	QVector<std::function<void(ScriptEngine *)>> mCustomInitSteps;
 
 	/// Ensures that there is only one instance of StopScript running at any given time, to prevent unpredicted
