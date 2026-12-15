@@ -53,7 +53,6 @@ void Threading::startMainThread(const QString &script)
 	startThread(mMainThreadName, e, needCallMain ? script + "\nmain();" : script);
 }
 
-#ifndef TRIK_NOQSCRIPT
 void Threading::startThread(const QScriptValue &threadId, const QScriptValue &function)
 {
 	// Check if the calling engine is a Python engine — Python threading is not supported.
@@ -79,7 +78,6 @@ void Threading::startThread(const QScriptValue &threadId, const QScriptValue &fu
 	}
 	startThread(threadId.toString(), clonedEngine, fnScript, true);
 }
-#endif
 
 void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script, bool ownsEngine)
 {
@@ -87,7 +85,7 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 
 	if (mResetStarted) {
 		QLOG_ERROR() << "Threading: can't start new thread" << threadId << "with engine" << engine
-			    << "due to reset";
+			     << "due to reset";
 		if (ownsEngine) {
 			delete engine;
 		}
@@ -226,14 +224,25 @@ void Threading::reset()
 	mThreadsMutex.unlock();
 	mScriptControl.reset();
 
-	waitForAll();
+	// Wait for threads to finish directly (not via waitForAll, which has a
+	// re-entrancy guard that returns immediately when called from within
+	// doRun()'s nested event loop during rapid run/abort cycles).
+	{
+		QEventLoop wait;
+		QObject::connect(this, &Threading::finished, &wait, &QEventLoop::quit);
+		QMutexLocker locker(&mThreadsMutex);
+		auto hasThreads = !mThreads.isEmpty();
+		locker.unlock();
+		if (hasThreads) {
+			wait.exec();
+		}
+	}
 
 	// Ensure all threads have actually stopped before mThreads is destroyed.
 	for (auto &&thread : mThreads) {
 		if (thread->isRunning()) {
 			if (!thread->wait(5000)) {
-				QLOG_WARN() << "Threading: thread" << thread->id()
-					    << "did not finish within 5000ms";
+				QLOG_WARN() << "Threading: thread" << thread->id() << "did not finish within 5000ms";
 			}
 		}
 	}
@@ -286,7 +295,6 @@ void Threading::threadFinished(const QString &id)
 	}
 }
 
-#ifndef TRIK_NOQSCRIPT
 void Threading::sendMessage(const QString &threadId, const QScriptValue &message)
 {
 	if (!tryLockReset()) {
@@ -343,10 +351,10 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 		}
 
 		condition->wait(mutex);
-	if (!tryLockReset()) {
-		mutex->unlock();
-		return {};
-	}
+		if (!tryLockReset()) {
+			mutex->unlock();
+			return {};
+		}
 	}
 
 	mutex->unlock();
@@ -360,11 +368,9 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 	return {};
 }
 
-#endif
-
 void Threading::killThread(const QString &threadId)
 {
-	if (!tryLockReset()) {
+	if (!tryAcquireReset()) {
 		QLOG_WARN() << "Threading: killThread skipped for thread" << threadId << "due to reset";
 		return;
 	}

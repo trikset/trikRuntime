@@ -353,7 +353,7 @@ void ScriptEngineWorker::doRun(const QString &script)
 		}
 	}
 
-	mThreading.startMainThread(processedScript);
+	mThreading.startMainThread(script);
 	{
 		QMutexLocker stateLocker(&mScriptStateMutex);
 		mState = running;
