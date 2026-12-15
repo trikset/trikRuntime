@@ -285,7 +285,7 @@ void Threading::threadFinished(const QString &id)
 
 void Threading::sendMessage(const QString &threadId, const QScriptValue &message)
 {
-	if (!tryAcquireReset()) {
+	if (!tryLockReset()) {
 		QLOG_WARN() << "Threading: sendMessage skipped for thread" << threadId << "due to reset";
 		return;
 	}
@@ -308,7 +308,7 @@ void Threading::sendMessage(const QString &threadId, const QScriptValue &message
 
 QScriptValue Threading::receiveMessage(bool waitForMessage)
 {
-	if (!tryAcquireReset()) {
+	if (!tryLockReset()) {
 		QLOG_WARN() << "Threading: receiveMessage skipped due to reset";
 		return {};
 	}
@@ -339,7 +339,7 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 		}
 
 		condition->wait(mutex);
-if (!tryAcquireReset()) {
+		if (!tryLockReset()) {
 			mutex->unlock();
 			return {};
 		}
