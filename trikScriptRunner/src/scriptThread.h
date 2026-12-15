@@ -15,11 +15,7 @@
 #pragma once
 
 #include <QtCore/QThread>
-#ifndef TRIK_NOQSCRIPT
-#	include <QtScript/QScriptEngine>
-#else
-#	include <QtQml/QJSEngine>
-#endif
+#include <QtScript/QScriptEngine>
 #include "trikScriptRunnerDeclSpec.h"
 #include "trikScriptRunnerInterface.h"
 
@@ -54,7 +50,10 @@ public:
 	bool isEvaluating() const;
 
 	/// @returns pointer to the script engine (for cross-engine message reconstruction)
-	ScriptEngine *engine() const { return mEngine.data(); }
+	ScriptEngine *engine() const
+	{
+		return mEngine.data();
+	}
 
 Q_SIGNALS:
 	/// Emitted when event loop must be stopped.

@@ -46,23 +46,19 @@ public:
 	/// Starts the main thread of a script
 	void startMainThread(const QString &script);
 
-	#ifndef TRIK_NOQSCRIPT
 	/// Starts a thread with given threadId.
 	/// @param function - a thread routine
 	Q_INVOKABLE void startThread(const QScriptValue &threadId, const QScriptValue &function);
-#endif
 
 	/// Joins a thread with given threadId. Does nothing if there is no thread with such id.
 	Q_INVOKABLE void joinThread(const QString &threadId);
 
-	#ifndef TRIK_NOQSCRIPT
 	/// Sends message to a mailbox with given threadId, even if such thread does not exist.
 	/// The message can be accessed in the future by any thread with the same threadId.
 	Q_INVOKABLE void sendMessage(const QString &threadId, const QScriptValue &message);
 
 	/// Designed to be called from a thread receiving a message.
 	Q_INVOKABLE QScriptValue receiveMessage(bool waitForMessage = true);
-#endif
 
 	/// Stops given thread.
 	Q_INVOKABLE void killThread(const QString &threadId);

@@ -17,11 +17,7 @@
 #include <QtCore/QEventLoop>
 #include <QtCore/QDateTime>
 #include <QtCore/QRandomGenerator>
-#ifndef TRIK_NOQSCRIPT
-#	include <QScriptValueIterator>
-#else
-#	include <QtQml/QJSValueIterator>
-#endif
+#include <QScriptValueIterator>
 #include <QJsonObject>
 
 #include "threading.h"
@@ -50,13 +46,8 @@ void ScriptThread::run()
 	mThreading.releaseThreadInitializationSemaphore();
 	QLOG_INFO() << "Started thread" << this;
 
-	#ifndef TRIK_NOQSCRIPT
 	qsrand(QDateTime::currentMSecsSinceEpoch());
-#else
-	std::srand(static_cast<unsigned>(QDateTime::currentMSecsSinceEpoch()));
-#endif
 
-#ifndef TRIK_NOQSCRIPT
 	mEngine->evaluate(mScript);
 
 	if (mEngine->hasUncaughtException()) {
@@ -71,18 +62,6 @@ void ScriptThread::run()
 			QLOG_ERROR() << "Uncaught exception with next backtrace" << backtrace;
 		}
 	} else if (mThreading.inEventDrivenMode()) {
-#else
-	{
-		QJSValue result = mEngine->evaluate(mScript);
-		if (!mAborted.loadRelaxed() && result.isError()) {
-			mError =
-				tr("Line %1: %2")
-					.arg(QString::number(result.property("lineNumber").toInt()), result.toString());
-			QLOG_ERROR() << "Uncaught exception" << mError;
-		}
-	}
-	if (mThreading.inEventDrivenMode()) {
-#endif
 		QEventLoop loop;
 		connect(this, &ScriptThread::stopRunning, &loop, &QEventLoop::quit, Qt::QueuedConnection);
 		loop.exec();
@@ -98,7 +77,6 @@ void ScriptThread::run()
 void ScriptThread::abort()
 {
 	mAborted.storeRelaxed(1);
-#ifndef TRIK_NOQSCRIPT
 	if (mEvaluationFinished.loadRelaxed()) {
 		QLOG_WARN() << "ScriptThread::abort() called but evaluation already finished for thread" << mId;
 	} else if (isEvaluating()) {
@@ -106,13 +84,6 @@ void ScriptThread::abort()
 	} else {
 		QLOG_WARN() << "ScriptThread::abort() called but engine is not evaluating for thread" << mId;
 	}
-#else
-	if (mEngine && !mEvaluationFinished.loadRelaxed()) {
-		mEngine->setInterrupted(true);
-	} else if (mEngine) {
-		QLOG_WARN() << "ScriptThread::abort() called but evaluation already finished for thread" << mId;
-	}
-#endif
 	Q_EMIT stopRunning();
 }
 
@@ -128,21 +99,13 @@ QString ScriptThread::error() const
 
 bool ScriptThread::isEvaluating() const
 {
-#ifndef TRIK_NOQSCRIPT
 	return mEngine && mEngine->isEvaluating();
-#else
-	return mEngine != nullptr;
-#endif
 }
 
 void ScriptThread::onGetVariables(const QString &propertyName)
 {
 	if (mEngine != nullptr) {
-#ifndef TRIK_NOQSCRIPT
 		QScriptValueIterator it(mEngine->globalObject().property(propertyName));
-#else
-		QJSValueIterator it(mEngine->globalObject().property(propertyName));
-#endif
 		QJsonObject json;
 		while (it.hasNext()) {
 			it.next();

@@ -53,7 +53,6 @@ void Threading::startMainThread(const QString &script)
 	startThread(mMainThreadName, e, needCallMain ? script + "\nmain();" : script);
 }
 
-#ifndef TRIK_NOQSCRIPT
 void Threading::startThread(const QScriptValue &threadId, const QScriptValue &function)
 {
 	// Check if the calling engine is a Python engine — Python threading is not supported.
@@ -79,7 +78,6 @@ void Threading::startThread(const QScriptValue &threadId, const QScriptValue &fu
 	}
 	startThread(threadId.toString(), clonedEngine, fnScript, true);
 }
-#endif
 
 void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script, bool ownsEngine)
 {
@@ -87,7 +85,7 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 
 	if (mResetStarted) {
 		QLOG_ERROR() << "Threading: can't start new thread" << threadId << "with engine" << engine
-			    << "due to reset";
+			     << "due to reset";
 		if (ownsEngine) {
 			delete engine;
 		}
@@ -232,8 +230,7 @@ void Threading::reset()
 	for (auto &&thread : mThreads) {
 		if (thread->isRunning()) {
 			if (!thread->wait(5000)) {
-				QLOG_WARN() << "Threading: thread" << thread->id()
-					    << "did not finish within 5000ms";
+				QLOG_WARN() << "Threading: thread" << thread->id() << "did not finish within 5000ms";
 			}
 		}
 	}
@@ -286,7 +283,6 @@ void Threading::threadFinished(const QString &id)
 	}
 }
 
-#ifndef TRIK_NOQSCRIPT
 void Threading::sendMessage(const QString &threadId, const QScriptValue &message)
 {
 	if (!tryLockReset()) {
@@ -343,10 +339,10 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 		}
 
 		condition->wait(mutex);
-	if (!tryLockReset()) {
-		mutex->unlock();
-		return {};
-	}
+		if (!tryLockReset()) {
+			mutex->unlock();
+			return {};
+		}
 	}
 
 	mutex->unlock();
@@ -359,8 +355,6 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 	}
 	return {};
 }
-
-#endif
 
 void Threading::killThread(const QString &threadId)
 {
