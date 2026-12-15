@@ -224,7 +224,19 @@ void Threading::reset()
 	mThreadsMutex.unlock();
 	mScriptControl.reset();
 
-	waitForAll();
+	// Wait for threads to finish directly (not via waitForAll, which has a
+	// re-entrancy guard that returns immediately when called from within
+	// doRun()'s nested event loop during rapid run/abort cycles).
+	{
+		QEventLoop wait;
+		QObject::connect(this, &Threading::finished, &wait, &QEventLoop::quit);
+		QMutexLocker locker(&mThreadsMutex);
+		auto hasThreads = !mThreads.isEmpty();
+		locker.unlock();
+		if (hasThreads) {
+			wait.exec();
+		}
+	}
 
 	// Ensure all threads have actually stopped before mThreads is destroyed.
 	for (auto &&thread : mThreads) {
