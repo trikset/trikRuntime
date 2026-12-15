@@ -127,7 +127,8 @@ void TrikJavaScriptRunner::abort()
 		mScriptEngineWorker->stopScript();
 		bool wasRunning = mScriptEngineWorker->wasScriptRunning();
 		if (wasRunning) {
-			mScriptEngineWorker->resetBrick();
+			QMetaObject::invokeMethod(mScriptEngineWorker, &ScriptEngineWorker::resetBrick,
+				Qt::QueuedConnection);
 		}
 	}
 }

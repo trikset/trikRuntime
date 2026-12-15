@@ -77,7 +77,7 @@ void TrikCppRunner::abort()
 {
 	if (mWorker) {
 		mWorker->stopScript();
-		mWorker->resetBrick();
+		QMetaObject::invokeMethod(mWorker, &CppEngineWorker::resetBrick, Qt::QueuedConnection);
 	}
 }
 

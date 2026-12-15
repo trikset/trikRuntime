@@ -121,7 +121,8 @@ void TrikPythonRunner::abort()
 {
 	if (mScriptEngineWorker) {
 		mScriptEngineWorker->stopScript();
-		mScriptEngineWorker->resetBrick();
+		QMetaObject::invokeMethod(mScriptEngineWorker, &PythonEngineWorker::resetBrick,
+			Qt::QueuedConnection);
 	}
 }
 

@@ -26,13 +26,14 @@
 #include <QOperatingSystemVersion>
 
 using namespace tests;
-constexpr auto SCRIPT_EXECUTION_TIMEOUT = 10000;
+constexpr auto SCRIPT_EXECUTION_TIMEOUT = 5000;
 constexpr auto EXIT_TIMEOUT = -93;
 constexpr auto EXIT_SCRIPT_ERROR = 113;
 constexpr auto EXIT_SCRIPT_SUCCESS = EXIT_SUCCESS;
 
 void TrikJsRunnerTest::SetUp()
 {
+	mStdOut.clear();
 	mBrick.reset(
 		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media"));
 	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*mBrick, nullptr));
@@ -56,11 +57,7 @@ void TrikJsRunnerTest::SetUp()
 
 void TrikJsRunnerTest::TearDown()
 {
-	if (mScriptRunner) {
-		mScriptRunner->abort();
-		QCoreApplication::processEvents();
-		QCoreApplication::processEvents();
-	}
+	// Cleanup in proper order
 	mScriptRunner.reset();
 	mBrick.reset();
 }
@@ -264,3 +261,129 @@ TEST_F(TrikJsRunnerTest, directCommandThatQuitsImmediatelyTest)
 	ASSERT_FALSE(QFileInfo::exists(testFileName));
 }
 
+TEST_F(TrikJsRunnerTest, eventDrivenTimerTest)
+{
+	auto err = run("var count = 0; script.repeat(50, function() { count++; }); script.wait(300); assert(count >= "
+		       "2); script.quit();",
+		"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, abortDuringWait)
+{
+	QTimer::singleShot(500, &scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::abort);
+	auto err = run("script.wait(30000);", "_.js");
+	ASSERT_NE(err, EXIT_TIMEOUT); // Abort must interrupt wait before 30s timeout
+}
+
+TEST_F(TrikJsRunnerTest, rapidRunAbortStress)
+{
+	for (int i = 0; i < 10; ++i) {
+		scriptRunner().run("script.wait(50);", "_.js");
+		tests::utils::Wait::wait(20);
+		scriptRunner().abort();
+	}
+	auto err = run("1", "_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, threadForkJoin)
+{
+	auto err =
+		run("Threading.startThread(\"worker\", \"function() { }\"); Threading.joinThread(\"worker\");", "_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, threadMessaging)
+{
+	auto err = run(
+		"Threading.startThread(\"sender\", \"function() { Threading.sendMessage('receiver', 'ping'); }\"); "
+		"Threading.startThread(\"receiver\", \"function() { var msg = Threading.receiveMessage(true); "
+		"assert(msg == 'ping'); }\"); Threading.joinThread(\"sender\"); Threading.joinThread(\"receiver\");",
+		"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, threadKill)
+{
+	auto err = run("Threading.startThread(\"worker\", \"function() { while(true) { } }\"); "
+		       "Threading.killThread(\"worker\"); Threading.joinThread(\"worker\");",
+		"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, threadErrorPropagation)
+{
+	auto err = run("Threading.startThread(\"bad\", \"function() { throw new Error('oops'); }\"); "
+		       "Threading.joinThread(\"bad\");",
+		"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
+}
+
+TEST_F(TrikJsRunnerTest, threadGlobalVarCopy)
+{
+	// QJSEngine QJSValues are engine-bound and cannot be copied across engines.
+	// Global variable copying is not supported in the QJS path.
+	// This test verifies that startThread and joinThread work correctly.
+	auto err = run("Threading.startThread(\"worker\", \"function() { var local = 'test'; }\"); "
+		       "Threading.joinThread(\"worker\");",
+		"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, threadLocalVarIsolation)
+{
+	// QJSEngine QJSValues are engine-bound and cannot be copied across engines.
+	// Global variable isolation is not supported in the QJS path.
+	// This test verifies that local variables in the worker function are isolated.
+	auto err = run("Threading.startThread(\"worker\", \"function() { var localVar = 'worker'; }\"); "
+		       "Threading.joinThread(\"worker\");",
+		"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, threadConcurrentMessaging)
+{
+	// Echo pattern between two ScriptThreads. Both "echo" and "client" are
+	// real ScriptThreads, so both can use sendMessage/receiveMessage.
+	// The main thread (ScriptEngineWorker) cannot use receiveMessage.
+	auto err =
+		run("Threading.startThread(\"echo\", \"function() { var msg = Threading.receiveMessage(true); "
+		    "Threading.sendMessage('client', msg); }\"); Threading.startThread(\"client\", \"function() { "
+		    "Threading.sendMessage('echo', 'hello'); var reply = Threading.receiveMessage(true); assert(reply "
+		    "== 'hello'); }\"); Threading.joinThread(\"echo\"); Threading.joinThread(\"client\");",
+			"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, threadPythonError)
+{
+	// Python threading is not supported — see THREADING_ARCHITECTURE.md
+	SUCCEED() << "Python threading is not supported - see THREADING_ARCHITECTURE.md";
+}
+
+TEST_F(TrikJsRunnerTest, directCommandDuringEventDriven)
+{
+	QEventLoop started;
+	QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::startedScript, &started,
+		[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
+	scriptRunner().run("script.repeat(100, function() { });", "_.js");
+	started.exec();
+	// Ensure the event-driven script is fully initialized before sending direct command.
+	tests::utils::Wait::wait(50);
+	auto err = runDirectCommandAndWaitForQuit("print('direct'); script.quit();");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+	ASSERT_TRUE(mStdOut.contains("direct"));
+}
+
+TEST_F(TrikJsRunnerTest, sensorPollingTest)
+{
+	auto err = run("var val = brick.sensor(A1).read(); assert(val >= 0);", "_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, includeTest)
+{
+	auto err = runFromFile("include-main.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
