@@ -67,7 +67,7 @@ jobs:
         run: |
             qmake CONFIG+=release CONFIG+=trik_not_brick \
                   CONFIG+=tests CONFIG+=ccache CONFIG+=sanitizer \
-                  CONFIG+=sanitize_undefined \
+                  CONFIG+=sanitize_undefined CONFIG+=sanitize_address \
                   PYTHON_VERSION=$(python3 --version | grep -o '3\.[^.]\+') \
                   PYTHON_DIR=$(which python3 | xargs dirname | xargs dirname) \
                   "$GITHUB_WORKSPACE/"
@@ -83,13 +83,11 @@ jobs:
             make -j $(nproc) all
 
       - name: Unit tests
-        timeout-minutes: 5
+        timeout-minutes: 30
         run: |
-            export TRIK_PYTHONPATH=$(python3 -c "import sys; import os; print(os.pathsep.join(sys.path))")
             export PYTHONVERBOSE=2
             export PYTHONDEBUG=2
             export PYTHONMALLOC=malloc_debug
             export PYTHONFAULTHANDLER=1
             export PYTHONDEVMODE=1
-            env | sort
-            make -k check TESTARGS="-platform minimal"
+            "$GITHUB_WORKSPACE/scripts/run-lsan-tests.sh"
