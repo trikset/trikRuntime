@@ -18,6 +18,9 @@
 #include <trikScriptRunner/trikScriptRunner.h>
 #include <trikKernel/deinitializationHelper.h>
 
+#include <QsLog.h>
+#include <QsLogDest.h>
+
 #include <gtest/gtest.h>
 
 namespace tests {
@@ -35,6 +38,8 @@ protected:
 
 	trikScriptRunner::TrikScriptRunner &scriptRunner();
 	QString mStdOut;
+	QString mLogCapture;
+	QsLogging::DestinationPtr mLogCaptureDest;
 
 private:
 	/// Does nothing, but ensures event processing at the time of destruction of test suite, to avoid
