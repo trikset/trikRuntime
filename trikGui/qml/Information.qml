@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Layouts 1.15
+import com.trikGui 1.0
 
 Rectangle {
     id: _information
@@ -21,6 +22,60 @@ Rectangle {
             id: _columnInfo
             anchors.fill: parent
             anchors.margins: 10
+            Text {
+                text: qsTr("Name:")
+                wrapMode: Text.Wrap
+                font.pointSize: fontSizes.medium
+                color: activeTheme.textColor
+            }
+            Text {
+                text: Network.hostName !== "" ? Network.hostName : qsTr("Unknown")
+                wrapMode: Text.Wrap
+                font.pointSize: fontSizes.body
+                color: activeTheme.informationColor
+            }
+            Rectangle {
+                height: 1
+                color: activeTheme.informationColor
+                Layout.fillWidth: true
+            }
+
+            Text {
+                text: qsTr("IP:")
+                wrapMode: Text.Wrap
+                font.pointSize: fontSizes.medium
+                color: activeTheme.textColor
+            }
+            Text {
+                text: Network.ip !== "" ? Network.ip : qsTr("no connection")
+                wrapMode: Text.Wrap
+                font.pointSize: fontSizes.body
+                color: activeTheme.informationColor
+            }
+            Rectangle {
+                height: 1
+                color: activeTheme.informationColor
+                Layout.fillWidth: true
+            }
+
+            Text {
+                text: qsTr("Hull number:")
+                wrapMode: Text.Wrap
+                font.pointSize: fontSizes.medium
+                color: activeTheme.textColor
+            }
+            Text {
+                text: Network.hullNumber !== "" ? Network.hullNumber : qsTr("Unknown")
+                wrapMode: Text.Wrap
+                font.pointSize: fontSizes.body
+                color: activeTheme.informationColor
+            }
+            Rectangle {
+                height: 1
+                color: activeTheme.informationColor
+                Layout.fillWidth: true
+            }
+
             Text {
                 text: qsTr("OS version:")
                 wrapMode: Text.Wrap

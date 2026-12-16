@@ -24,6 +24,7 @@ ApplicationWindow {
     property var activeTheme: ThemeMode === "light" ? _lightTheme : _darkTheme
     property var fontSizes: _fontSizes
     readonly property real statusBarHeightRatio: 0.07
+    readonly property real keyboardHeightRatio: 0.365
 
     function navigateBack() {
         if (stack.depth > 1) {
@@ -52,8 +53,10 @@ ApplicationWindow {
             id: _statusBar
             z: 10
             Layout.fillWidth: true
-            Layout.preferredHeight: root.statusBarHeightRatio * parent.height
+            Layout.preferredHeight: Math.round(root.statusBarHeightRatio * parent.height)
             Layout.alignment: Qt.AlignTop
+            backVisible: stack.depth > 1
+            scriptRunning: _virtualKeyPanel.visible
         }
 
         StackView {
@@ -160,9 +163,17 @@ ApplicationWindow {
         }
         VirtualKeyPanel {
             id: _virtualKeyPanel
+            visible: false
             Layout.fillWidth: true
             Layout.preferredHeight: 60
             z: 10
+
+            Connections {
+                target: RunningCode
+                function onShowRunningCodeComponent() { _virtualKeyPanel.visible = true }
+                function onHideRunningCodeComponent() { _virtualKeyPanel.visible = false }
+                function onHideScriptComponent() { _virtualKeyPanel.visible = false }
+            }
         }
     }
 
@@ -172,9 +183,20 @@ ApplicationWindow {
         anchors.top: parent.top
         anchors.topMargin: _statusBar.height
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: _virtualKeyPanel.height
+        anchors.bottomMargin: _virtualKeyPanel.visible ? _virtualKeyPanel.height : 0
         anchors.left: parent.left
         anchors.right: parent.right
         z: 100
+    }
+
+    // On-screen keyboard (CuteKeyboard, MIT). Loaded dynamically so the
+    // application still starts if the plugin is not installed on the target.
+    Loader {
+        anchors.fill: parent
+        z: 1000
+        source: "CuteKeyboardPanel.qml"
+        onStatusChanged: if (status === Loader.Error) {
+            console.warn("[CuteKeyboard] InputPanel is not available:", sourceComponent);
+        }
     }
 }
