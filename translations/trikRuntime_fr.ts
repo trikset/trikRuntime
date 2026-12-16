@@ -22,8 +22,8 @@
         <translation>Paramètres de communication</translation>
     </message>
     <message>
-        <source>(Press &apos;Enter&apos; to edit)</source>
-        <translation>(Appuyez sur &apos;Entrée&apos; pour modifier)</translation>
+        <source>Tap a value to edit</source>
+        <translation>Touchez une valeur pour la modifier</translation>
     </message>
     <message>
         <source>Hull number:</source>
@@ -85,6 +85,22 @@
 </context>
 <context>
     <name>Information</name>
+    <message>
+        <source>Name:</source>
+        <translation>Nom :</translation>
+    </message>
+    <message>
+        <source>IP:</source>
+        <translation>IP :</translation>
+    </message>
+    <message>
+        <source>Hull number:</source>
+        <translation>Numéro de bord :</translation>
+    </message>
+    <message>
+        <source>no connection</source>
+        <translation>pas de connexion</translation>
+    </message>
     <message>
         <source>OS version:</source>
         <translation>Version de l&apos;OS :</translation>
