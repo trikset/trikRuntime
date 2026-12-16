@@ -21,7 +21,6 @@
 #include <trikKernel/fileUtils.h>
 #include <testUtils/wait.h>
 #include <QRandomGenerator>
-#include <QCoreApplication>
 #include <QTimer>
 #include <QOperatingSystemVersion>
 
@@ -74,11 +73,7 @@ void TrikJsRunnerTest::SetUp()
 void TrikJsRunnerTest::TearDown()
 {
 	// Drain stale completed signals before reset
-	mScriptRunner->abort();
-	QCoreApplication::processEvents();
-	// Reset the script runner first (stops worker threads that may log)
 	mScriptRunner.reset();
-	QCoreApplication::processEvents();
 	// Now safe to remove log capture — no more pending log messages from worker threads
 	if (mLogCaptureDest) {
 		QsLogging::Logger::instance().removeDestination(mLogCaptureDest);
