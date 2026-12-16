@@ -318,6 +318,10 @@ void ScriptEngineWorker::run(const QString &script, int scriptId)
 
 void ScriptEngineWorker::doRun(const QString &script)
 {
+	QLOG_INFO() << "[ScriptRunner] Script started: type=JS"
+		    << " length=" << script.length();
+	mScriptTimer.start();
+
 	if (mBrick) {
 		mBrick->keys()->reset();
 	} else {
@@ -354,12 +358,18 @@ void ScriptEngineWorker::doRun(const QString &script)
 	}
 
 	mThreading.startMainThread(script);
+	QLOG_INFO() << "[ScriptRunner] Thread state: main_started";
 	{
 		QMutexLocker stateLocker(&mScriptStateMutex);
 		mState = running;
 	}
 	mThreading.waitForAll();
+	QLOG_INFO() << "[ScriptRunner] Thread state: main_finished";
 	const QString error = mThreading.errorMessage();
+	const auto durationMs = mScriptTimer.elapsed();
+	const bool success = error.isEmpty();
+	QLOG_INFO() << "[ScriptRunner] Script completed: success=" << success
+		    << " duration=" << durationMs << "ms";
 	const QPointer<ScriptEngineWorker> guard(this);
 	if (!guard.isNull()) {
 		Q_EMIT completed(error, mScriptId);
@@ -386,6 +396,9 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 		mDirectScriptsEngine.reset(createScriptEngine(false));
 		mScriptControl->run();
 		mState = running;
+		mScriptTimer.start();
+		QLOG_INFO() << "[ScriptRunner] Script started: type=JS/direct"
+			    << " length=" << command.length();
 	}
 
 	if (mDirectScriptsEngine) {
@@ -410,6 +423,10 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 #endif
 		const QPointer<ScriptEngineWorker> guard(this);
 		if (!guard.isNull()) {
+			const auto durationMs = mScriptTimer.elapsed();
+			const bool success = msg.isEmpty();
+			QLOG_INFO() << "[ScriptRunner] Script completed: success=" << success
+				    << " duration=" << durationMs << "ms";
 			Q_EMIT completed(msg, mScriptId);
 		}
 	}
@@ -418,7 +435,8 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 void ScriptEngineWorker::startScriptEvaluation(int scriptId)
 {
 	mWasScriptRunning = false;
-	QLOG_INFO() << "ScriptEngineWorker: starting script" << scriptId << ", thread:" << QThread::currentThread();
+	QLOG_INFO() << "[ScriptRunner] startScriptEvaluation: scriptId=" << scriptId
+		    << " thread:" << QThread::currentThread();
 	mState = starting;
 	mScriptId = scriptId;
 	Q_EMIT startedScript(mScriptId);
@@ -433,6 +451,7 @@ void ScriptEngineWorker::evalExternalFile(const QString &filepath, ScriptEngine 
 			const auto line = engine->uncaughtExceptionLineNumber();
 			const auto &message = engine->uncaughtException().toString();
 			const auto &backtrace = engine->uncaughtExceptionBacktrace().join("\n");
+			QLOG_ERROR() << "[ScriptRunner] Script error: " << message << " at line " << line;
 			const auto &error =
 				tr("Line %1: %2").arg(QString::number(line), message) + "\nBacktrace" + backtrace;
 			Q_EMIT completed(error, mScriptId);
@@ -441,16 +460,18 @@ void ScriptEngineWorker::evalExternalFile(const QString &filepath, ScriptEngine 
 #else
 		QJSValue result = engine->evaluate(trikKernel::FileUtils::readFromFile(filepath), filepath);
 		if (result.isError()) {
+			const int line = result.property("lineNumber").toInt();
+			const auto &msg = result.toString();
+			QLOG_ERROR() << "[ScriptRunner] Script error: " << msg << " at line " << line;
 			const auto &error =
-				tr("Line %1: %2")
-					.arg(QString::number(result.property("lineNumber").toInt()), result.toString());
+				tr("Line %1: %2").arg(QString::number(line), msg);
 			Q_EMIT completed(error, mScriptId);
 			QLOG_ERROR() << "Uncaught exception with error" << error;
 		}
 #endif
 	} else {
 		Q_EMIT completed(tr("File %1 not found").arg(filepath), mScriptId);
-		QLOG_ERROR() << "File for eval not found, path:" << filepath;
+		QLOG_ERROR() << "[ScriptRunner] Script error: file not found - " << filepath;
 	}
 }
 
