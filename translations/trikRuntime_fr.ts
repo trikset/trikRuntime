@@ -145,31 +145,31 @@
     <name>LogWindow</name>
     <message>
         <source>Log window</source>
-        <translation>Fenêtre de journal</translation>
+        <translation type="vanished">Fenêtre de journal</translation>
     </message>
     <message>
         <source>&amp;Pause</source>
-        <translation>&amp;Pause</translation>
+        <translation type="vanished">&amp;Pause</translation>
     </message>
     <message>
         <source>&amp;Save</source>
-        <translation>&amp;Sauvegarder</translation>
+        <translation type="vanished">&amp;Sauvegarder</translation>
     </message>
     <message>
         <source>C&amp;lear</source>
-        <translation>&amp;Effacer</translation>
+        <translation type="vanished">&amp;Effacer</translation>
     </message>
     <message>
         <source>&amp;Copy</source>
-        <translation>&amp;Copier</translation>
+        <translation type="vanished">&amp;Copier</translation>
     </message>
     <message>
         <source>Level:</source>
-        <translation>Niveau :</translation>
+        <translation type="vanished">Niveau :</translation>
     </message>
     <message>
         <source>&amp;Auto scroll</source>
-        <translation>Défilement auto&amp;matique</translation>
+        <translation type="vanished">Défilement auto&amp;matique</translation>
     </message>
 </context>
 <context>
@@ -238,27 +238,27 @@
     <name>QObject</name>
     <message>
         <source>Trace</source>
-        <translation>Trace</translation>
+        <translation type="vanished">Trace</translation>
     </message>
     <message>
         <source>Debug</source>
-        <translation>Débogage</translation>
+        <translation type="vanished">Débogage</translation>
     </message>
     <message>
         <source>Info</source>
-        <translation>Info</translation>
+        <translation type="vanished">Info</translation>
     </message>
     <message>
         <source>Warning</source>
-        <translation>Avertissement</translation>
+        <translation type="vanished">Avertissement</translation>
     </message>
     <message>
         <source>Error</source>
-        <translation>Erreur</translation>
+        <translation type="vanished">Erreur</translation>
     </message>
     <message>
         <source>Fatal</source>
-        <translation>Fatal</translation>
+        <translation type="vanished">Fatal</translation>
     </message>
     <message>
         <source>Print this help text.</source>
@@ -329,34 +329,34 @@
     <name>QsLogging::LogWindowModel</name>
     <message>
         <source>Time</source>
-        <translation>Temps</translation>
+        <translation type="vanished">Temps</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation>Niveau</translation>
+        <translation type="vanished">Niveau</translation>
     </message>
     <message>
         <source>Message</source>
-        <translation>Message</translation>
+        <translation type="vanished">Message</translation>
     </message>
 </context>
 <context>
     <name>QsLogging::Window</name>
     <message>
         <source>&amp;Pause</source>
-        <translation>&amp;Pause</translation>
+        <translation type="vanished">&amp;Pause</translation>
     </message>
     <message>
         <source>&amp;Resume</source>
-        <translation>&amp;Reprendre</translation>
+        <translation type="vanished">&amp;Reprendre</translation>
     </message>
     <message>
         <source>Save log</source>
-        <translation>Enregistrer le journal</translation>
+        <translation type="vanished">Enregistrer le journal</translation>
     </message>
     <message>
         <source>Log file (*.log)</source>
-        <translation>Fichier journal (*.log)</translation>
+        <translation type="vanished">Fichier journal (*.log)</translation>
     </message>
 </context>
 <context>
@@ -554,6 +554,25 @@
     <message>
         <source>Built-in</source>
         <translation>Intégré</translation>
+    </message>
+</context>
+<context>
+    <name>trikScriptRunner::CppEngineWorker</name>
+    <message>
+        <source>Cannot load shared library &apos;%1&apos;: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbol &apos;%1&apos; not found in &apos;%2&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Factory &apos;%1&apos; returned nullptr in &apos;%2&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown exception in C++ program</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
