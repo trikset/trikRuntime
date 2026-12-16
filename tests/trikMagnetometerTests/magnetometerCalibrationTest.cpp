@@ -13,8 +13,6 @@
  * limitations under the License. */
 
 // clazy:excludeall=returning-void-expression
-// clazy:excludeall=ctor-missing-parent-argument
-// clazy:excludeall=missing-qobject-macro
 
 #include <cmath>
 #include <random>
@@ -42,42 +40,50 @@ namespace {
 
 constexpr int kSampleCount = 500;
 constexpr double kFieldStrength = 400.0;
+constexpr double kPi = 3.14159265358979323846;
 constexpr double kGoldenAngleFactor = 3.0 - 2.2360679774997896964;
 
-/// Builds a deterministic cloud of raw magnetometer readings for all sensor
-/// orientations: raw = softIron * (field * unitDirection) + bias.
+/// Returns the hard-iron offset used by the synthetic sensor model.
+Eigen::Vector3d hardIronOffset()
+{
+	return {120.0, -80.0, 200.0};
+}
+
+/// Returns the anisotropic soft-iron distortion used by the synthetic sensor model.
+Eigen::Matrix3d softIronDistortion()
+{
+	Eigen::Matrix3d softIron;
+	softIron << 1.2, 0.08, 0.02, 0.08, 0.75, -0.04, 0.02, -0.04, 0.5;
+	return softIron;
+}
+
+/// Builds a deterministic Fibonacci-sphere cloud of raw magnetometer readings:
+/// raw = softIron * (field * unitDirection) + bias.
 std::vector<Eigen::Vector3d> syntheticCloud(const Eigen::Vector3d &bias, const Eigen::Matrix3d &softIron,
-	int count = kSampleCount, double noise = 0.0)
+	int count = kSampleCount)
 {
 	std::vector<Eigen::Vector3d> points;
 	points.reserve(static_cast<std::size_t>(count));
 
-	// NOLINTNEXTLINE(cert-msc51-cpp)
-	std::mt19937 rng(12345);
-	std::normal_distribution<double> normal(0.0, 1.0);
-	const double pi = std::acos(-1.0);
-
 	for (int i = 0; i < count; ++i) {
 		const double z = 1.0 - 2.0 * (static_cast<double>(i) + 0.5) / static_cast<double>(count);
 		const double r = std::sqrt(std::max(0.0, 1.0 - z * z));
-		const double phi = pi * kGoldenAngleFactor * static_cast<double>(i);
+		const double phi = kPi * kGoldenAngleFactor * static_cast<double>(i);
 		const Eigen::Vector3d direction(r * std::cos(phi), r * std::sin(phi), z);
 
-		Eigen::Vector3d point = softIron * (kFieldStrength * direction) + bias;
-		if (noise > 0.0) {
-			point += noise * Eigen::Vector3d(normal(rng), normal(rng), normal(rng));
-		}
-		points.push_back(point);
+		points.emplace_back(softIron * (kFieldStrength * direction) + bias);
 	}
 
 	return points;
 }
 
+/// Mean radius and relative spread of corrected cloud samples.
 struct CorrectedCloudStats {
 	double meanRadius = 0.0;
 	double relativeStdDev = 0.0;
 };
 
+/// Computes corrected radii for @param points after applying @param fit.
 CorrectedCloudStats correctedCloudStats(const trikControl::EllipsoidFit &fit,
 	const std::vector<Eigen::Vector3d> &points)
 {
@@ -97,10 +103,10 @@ CorrectedCloudStats correctedCloudStats(const trikControl::EllipsoidFit &fit,
 
 /// Minimal IIO character device that exposes a 3-axis magnetometer and lets
 /// the test emit synthetic samples.
-class FakeMagnetometerIio : public trikHal::IIOFileInterface
+class FakeIio : public trikHal::IIOFileInterface // clazy:exclude=ctor-missing-parent-argument,missing-qobject-macro
 {
 public:
-	explicit FakeMagnetometerIio(QString fileName)
+	explicit FakeIio(QString fileName)
 		: mFileName(std::move(fileName))
 	{
 	}
@@ -192,30 +198,32 @@ private:
 	bool mOpened = false;
 };
 
+/// Hardware abstraction that injects FakeIio into the sensor under test.
 class FakeHardwareAbstraction : public trikHal::stub::StubHardwareAbstraction
 {
 public:
 	trikHal::IIOFileInterface *createIIOFile(const QString &fileName) const override
 	{
-		auto *file = new FakeMagnetometerIio(fileName);
+		auto *file = new FakeIio(fileName);
 		mIio = file;
 		return file;
 	}
 
-	[[nodiscard]] FakeMagnetometerIio *iio() const
+	/// Returns the last created IIO device; ownership stays with the sensor.
+	[[nodiscard]] FakeIio *iio() const
 	{
 		return mIio;
 	}
 
 private:
-	mutable FakeMagnetometerIio *mIio = nullptr;
+	mutable FakeIio *mIio = nullptr;
 };
 
 }
 
 TEST(MagnetometerCalibration, SphereWithHardIronIsRecovered)
 {
-	const Eigen::Vector3d bias(120.0, -80.0, 200.0);
+	const auto bias = hardIronOffset();
 	const auto points = syntheticCloud(bias, Eigen::Matrix3d::Identity());
 	const auto fit = trikControl::fitEllipsoid(points);
 
@@ -226,10 +234,8 @@ TEST(MagnetometerCalibration, SphereWithHardIronIsRecovered)
 
 TEST(MagnetometerCalibration, SoftIronAndHardIronAreRecoveredWhenOriginIsOutsideEllipsoid)
 {
-	Eigen::Matrix3d softIron;
-	softIron << 1.2, 0.08, 0.02, 0.08, 0.75, -0.04, 0.02, -0.04, 0.5;
-
-	const Eigen::Vector3d bias(120.0, -80.0, 200.0);
+	const auto softIron = softIronDistortion();
+	const auto bias = hardIronOffset();
 	const auto points = syntheticCloud(bias, softIron);
 	const auto fit = trikControl::fitEllipsoid(points);
 
@@ -249,12 +255,10 @@ TEST(MagnetometerCalibration, SoftIronAndHardIronAreRecoveredWhenOriginIsOutside
 
 TEST(MagnetometerCalibration, RotatedSoftIronIsRecovered)
 {
-	Eigen::Matrix3d softIron;
-	softIron << 1.2, 0.08, 0.02, 0.08, 0.75, -0.04, 0.02, -0.04, 0.5;
 	const Eigen::Matrix3d rotation =
 		Eigen::AngleAxisd(0.7, Eigen::Vector3d(0.3, 0.7, 0.2).normalized()).toRotationMatrix();
-	const Eigen::Vector3d bias(120.0, -80.0, 200.0);
-	const auto points = syntheticCloud(bias, rotation * softIron);
+	const auto bias = hardIronOffset();
+	const auto points = syntheticCloud(bias, rotation * softIronDistortion());
 	const auto fit = trikControl::fitEllipsoid(points);
 
 	ASSERT_TRUE(fit.valid);
@@ -262,24 +266,10 @@ TEST(MagnetometerCalibration, RotatedSoftIronIsRecovered)
 	EXPECT_LT(correctedCloudStats(fit, points).relativeStdDev, 1.0e-5);
 }
 
-TEST(MagnetometerCalibration, NoisyCloudStillCalibrates)
-{
-	Eigen::Matrix3d softIron;
-	softIron << 1.2, 0.08, 0.02, 0.08, 0.75, -0.04, 0.02, -0.04, 0.5;
-	const Eigen::Vector3d bias(120.0, -80.0, 200.0);
-	const auto points = syntheticCloud(bias, softIron, kSampleCount, 1.0);
-	const auto fit = trikControl::fitEllipsoid(points);
-
-	ASSERT_TRUE(fit.valid);
-	EXPECT_LT((fit.center - bias).norm(), 1.0);
-	EXPECT_LT(correctedCloudStats(fit, points).relativeStdDev, 0.01);
-}
-
 TEST(MagnetometerCalibration, NoisyQuantizedCloudWithUnevenCoverageCalibrates)
 {
-	Eigen::Matrix3d softIron;
-	softIron << 1.2, 0.08, 0.02, 0.08, 0.75, -0.04, 0.02, -0.04, 0.5;
-	const Eigen::Vector3d bias(120.0, -80.0, 200.0);
+	const auto softIron = softIronDistortion();
+	const auto bias = hardIronOffset();
 	constexpr double kNoiseSigma = 2.0;
 	constexpr double kMaxCenterError = 2.5;
 	constexpr double kMaxRadiusSpread = 0.02;
@@ -312,7 +302,6 @@ TEST(MagnetometerCalibration, NoisyQuantizedCloudWithUnevenCoverageCalibrates)
 	EXPECT_LT((fit.center - bias).norm(), kMaxCenterError);
 	EXPECT_LT(correctedCloudStats(fit, points).relativeStdDev, kMaxRadiusSpread);
 
-	const double pi = std::acos(-1.0);
 	double angleSum = 0.0;
 	for (std::size_t i = 0; i < points.size(); ++i) {
 		const auto corrected = (fit.transform * (points.at(i) - fit.center)).normalized();
@@ -320,7 +309,7 @@ TEST(MagnetometerCalibration, NoisyQuantizedCloudWithUnevenCoverageCalibrates)
 		angleSum += std::acos(dot);
 	}
 
-	const double meanAngularErrorDeg = angleSum / static_cast<double>(points.size()) * 180.0 / pi;
+	const double meanAngularErrorDeg = angleSum / static_cast<double>(points.size()) * 180.0 / kPi;
 	EXPECT_LT(meanAngularErrorDeg, kMaxMeanAngularErrorDeg);
 }
 
@@ -334,8 +323,8 @@ TEST(MagnetometerCalibration, RejectsCoplanarPoints)
 {
 	std::vector<Eigen::Vector3d> points;
 	for (int i = 0; i < 64; ++i) {
-		const double angle = 2.0 * std::acos(-1.0) * static_cast<double>(i) / 64.0;
-		points.emplace_back(400.0 * std::cos(angle), 400.0 * std::sin(angle), 0.0);
+		const double angle = 2.0 * kPi * static_cast<double>(i) / 64.0;
+		points.emplace_back(kFieldStrength * std::cos(angle), kFieldStrength * std::sin(angle), 0.0);
 	}
 
 	EXPECT_FALSE(trikControl::fitEllipsoid(points).valid);
@@ -354,15 +343,15 @@ TEST(MagnetometerCalibration, SensorCalibratesSyntheticCloud)
 	const trikKernel::Configurer configurer(QStringLiteral("./test-system-config.xml"),
 		QStringLiteral("./test-model-config.xml"));
 	FakeHardwareAbstraction hardware;
+	// Reuse an existing configured port; FakeHardwareAbstraction supplies the magnetometer IIO device.
 	trikControl::MagnetometerSensor sensor(QStringLiteral("boardImuPort"), configurer, hardware);
 
 	ASSERT_EQ(sensor.status(), trikControl::DeviceInterface::Status::ready);
 	auto *iio = hardware.iio();
 	ASSERT_NE(iio, nullptr);
 
-	Eigen::Matrix3d softIron;
-	softIron << 1.2, 0.08, 0.02, 0.08, 0.75, -0.04, 0.02, -0.04, 0.5;
-	const Eigen::Vector3d bias(120.0, -80.0, 200.0);
+	const auto softIron = softIronDistortion();
+	const auto bias = hardIronOffset();
 	const auto points = syntheticCloud(bias, softIron);
 
 	sensor.calibrate(50);
