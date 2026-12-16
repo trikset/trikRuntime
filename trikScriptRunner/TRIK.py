@@ -15,7 +15,6 @@
 import types
 
 script = _trik_script_cpp
-script.repeat = lambda ms, f: script.timer(ms).timeout.connect(f)
 brick = _trik_brick_cpp
 mailbox = _trik_mailbox_cpp
 

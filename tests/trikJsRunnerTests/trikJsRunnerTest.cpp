@@ -31,9 +31,22 @@ constexpr auto EXIT_TIMEOUT = -93;
 constexpr auto EXIT_SCRIPT_ERROR = 113;
 constexpr auto EXIT_SCRIPT_SUCCESS = EXIT_SUCCESS;
 
+/// Log destination that captures all messages for test verification.
+class ScriptRunnerLogCapture : public QsLogging::Destination
+{
+public:
+	explicit ScriptRunnerLogCapture(QString &capture) : mCapture(capture) {}
+	void write(const QString &message, QsLogging::Level) override { mCapture += message + '\n'; }
+	bool isValid() override { return true; }
+
+private:
+	QString &mCapture;
+};
+
 void TrikJsRunnerTest::SetUp()
 {
 	mStdOut.clear();
+	mLogCapture.clear();
 	mBrick.reset(
 		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media"));
 	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*mBrick, nullptr));
@@ -53,12 +66,24 @@ void TrikJsRunnerTest::SetUp()
 	mScriptRunner->registerUserFunction("assert", std::move(wrappedAssert));
 	QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunnerInterface::textInStdOut,
 		mScriptRunner.data(), [this](const QString &m) { mStdOut += m; });
+
+	mLogCaptureDest = QSharedPointer<ScriptRunnerLogCapture>(new ScriptRunnerLogCapture(mLogCapture));
+	QsLogging::Logger::instance().addDestination(mLogCaptureDest);
 }
 
 void TrikJsRunnerTest::TearDown()
 {
-	// Cleanup in proper order
+	// Drain stale completed signals before reset
+	mScriptRunner->abort();
+	QCoreApplication::processEvents();
+	// Reset the script runner first (stops worker threads that may log)
 	mScriptRunner.reset();
+	QCoreApplication::processEvents();
+	// Now safe to remove log capture — no more pending log messages from worker threads
+	if (mLogCaptureDest) {
+		QsLogging::Logger::instance().removeDestination(mLogCaptureDest);
+		mLogCaptureDest.reset();
+	}
 	mBrick.reset();
 }
 
@@ -386,4 +411,65 @@ TEST_F(TrikJsRunnerTest, includeTest)
 {
 	auto err = runFromFile("include-main.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, rapidRunAbortWithDiagnosticLogging)
+{
+	QTimer::singleShot(200, &scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::abort);
+	auto err = run("script.wait(30000);", "_.js");
+	EXPECT_NE(err, EXIT_TIMEOUT);
+	EXPECT_TRUE(mLogCapture.contains("[ScriptRunner]"));
+	EXPECT_TRUE(mLogCapture.contains("Script started"));
+}
+
+TEST_F(TrikJsRunnerTest, concurrentMessagingWithThreadScaling)
+{
+	auto err = run(
+		"Threading.startThread(\"echo\", \"function() { "
+		"    for (var i = 0; i < 5; i++) { "
+		"        var msg = Threading.receiveMessage(true); "
+		"        Threading.sendMessage('client' + i, msg); "
+		"    } "
+		"}\"); "
+		"for (var i = 0; i < 5; i++) { "
+		"    Threading.startThread('client' + i, \"function() { "
+		"        Threading.sendMessage('echo', 'hello'); "
+		"        var reply = Threading.receiveMessage(true); "
+		"        assert(reply == 'hello'); "
+		"    }\"); "
+		"} "
+		"Threading.joinThread(\"echo\"); "
+		"for (var i = 0; i < 5; i++) { "
+		"    Threading.joinThread('client' + i); "
+		"}",
+		"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+	EXPECT_TRUE(mLogCapture.contains("[ScriptRunner] Thread created:"));
+	EXPECT_TRUE(mLogCapture.contains("[ScriptRunner] Thread state:"));
+	EXPECT_TRUE(mLogCapture.contains("[ScriptRunner] Thread join:"));
+}
+
+TEST_F(TrikJsRunnerTest, longRunningScriptInterruption)
+{
+	QTimer::singleShot(500, &scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::abort);
+	auto err = run(
+		"print('starting'); "
+		"for (var i = 0; i < 1000000000; i++) { "
+		"    Math.sqrt(i); "
+		"} "
+		"print('finished');",
+		"_.js");
+	ASSERT_NE(err, EXIT_TIMEOUT);
+	EXPECT_TRUE(mLogCapture.contains("[ScriptRunner] Script started"));
+}
+
+TEST_F(TrikJsRunnerTest, threadErrorLogging)
+{
+	auto err = run(
+		"Threading.startThread(\"bad\", \"function() { throw new Error('oops'); }\"); "
+		"Threading.joinThread(\"bad\");",
+		"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
+	EXPECT_TRUE(mLogCapture.contains("[ScriptRunner] Script error"));
+	EXPECT_TRUE(mLogCapture.contains("oops"));
 }
