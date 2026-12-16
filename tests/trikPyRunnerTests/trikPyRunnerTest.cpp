@@ -204,7 +204,7 @@ TEST_F(TrikPyRunnerTest, brickPropertyAndVectorArgument)
 	ASSERT_EQ(exitCode, EXIT_SCRIPT_SUCCESS);
 }
 
-TEST_F(TrikPyRunnerTest, DISABLED_fileTestPy)
+TEST_F(TrikPyRunnerTest, fileTestPy)
 {
 	auto err = runFromFile("file-test.py");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
