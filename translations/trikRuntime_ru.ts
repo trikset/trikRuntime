@@ -22,8 +22,8 @@
         <translation>Взаимодействие</translation>
     </message>
     <message>
-        <source>(Press &apos;Enter&apos; to edit)</source>
-        <translation>(Нажмите &apos;Enter&apos; для изменения)</translation>
+        <source>Tap a value to edit</source>
+        <translation>Нажмите на значение, чтобы изменить</translation>
     </message>
     <message>
         <source>Hull number:</source>
@@ -104,6 +104,22 @@
 </context>
 <context>
     <name>Information</name>
+    <message>
+        <source>Name:</source>
+        <translation>Имя:</translation>
+    </message>
+    <message>
+        <source>IP:</source>
+        <translation>IP:</translation>
+    </message>
+    <message>
+        <source>Hull number:</source>
+        <translation>Бортномер:</translation>
+    </message>
+    <message>
+        <source>no connection</source>
+        <translation>нет соединения</translation>
+    </message>
     <message>
         <source>OS version:</source>
         <translation>Версия ОС:</translation>

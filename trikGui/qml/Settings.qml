@@ -90,21 +90,11 @@ Rectangle {
                 MainMenuManager.createApp(model.appType);
                 var page = stack.push(model.filePath);
                 if (page) {
-                    if (model.appType === AppType.CommSettings) {
-                        if (page.idList) {
-                            page.idList.itemAt(page.idList.currentIndex).focus = true;
-                        } else {
-                            page.focus = true;
-                        }
+                    if (page.idList) {
+                        page.idList.focus = true;
                     } else {
-                        if (page.idList) {
-                            page.idList.focus = true;
-                        } else {
-                            page.focus = true;
-                        }
+                        page.focus = true;
                     }
-                } else if (component.status === Component.Error) {
-                    console.error("Error loading component:", component.errorString());
                 }
             }
             MouseArea {

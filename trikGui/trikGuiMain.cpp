@@ -17,6 +17,7 @@
 
 #include <QtCore/qglobal.h>
 
+#include <QtCore/QByteArray>
 #include <QtCore/QDir>
 #include <memory>
 
@@ -56,6 +57,7 @@ void setStyle(int argc, char *argv[])
 
 int main(int argc, char *argv[])
 {
+	qputenv("QT_IM_MODULE", QByteArray("cutekeyboard"));
 	setStyle(argc, argv);
 	std::shared_ptr<trikControl::VideoPreviewHub> previewHub;
 	TrikGuiApplication app(argc, argv);

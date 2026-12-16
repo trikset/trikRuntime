@@ -5,7 +5,6 @@ import com.trikGui 1.0
 
 Rectangle {
     id: _mainMenuView
-    property var network: Network
     property var idList: _gridView
     property var confirmWindow: _confirm
     // Shared state: accessible from both Connections blocks
@@ -186,27 +185,6 @@ Rectangle {
         anchors.leftMargin: 5
         anchors.rightMargin: 5
         anchors.topMargin: 7
-        Text {
-            text: qsTr("Name: ") + (network !== null ? network.hostName : "")
-            Layout.fillWidth: true
-            font.pointSize: fontSizes.body
-            wrapMode: Text.Wrap
-            color: activeTheme.textColor
-        }
-        Text {
-            text: qsTr("IP: ") + (network !== null ? (network.ip !== "" ? network.ip : qsTr("no connection")) : qsTr("no connection"))
-            Layout.fillWidth: true
-            font.pointSize: fontSizes.body
-            wrapMode: Text.Wrap
-            color: activeTheme.textColor
-        }
-        Text {
-            text: qsTr("Hull number: ") + (network !== null ? network.hullNumber : "")
-            Layout.fillWidth: true
-            font.pointSize: fontSizes.body
-            wrapMode: Text.Wrap
-            color: activeTheme.textColor
-        }
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -237,29 +215,23 @@ Rectangle {
                     property bool isCurrent: GridView.isCurrentItem
                     spacing: 0
 
+                    function openApp() {
+                        MainMenuManager.createApp(model.appType);
+                        var page = stack.push(model.filePath);
+                        if (page && page.idList) {
+                            page.idList.focus = true;
+                        }
+                    }
+
+                    TapHandler {
+                        onTapped: _delegate.openApp()
+                    }
+
                     width: _gridView.cellWidth
                     Keys.onPressed: {
                         switch (event.key) {
                         case Qt.Key_Return:
-                            MainMenuManager.createApp(model.appType);
-                            var page = stack.push(model.filePath);
-                            if (page && page.idList) {
-                                page.idList.focus = true;
-                            }
-                            // var component = Qt.createComponent(model.filePath);
-                            // if (component.status === Component.Ready) {
-                            //     var object = component.createObject(_mainMenuView);
-                            //     if (object === null) {
-                            //         console.error("[MainMenu] createObject returned null for:", model.filePath, component.errorString());
-                            //         break;
-                            //     }
-                            //     stack.push(object);
-                            //     if (object.idList) {
-                            //         object.idList.focus = true;
-                            //     }
-                            // } else if (component.status === Component.Error) {
-                            //     console.error("[MainMenu] component load error for:", model.filePath, component.errorString());
-                            // }
+                            _delegate.openApp();
                             break;
                         default:
                             break;
