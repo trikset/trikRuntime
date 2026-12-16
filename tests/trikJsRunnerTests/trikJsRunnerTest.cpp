@@ -465,6 +465,8 @@ TEST_F(TrikJsRunnerTest, threadErrorLogging)
 		"Threading.joinThread(\"bad\");",
 		"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
+	QCoreApplication::processEvents();
 	EXPECT_TRUE(mLogCapture.contains("[ScriptRunner] Script error"));
 	EXPECT_TRUE(mLogCapture.contains("oops"));
+	EXPECT_TRUE(mLogCapture.contains("line 1"));
 }
