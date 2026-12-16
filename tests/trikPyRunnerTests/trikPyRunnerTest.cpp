@@ -71,6 +71,22 @@ int TrikPyRunnerTest::run(const QString &script)
 	return code;
 }
 
+int TrikPyRunnerTest::runExpectingError(const QString &script)
+{
+	QEventLoop l;
+	QTimer::singleShot(SCRIPT_EXECUTION_TIMEOUT, &l, std::bind(&QEventLoop::exit, &l, EXIT_TIMEOUT));
+	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::completed, &l,
+		[&l](const QString &e) {
+		l.exit(e.isEmpty() ? EXIT_SCRIPT_SUCCESS : EXIT_SCRIPT_ERROR);
+	}, Qt::QueuedConnection);
+	mStdOut.clear();
+	mScriptRunner->run(script, "_.py");
+	auto code = l.exec();
+	QCoreApplication::processEvents();
+	std::cout << qPrintable(mStdOut) << std::endl;
+	return code;
+}
+
 int TrikPyRunnerTest::runDirectCommandAndWaitForQuit(const QString &script)
 {
 	QEventLoop l;
@@ -249,27 +265,27 @@ TEST_F(TrikPyRunnerTest, threadForkJoin)
 {
 	// Python does not support Threading API (startThread/joinThread).
 	// See THREADING_ARCHITECTURE.md for details.
-	auto err = run("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
+	auto err = runExpectingError("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
 
 TEST_F(TrikPyRunnerTest, threadMessaging)
 {
 	// Python does not support Threading API (sendMessage/receiveMessage).
-	auto err = run("Threading.sendMessage('receiver', 'ping')");
+	auto err = runExpectingError("Threading.sendMessage('receiver', 'ping')");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
 
 TEST_F(TrikPyRunnerTest, threadGlobalVarCopy)
 {
 	// Python does not support Threading API — verify expected error.
-	auto err = run("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
+	auto err = runExpectingError("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
 
 TEST_F(TrikPyRunnerTest, threadLocalVarIsolation)
 {
 	// Python does not support Threading API — verify expected error.
-	auto err = run("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
+	auto err = runExpectingError("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
