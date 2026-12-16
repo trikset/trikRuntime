@@ -42,7 +42,7 @@ namespace trikControl {
 /// Opens the device, checks that the magnetometer X/Y/Z channels are present,
 /// reads decoded samples and stores both raw and (optionally) hard/soft-iron
 /// corrected values.
-class MagnetometerSensor : public MagnetometerSensorInterface
+class MagnetometerSensor : public MagnetometerSensorInterface // clazy:exclude=ctor-missing-parent-argument
 {
 	Q_OBJECT
 
@@ -88,9 +88,6 @@ private:
 	/// Caller must hold mCalibrationLock. Returns true if the sample was stored.
 	bool storeCalibrationSample(const QVector<int> &raw);
 
-	/// Marks the direction octant of a stored sample. Caller must hold mCalibrationLock.
-	void updateCoverage(const QVector<int> &raw);
-
 	/// Internal implementation of the calibration run.
 	void calibrateInternal();
 
@@ -131,9 +128,6 @@ private:
 
 	std::array<CalibrationSample, kMaxCalibrationSamples> mCalibrationSamples {};
 	int mCollectedSamples = 0;
-
-	/// Bitmask of direction octants seen during the current calibration run.
-	quint8 mCoveredOctants = 0;
 
 	bool mCalibrating = false;
 	QTimer mCalibrationTimer;

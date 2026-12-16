@@ -70,9 +70,7 @@ constexpr double kMaxCondition = 1.0e6;
 
 /// Column layout of the design matrix for
 ///   a x^2 + b y^2 + c z^2 + 2h xy + 2g xz + 2f yz + p x + q y + r z = 1.
-enum Column {
-	XX = 0, YY = 1, ZZ = 2, XY = 3, XZ = 4, YZ = 5, X = 6, Y = 7, Z = 8
-};
+enum Column { XX = 0, YY = 1, ZZ = 2, XY = 3, XZ = 4, YZ = 5, X = 6, Y = 7, Z = 8 };
 
 inline void fillRow(Eigen::Matrix<double, Eigen::Dynamic, kCoefficients> &design, int row, const Eigen::Vector3d &u)
 {
@@ -89,7 +87,7 @@ inline void fillRow(Eigen::Matrix<double, Eigen::Dynamic, kCoefficients> &design
 
 /// Checks the conditioning of a completed QR factorization by comparing the
 /// largest and the smallest diagonal element of R.
-template <typename QrType>
+template<typename QrType>
 inline bool hasAcceptableConditioning(const QrType &qr)
 {
 	const Eigen::MatrixXd r = qr.matrixR().topLeftCorner(kCoefficients, kCoefficients);
@@ -173,7 +171,7 @@ inline EllipsoidFit fitEllipsoid(const std::vector<Eigen::Vector3d> &points)
 	Eigen::Matrix3d quadratic;
 	quadratic << solution(XX), solution(XY), solution(XZ), solution(XY), solution(YY), solution(YZ), solution(XZ),
 		solution(YZ), solution(ZZ);
-	const Eigen::Vector3d linear = solution.segment<3>(X);
+	Eigen::Vector3d linear = solution.segment<3>(X);
 
 	// Step 6: diagonalize M = V diag(eigenvalues) V^T. The eigenvalues are
 	// proportional to the inverse squared semi-axes (semi-axis = 1/sqrt(lambda)).
@@ -182,9 +180,22 @@ inline EllipsoidFit fitEllipsoid(const std::vector<Eigen::Vector3d> &points)
 		return result;
 	}
 
-	const Eigen::Vector3d& eigenvalues = solver.eigenvalues();
+	Eigen::Vector3d eigenvalues = solver.eigenvalues();
+	// The equation is homogeneous up to the right-hand side. When the origin
+	// lies outside the ellipsoid, the solution to "= 1" is the negated form
+	// of the surface, so M is negative definite; flip the whole equation to
+	// get the positive-definite quadratic form. Indefinite or singular M does
+	// not describe an ellipsoid.
+	double equationRhs = 1.0;
 	if (eigenvalues.minCoeff() <= 0.0) {
-		return result;
+		if (eigenvalues.maxCoeff() >= 0.0) {
+			return result;
+		}
+
+		eigenvalues = -eigenvalues;
+		quadratic = -quadratic;
+		linear = -linear;
+		equationRhs = -1.0;
 	}
 
 	// Step 7: reject degenerate shapes. Longest/shortest semi-axis is
@@ -194,7 +205,7 @@ inline EllipsoidFit fitEllipsoid(const std::vector<Eigen::Vector3d> &points)
 		return result;
 	}
 
-	const Eigen::Matrix3d& eigenvectors = solver.eigenvectors();
+	const Eigen::Matrix3d &eigenvectors = solver.eigenvectors();
 
 	// Step 8: complete the square to find the centre b = -1/2 M^-1 n.
 	const Eigen::Matrix3d quadraticInverse =
@@ -202,7 +213,7 @@ inline EllipsoidFit fitEllipsoid(const std::vector<Eigen::Vector3d> &points)
 	const Eigen::Vector3d centerNormalized = -0.5 * (quadraticInverse * linear);
 
 	// After the shift the surface is (x - b)^T M (x - b) = radiusSquared.
-	const double radiusSquared = 1.0 + centerNormalized.dot(quadratic * centerNormalized);
+	const double radiusSquared = equationRhs + centerNormalized.dot(quadratic * centerNormalized);
 	if (!(radiusSquared > 0.0) || !std::isfinite(radiusSquared)) {
 		return result;
 	}
