@@ -22,7 +22,9 @@
 #include <QtScript/QScriptEngine>
 
 #include <trikControl/batteryInterface.h>
+#include <trikControl/classifierSensorInterface.h>
 #include <trikControl/colorSensorInterface.h>
+#include <trikControl/detectionSensorInterface.h>
 #include <trikControl/displayInterface.h>
 #include <trikControl/encoderInterface.h>
 #include <trikControl/eventCodeInterface.h>
@@ -67,7 +69,9 @@
 #define REGISTER_DEVICES_WITH_TEMPLATE(TEMPLATE) \
 	OPTIONAL_DEVICES(TEMPLATE) \
 	TEMPLATE(trikControl::BatteryInterface) \
+	TEMPLATE(trikControl::ClassifierSensorInterface) \
 	TEMPLATE(trikControl::ColorSensorInterface) \
+	TEMPLATE(trikControl::DetectionSensorInterface) \
 	TEMPLATE(trikControl::FifoInterface) \
 	TEMPLATE(trikControl::DisplayInterface) \
 	TEMPLATE(trikControl::EncoderInterface) \
