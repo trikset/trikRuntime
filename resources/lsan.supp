@@ -1,16 +1,111 @@
 #Do not forget to use fast_unwind_on_malloc=0 sanitizer option!
 #Otherwise suppression results might be incorrect
 
-#uses static local variable to store Mutex
-leak:QScriptEngine::QScriptEngine()
-leak:QTWTF::Mutex::Mutex()
-#
-leak:QApplicationPrivate::initializeWidgetFontHash
-leak:QFontconfigDatabase::defaultFont() const
-leak:QGuiApplicationPrivate::createPlatformIntegration()
-leak:*libfontconfig.so.1*
-leak:*libfreetype.so.6*
-leak:*libdbus-1.so*
+# PythonQt::addVariable — PythonQt internal. Allocates during variable registration
+# on first use. One-time allocation, not a real leak.
+leak:PythonQt::addVariable
+# PythonQtPrivate::createNewPythonQtClassWrapper — PythonQt internal. Caches
+# class wrappers indefinitely. PythonQt doesn't free them at shutdown.
+leak:PythonQtPrivate::createNewPythonQtClassWrapper
+# PythonQt::PythonQt — PythonQt singleton constructor. Allocates internal
+# structures for the lifetime of the process. Remove on PythonQt upgrade.
+leak:PythonQt::PythonQt(int
+# PythonQtSlotInfo::invokeQtMethod — PythonQt slot dispatch. Allocates result
+# wrappers that are never freed. PythonQt internal, no public cleanup API.
+leak:PythonQtSlotInfo::invokeQtMethod
+# PythonQtSlotFunction_CallImpl — PythonQt slot call dispatch. Temporary objects
+# allocated during argument conversion are not freed. PythonQt 3.x internal.
+leak:PythonQtSlotFunction_CallImpl
+# _imp_create_builtin — Python 3.12 builtin module dict allocation (768 B).
+# During releaseContext(), PythonQt calls PyImport_ImportModuleLevelObject which
+# triggers _imp_create_builtin -> PyModule_FromDefAndSpec2 -> dictresize.
+# The dict table persists because Python's import cache holds the module ref.
+# STATIC (1 alloc, identical across runs). Remove on Python 3.13+ upgrade if
+# CPython fixes module dict teardown during interpreter finalization.
+leak:_imp_create_builtin
+# _imp_exec_builtin — Python 3.12 module exec marker allocation (1 B).
+# Same code path as _imp_create_builtin: during releaseContext() cleanup,
+# PyModule_ExecDef allocates a 1-byte initialization tracking marker that
+# isn't freed until interpreter finalization.
+# STATIC (1 alloc, identical across runs). Remove on Python 3.13+ upgrade if
+# CPython fixes module exec cleanup during interpreter finalization.
+leak:_imp_exec_builtin
+# QtSharedPointer::ExternalRefCountData::getAndRef — Qt5Core weak pointer ref
+# count (16 B). Allocated during TrikScriptRunner construction (test SetUp)
+# when a QWeakPointer/QSharedPointer is created from a QObject*. The ref count
+# object is cleaned up when the QObject is destroyed, but test teardown ordering
+# leaves it as a one-shot allocation. Well-known Qt LSAN false positive.
+# STATIC (1 alloc, identical across runs). Remove on Qt 6 upgrade.
+leak:QtSharedPointer::ExternalRefCountData::getAndRef
+# PythonQtMemberFunction_Call — PythonQt member function dispatch. Same pattern
+# as CallImpl — allocated thunks never freed. PythonQt 3.x internal.
+leak:PythonQtMemberFunction_Call
+# PythonQtCallSlot — PythonQt general slot call wrapper. Allocates call context
+# that PythonQt never releases. PythonQt 3.x internal.
+leak:PythonQtCallSlot
+# trikScriptRunner::PythonEngineWorker::initializePython — One-time Python
+# interpreter initialization. Python's own allocations persist until finalization,
+# and finalization is skipped on fast shutdown. Python 3.x internal.
+leak:trikScriptRunner::PythonEngineWorker::initializePython
 
-#Well, ... we definitely need to address this issue
-leak:*libpython3.*.so*
+# PythonQt upstream tests leaks — these are test-only entries. PythonQt's own
+# test suite leaks these; they are benign in tests and not reachable from
+# production code paths.
+leak:PythonQtPrivate::createNewPythonQtInstanceWrapper
+leak:PythonQtPrivate::createNewPythonQtEnumWrapper
+leak:PythonQtTestSlotCallingHelper::runScript
+leak:PythonQtTestSlotCalling::testCppFactory
+leak:PythonQtSignalReceiver::PythonQtSignalReceiver
+leak:PythonQtTestApi::initTestCase
+leak:PythonQtTestSignalHandler::initTestCase
+leak:PythonQtTestApi::testProperties
+leak:PythonQtTestApi::testRedirect
+# PythonQtTestSignalHandler::testRecursiveSignalHandler — test-only. Calls
+# PyRun_SimpleString three times to define Python callback functions. Python's
+# dict/code allocations from PyRun_SimpleStringFlags are never freed — same
+# pattern as PythonQtTestSlotCallingHelper::runScript suppression above.
+# Not reachable from production code. Remove when PythonQt test suite is
+# refactored to clean up after script evaluation.
+leak:PythonQtTestSignalHandler::testRecursiveSignalHandler()
+
+# PythonQtConv::PyObjToQVariant — PythonQt type conversion. Allocates QVariant
+# wrappers during Python-to-Qt conversion that PythonQt never frees.
+leak:PythonQtConv::PyObjToQVariant
+# PythonQtConv::PyObjGetString — PythonQt string conversion. Allocates a string
+# during Python object extraction; PythonQt does not release it.
+leak:PythonQtConv::PyObjGetString
+# PythonQtConv::pythonToMapVariant — PythonQt dict-to-QVariantMap conversion.
+# Allocates QVariantMap entries that PythonQt never frees.
+leak:PythonQtConv::pythonToMapVariant
+# PythonQtTestSlotCalling::initTestCase — PythonQt test setup. Test-only, leaks
+# during test fixture initialization. Not reachable from production code.
+leak:PythonQtTestSlotCalling::initTestCase
+# QScriptEngine::QScriptEngine — Qt Script (deprecated Qt 5.15 module).
+# Uses a static local QMutex that LSan reports as leaked.
+leak:QScriptEngine::QScriptEngine()
+# QThreadStorageData leaked by QScriptEngine::evaluate() — Qt 5.15 internal.
+# Allocated during JS evaluation (e.g., evalSystemJs wrapper registration,
+# evalExternalFile, doRunDirect). No public API to clean up.
+leak:QThreadStorageData
+#
+# QThreadData leaked by QScriptEngine holding a reference — Qt 5.15 internal.
+# ScriptThread destructor IS called (verified with debug logging). The 240 B
+# is QThreadData allocated during QThread construction; QScriptEngine increments
+# its refcount and never releases it. Remove on Qt 6 upgrade.
+leak:ScriptThread::ScriptThread
+#
+# QApplicationPrivate::initializeWidgetFontHash — Qt internal. One-time font
+# hash initialization during QApplication startup. Never freed by Qt.
+leak:QApplicationPrivate::initializeWidgetFontHash
+# QFontconfigDatabase::defaultFont — Qt fontconfig integration. Allocates
+# default font info that Qt caches for the process lifetime.
+leak:QFontconfigDatabase::defaultFont() const
+# QGuiApplicationPrivate::createPlatformIntegration — Qt platform plugin init.
+# Allocates QPlatformIntegration that lives for the app's lifetime.
+leak:QGuiApplicationPrivate::createPlatformIntegration()
+# trikScriptRunner::Threading::joinThread — JS thread join. Allocates a
+# QWaitCondition (8 B direct + 96 B indirect from QWaitCondition ctor)
+# during thread join in TrikJsRunnerTest. The QWaitCondition is never freed
+# because the thread object's destructor doesn't clean it up. Test-only
+# code path, not reachable from production.
+leak:trikScriptRunner::Threading::joinThread

@@ -184,31 +184,31 @@
     <name>LogWindow</name>
     <message>
         <source>Log window</source>
-        <translation>Окно журнала</translation>
+        <translation type="vanished">Окно журнала</translation>
     </message>
     <message>
         <source>&amp;Pause</source>
-        <translation>&amp;Пауза</translation>
+        <translation type="vanished">&amp;Пауза</translation>
     </message>
     <message>
         <source>&amp;Save</source>
-        <translation>&amp;Сохранить</translation>
+        <translation type="vanished">&amp;Сохранить</translation>
     </message>
     <message>
         <source>C&amp;lear</source>
-        <translation>Очистить</translation>
+        <translation type="vanished">Очистить</translation>
     </message>
     <message>
         <source>&amp;Copy</source>
-        <translation>&amp;Копировать</translation>
+        <translation type="vanished">&amp;Копировать</translation>
     </message>
     <message>
         <source>Level:</source>
-        <translation>Уровень:</translation>
+        <translation type="vanished">Уровень:</translation>
     </message>
     <message>
         <source>&amp;Auto scroll</source>
-        <translation>Авто&amp;прокрутка</translation>
+        <translation type="vanished">Авто&amp;прокрутка</translation>
     </message>
 </context>
 <context>
@@ -313,27 +313,27 @@
     </message>
     <message>
         <source>Warning</source>
-        <translation>Внимание</translation>
+        <translation type="vanished">Внимание</translation>
     </message>
     <message>
         <source>Error</source>
-        <translation>Ошибка</translation>
+        <translation type="vanished">Ошибка</translation>
     </message>
     <message>
         <source>Trace</source>
-        <translation>Трассировка</translation>
+        <translation type="vanished">Трассировка</translation>
     </message>
     <message>
         <source>Debug</source>
-        <translation>Отладка</translation>
+        <translation type="vanished">Отладка</translation>
     </message>
     <message>
         <source>Info</source>
-        <translation>Информация</translation>
+        <translation type="vanished">Информация</translation>
     </message>
     <message>
         <source>Fatal</source>
-        <translation>Критический</translation>
+        <translation type="vanished">Критический</translation>
     </message>
     <message>
         <source>Print this help text.</source>
@@ -398,34 +398,34 @@
     <name>QsLogging::LogWindowModel</name>
     <message>
         <source>Time</source>
-        <translation>Время</translation>
+        <translation type="vanished">Время</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation>Уровень</translation>
+        <translation type="vanished">Уровень</translation>
     </message>
     <message>
         <source>Message</source>
-        <translation>Сообщение</translation>
+        <translation type="vanished">Сообщение</translation>
     </message>
 </context>
 <context>
     <name>QsLogging::Window</name>
     <message>
         <source>&amp;Pause</source>
-        <translation>&amp;Пауза</translation>
+        <translation type="vanished">&amp;Пауза</translation>
     </message>
     <message>
         <source>&amp;Resume</source>
-        <translation>&amp;Продолжить</translation>
+        <translation type="vanished">&amp;Продолжить</translation>
     </message>
     <message>
         <source>Save log</source>
-        <translation>Сохранить журнал</translation>
+        <translation type="vanished">Сохранить журнал</translation>
     </message>
     <message>
         <source>Log file (*.log)</source>
-        <translation>Файл журнала (*.log)</translation>
+        <translation type="vanished">Файл журнала (*.log)</translation>
     </message>
 </context>
 <context>
@@ -1307,6 +1307,25 @@ Escape</translation>
     <message>
         <source>Network Config</source>
         <translation type="vanished">Сеть</translation>
+    </message>
+</context>
+<context>
+    <name>trikScriptRunner::CppEngineWorker</name>
+    <message>
+        <source>Cannot load shared library &apos;%1&apos;: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbol &apos;%1&apos; not found in &apos;%2&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Factory &apos;%1&apos; returned nullptr in &apos;%2&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown exception in C++ program</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

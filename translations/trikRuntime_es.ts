@@ -145,31 +145,31 @@
     <name>LogWindow</name>
     <message>
         <source>Log window</source>
-        <translation>Ventana de registro</translation>
+        <translation type="vanished">Ventana de registro</translation>
     </message>
     <message>
         <source>&amp;Pause</source>
-        <translation>&amp;Pausa</translation>
+        <translation type="vanished">&amp;Pausa</translation>
     </message>
     <message>
         <source>&amp;Save</source>
-        <translation>&amp;Guardar</translation>
+        <translation type="vanished">&amp;Guardar</translation>
     </message>
     <message>
         <source>C&amp;lear</source>
-        <translation>&amp;Limpiar</translation>
+        <translation type="vanished">&amp;Limpiar</translation>
     </message>
     <message>
         <source>&amp;Copy</source>
-        <translation>&amp;Copiar</translation>
+        <translation type="vanished">&amp;Copiar</translation>
     </message>
     <message>
         <source>Level:</source>
-        <translation>Nivel:</translation>
+        <translation type="vanished">Nivel:</translation>
     </message>
     <message>
         <source>&amp;Auto scroll</source>
-        <translation>Desplazamiento auto&amp;mático</translation>
+        <translation type="vanished">Desplazamiento auto&amp;mático</translation>
     </message>
 </context>
 <context>
@@ -242,27 +242,27 @@
     </message>
     <message>
         <source>Warning</source>
-        <translation>Advertencia</translation>
+        <translation type="vanished">Advertencia</translation>
     </message>
     <message>
         <source>Error</source>
-        <translation>Error</translation>
+        <translation type="vanished">Error</translation>
     </message>
     <message>
         <source>Trace</source>
-        <translation>Traza</translation>
+        <translation type="vanished">Traza</translation>
     </message>
     <message>
         <source>Debug</source>
-        <translation>Depuración</translation>
+        <translation type="vanished">Depuración</translation>
     </message>
     <message>
         <source>Info</source>
-        <translation>Info</translation>
+        <translation type="vanished">Info</translation>
     </message>
     <message>
         <source>Fatal</source>
-        <translation>Fatal</translation>
+        <translation type="vanished">Fatal</translation>
     </message>
     <message>
         <source>Print this help text.</source>
@@ -329,34 +329,34 @@
     <name>QsLogging::LogWindowModel</name>
     <message>
         <source>Time</source>
-        <translation>Hora</translation>
+        <translation type="vanished">Hora</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation>Nivel</translation>
+        <translation type="vanished">Nivel</translation>
     </message>
     <message>
         <source>Message</source>
-        <translation>Mensaje</translation>
+        <translation type="vanished">Mensaje</translation>
     </message>
 </context>
 <context>
     <name>QsLogging::Window</name>
     <message>
         <source>&amp;Pause</source>
-        <translation>&amp;Pausa</translation>
+        <translation type="vanished">&amp;Pausa</translation>
     </message>
     <message>
         <source>&amp;Resume</source>
-        <translation>&amp;Reanudar</translation>
+        <translation type="vanished">&amp;Reanudar</translation>
     </message>
     <message>
         <source>Save log</source>
-        <translation>Guardar registro</translation>
+        <translation type="vanished">Guardar registro</translation>
     </message>
     <message>
         <source>Log file (*.log)</source>
-        <translation>Archivo de registro (*.log)</translation>
+        <translation type="vanished">Archivo de registro (*.log)</translation>
     </message>
 </context>
 <context>
@@ -554,6 +554,25 @@
     <message>
         <source>Built-in</source>
         <translation>Integrado</translation>
+    </message>
+</context>
+<context>
+    <name>trikScriptRunner::CppEngineWorker</name>
+    <message>
+        <source>Cannot load shared library &apos;%1&apos;: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbol &apos;%1&apos; not found in &apos;%2&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Factory &apos;%1&apos; returned nullptr in &apos;%2&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown exception in C++ program</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

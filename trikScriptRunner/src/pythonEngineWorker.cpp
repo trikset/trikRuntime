@@ -144,6 +144,9 @@ PythonEngineWorker::~PythonEngineWorker()
 #if PY_MAJOR_VERSION != 3
 #	error "Unsupported PYTHON version"
 #endif
+		if (PythonQt::self()) {
+			PythonQt::cleanup();
+		}
 		if (Py_IsInitialized()) {
 #if PY_MINOR_VERSION < 6
 			Py_Finalize();
@@ -152,9 +155,6 @@ PythonEngineWorker::~PythonEngineWorker()
 				QLOG_ERROR() << "Failed to finalize python engine";
 			}
 #endif
-		}
-		if (PythonQt::self()) {
-			PythonQt::cleanup();
 		}
 	}
 }
