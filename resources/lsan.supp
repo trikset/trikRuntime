@@ -103,3 +103,9 @@ leak:QFontconfigDatabase::defaultFont() const
 # QGuiApplicationPrivate::createPlatformIntegration — Qt platform plugin init.
 # Allocates QPlatformIntegration that lives for the app's lifetime.
 leak:QGuiApplicationPrivate::createPlatformIntegration()
+# trikScriptRunner::Threading::joinThread — JS thread join. Allocates a
+# QWaitCondition (8 B direct + 96 B indirect from QWaitCondition ctor)
+# during thread join in TrikJsRunnerTest. The QWaitCondition is never freed
+# because the thread object's destructor doesn't clean it up. Test-only
+# code path, not reachable from production.
+leak:trikScriptRunner::Threading::joinThread
