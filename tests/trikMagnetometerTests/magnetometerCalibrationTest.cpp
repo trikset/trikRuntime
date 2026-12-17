@@ -27,6 +27,7 @@
 #include <QtCore/QElapsedTimer>
 #include <QtCore/QEventLoop>
 #include <QtCore/QVector>
+#include <QtCore/qmath.h>
 
 #include <trikHal/iioFileInterface.h>
 #include <trikKernel/configurer.h>
@@ -40,7 +41,6 @@ namespace {
 
 constexpr int kSampleCount = 500;
 constexpr double kFieldStrength = 400.0;
-constexpr double kPi = 3.14159265358979323846;
 constexpr double kGoldenAngleFactor = 3.0 - 2.2360679774997896964;
 
 /// Returns the hard-iron offset used by the synthetic sensor model.
@@ -68,7 +68,7 @@ std::vector<Eigen::Vector3d> syntheticCloud(const Eigen::Vector3d &bias, const E
 	for (int i = 0; i < count; ++i) {
 		const double z = 1.0 - 2.0 * (static_cast<double>(i) + 0.5) / static_cast<double>(count);
 		const double r = std::sqrt(std::max(0.0, 1.0 - z * z));
-		const double phi = kPi * kGoldenAngleFactor * static_cast<double>(i);
+		const double phi = M_PI * kGoldenAngleFactor * static_cast<double>(i);
 		const Eigen::Vector3d direction(r * std::cos(phi), r * std::sin(phi), z);
 
 		points.emplace_back(softIron * (kFieldStrength * direction) + bias);
@@ -309,7 +309,7 @@ TEST(MagnetometerCalibration, NoisyQuantizedCloudWithUnevenCoverageCalibrates)
 		angleSum += std::acos(dot);
 	}
 
-	const double meanAngularErrorDeg = angleSum / static_cast<double>(points.size()) * 180.0 / kPi;
+	const double meanAngularErrorDeg = qRadiansToDegrees(angleSum / static_cast<double>(points.size()));
 	EXPECT_LT(meanAngularErrorDeg, kMaxMeanAngularErrorDeg);
 }
 
@@ -323,7 +323,7 @@ TEST(MagnetometerCalibration, RejectsCoplanarPoints)
 {
 	std::vector<Eigen::Vector3d> points;
 	for (int i = 0; i < 64; ++i) {
-		const double angle = 2.0 * kPi * static_cast<double>(i) / 64.0;
+		const double angle = 2.0 * M_PI * static_cast<double>(i) / 64.0;
 		points.emplace_back(kFieldStrength * std::cos(angle), kFieldStrength * std::sin(angle), 0.0);
 	}
 
