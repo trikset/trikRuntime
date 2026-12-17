@@ -37,9 +37,9 @@ FramePoolAllocator::FramePoolAllocator(std::unique_ptr<DmaHeapInterface> heap)
 
 FramePoolAllocator::~FramePoolAllocator() = default;
 
-std::shared_ptr<FramePool> FramePoolAllocator::acquire(const FrameFormat &format, int count)
+std::shared_ptr<FramePool> FramePoolAllocator::acquire(FrameFormat format, int count)
 {
-	if (!mHeap || count <= 0 || format.width == 0 || format.height == 0 || format.byteSize() == 0) {
+	if (!mHeap || count <= 0 || !format.isValid()) {
 		return nullptr;
 	}
 
