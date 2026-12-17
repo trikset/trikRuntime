@@ -1,3 +1,6 @@
+/.omo/**
+/.tmp/**
+/tmp
 */object_script.*
 scripts/vera++/params
 scripts/.pyenv-*

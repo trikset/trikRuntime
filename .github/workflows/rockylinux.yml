@@ -104,7 +104,7 @@ jobs:
             make -j $(nproc) all
 
       - name: Unit tests
-        timeout-minutes: 20
+        timeout-minutes: 10
         run: |
             export PYTHONVERBOSE=2
             export PYTHONDEBUG=2

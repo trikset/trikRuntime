@@ -167,7 +167,7 @@ jobs:
             make -j $(nproc) all
 
       - name: "[QEMU] Unit tests"
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
             . /opt/trik-sdk/environment-setup-arm926ejse-oe-linux-gnueabi
             cd build

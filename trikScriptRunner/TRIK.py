@@ -14,7 +14,16 @@
 
 import types
 
-script = _trik_script_cpp
+class _ScriptWrapper:
+    """Wraps the C++ ScriptExecutionControl object to allow adding Python-side methods."""
+    def __init__(self, cpp):
+        self._cpp = cpp
+    def __getattr__(self, name):
+        return getattr(self._cpp, name)
+    def repeat(self, msecs, f):
+        self._cpp.timer(msecs).timeout.connect(f)
+
+script = _ScriptWrapper(_trik_script_cpp)
 brick = _trik_brick_cpp
 mailbox = _trik_mailbox_cpp
 
