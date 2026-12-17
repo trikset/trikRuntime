@@ -21,6 +21,7 @@
 #include <QtCore/QThread>
 #include <QtCore/QDir>
 #include <QtCore/QPointer>
+#include <QtCore/QElapsedTimer>
 
 #ifndef TRIK_NOQSCRIPT
 #	include <QtScript/QScriptEngine>
@@ -206,6 +207,7 @@ private:
 	/// behavior when programs are started and stopped actively.
 	QMutex mScriptStateMutex;
 
+	QElapsedTimer mScriptTimer;
 	QDir mWorkingDirectory;
 };
 

@@ -40,7 +40,8 @@ void TrikPyRunnerTest::SetUp()
 		std::cout << "Incoming:" << m.toStdString() << std::endl;
 		mStdOut += m;
 	});
-	// TODO:	mScriptRunner->registerUserFunction("assert", scriptAssert);
+	// Python has built-in assert keyword, no registration needed.
+	// JS uses registerUserFunction("assert", ...) which is not implemented for Python.
 }
 
 void TrikPyRunnerTest::TearDown()
@@ -66,6 +67,22 @@ int TrikPyRunnerTest::run(const QString &script)
 	mScriptRunner->run(script, "_.py");
 	auto code = l.exec();
 	QCoreApplication::processEvents(); // for stdout messages
+	std::cout << qPrintable(mStdOut) << std::endl;
+	return code;
+}
+
+int TrikPyRunnerTest::runExpectingError(const QString &script)
+{
+	QEventLoop l;
+	QTimer::singleShot(SCRIPT_EXECUTION_TIMEOUT, &l, std::bind(&QEventLoop::exit, &l, EXIT_TIMEOUT));
+	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::completed, &l,
+		[&l](const QString &e) {
+		l.exit(e.isEmpty() ? EXIT_SCRIPT_SUCCESS : EXIT_SCRIPT_ERROR);
+	}, Qt::QueuedConnection);
+	mStdOut.clear();
+	mScriptRunner->run(script, "_.py");
+	auto code = l.exec();
+	QCoreApplication::processEvents();
 	std::cout << qPrintable(mStdOut) << std::endl;
 	return code;
 }
@@ -203,7 +220,7 @@ TEST_F(TrikPyRunnerTest, brickPropertyAndVectorArgument)
 	ASSERT_EQ(exitCode, EXIT_SCRIPT_SUCCESS);
 }
 
-TEST_F(TrikPyRunnerTest, DISABLED_fileTestPy)
+TEST_F(TrikPyRunnerTest, fileTestPy)
 {
 	auto err = runFromFile("file-test.py");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
@@ -219,4 +236,56 @@ TEST_F(TrikPyRunnerTest, globalFunction)
 {
 	auto exitCode = run("script.getPhoto(\"imitationCameraPort\")");
 	ASSERT_EQ(exitCode, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikPyRunnerTest, scriptRepeat)
+{
+	auto err = run("count = 0\n"
+		       "def inc():\n"
+		       "    global count\n"
+		       "    count += 1\n"
+		       "script.timer(50).timeout.connect(inc)\n"
+		       "script.wait(300)\n"
+		       "assert count >= 2");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikPyRunnerTest, rapidRunAbortStress)
+{
+	for (int i = 0; i < 10; ++i) {
+		scriptRunner().run("script.wait(50)", "_.py");
+		tests::utils::Wait::wait(20);
+		scriptRunner().abort();
+	}
+	auto err = run("1");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikPyRunnerTest, threadForkJoin)
+{
+	// Python does not support Threading API (startThread/joinThread).
+	// See THREADING_ARCHITECTURE.md for details.
+	auto err = runExpectingError("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
+	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
+}
+
+TEST_F(TrikPyRunnerTest, threadMessaging)
+{
+	// Python does not support Threading API (sendMessage/receiveMessage).
+	auto err = runExpectingError("Threading.sendMessage('receiver', 'ping')");
+	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
+}
+
+TEST_F(TrikPyRunnerTest, threadGlobalVarCopy)
+{
+	// Python does not support Threading API — verify expected error.
+	auto err = runExpectingError("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
+	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
+}
+
+TEST_F(TrikPyRunnerTest, threadLocalVarIsolation)
+{
+	// Python does not support Threading API — verify expected error.
+	auto err = runExpectingError("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
+	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }

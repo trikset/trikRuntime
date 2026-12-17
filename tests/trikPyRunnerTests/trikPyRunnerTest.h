@@ -30,6 +30,7 @@ protected:
 	void TearDown() override;
 
 	int run(const QString &script);
+	int runExpectingError(const QString &script);
 	int runDirectCommandAndWaitForQuit(const QString &script);
 	int runFromFile(const QString &fileName);
 
