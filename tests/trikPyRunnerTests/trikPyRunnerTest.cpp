@@ -289,3 +289,32 @@ TEST_F(TrikPyRunnerTest, threadLocalVarIsolation)
 	auto err = runExpectingError("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
+
+TEST_F(TrikPyRunnerTest, abortDuringWait)
+{
+	QTimer::singleShot(500, &scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::abort);
+	auto err = run("script.wait(30000)");
+	ASSERT_NE(err, EXIT_TIMEOUT); // Abort must interrupt wait before 30s timeout
+}
+
+TEST_F(TrikPyRunnerTest, longRunningScriptInterruption)
+{
+	QTimer::singleShot(500, &scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::abort);
+	auto err = run("i = 0\n"
+		       "while i < 100000000:\n"
+		       "    i += 1\n");
+	ASSERT_NE(err, EXIT_TIMEOUT); // Abort must interrupt before loop finishes
+}
+
+TEST_F(TrikPyRunnerTest, directCommandDuringEventDriven)
+{
+	QEventLoop started;
+	QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::startedScript, &started,
+		[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
+	scriptRunner().run("script.repeat(100, lambda: None)", "_.py");
+	started.exec();
+	tests::utils::Wait::wait(50);
+	auto err = runDirectCommandAndWaitForQuit("print('direct')");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+	ASSERT_TRUE(mStdOut.contains("direct"));
+}
