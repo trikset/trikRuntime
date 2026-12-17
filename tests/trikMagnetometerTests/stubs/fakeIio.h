@@ -23,8 +23,10 @@ namespace tests {
 
 /// Minimal IIO device exposing three magnetometer channels and synthetic
 /// sample emission. The device is owned by the caller.
-class FakeIio : public trikHal::IIOFileInterface // clazy:exclude=missing-qobject-macro
+class FakeIio : public trikHal::IIOFileInterface
 {
+	Q_OBJECT
+
 public:
 	/// Constructor.
 	/// @param fileName - device file name reported by the fake.
