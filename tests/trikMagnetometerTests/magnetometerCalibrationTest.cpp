@@ -16,7 +16,6 @@
 
 #include <cmath>
 #include <random>
-#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -36,6 +35,7 @@
 #include "ellipsoidFit.h"
 #include "magnetometerSensor.h"
 #include "stubHardwareAbstraction.h"
+#include "stubIIOFile.h"
 
 namespace {
 
@@ -103,35 +103,10 @@ CorrectedCloudStats correctedCloudStats(const trikControl::EllipsoidFit &fit,
 
 /// Minimal IIO character device that exposes a 3-axis magnetometer and lets
 /// the test emit synthetic samples.
-class FakeIio : public trikHal::IIOFileInterface // clazy:exclude=ctor-missing-parent-argument,missing-qobject-macro
+class FakeIio : public trikHal::stub::StubIIOFile // clazy:exclude=ctor-missing-parent-argument,missing-qobject-macro
 {
 public:
-	explicit FakeIio(QString fileName)
-		: mFileName(std::move(fileName))
-	{
-	}
-
-	bool open() override
-	{
-		mOpened = true;
-		return true;
-	}
-
-	bool close() override
-	{
-		mOpened = false;
-		return true;
-	}
-
-	[[nodiscard]] QString fileName() const override
-	{
-		return mFileName;
-	}
-
-	[[nodiscard]] bool isOpened() const override
-	{
-		return mOpened;
-	}
+	using StubIIOFile::StubIIOFile;
 
 	[[nodiscard]] QVector<trikHal::IIOChannelInfo> channels() const override
 	{
@@ -175,16 +150,6 @@ public:
 		}
 	}
 
-	[[nodiscard]] int recordBytes() const override
-	{
-		return 6;
-	}
-
-	[[nodiscard]] bool hasTimestamp() const override
-	{
-		return false;
-	}
-
 	void emitSample(int x, int y, int z)
 	{
 		trikHal::IIOSample sample;
@@ -192,10 +157,6 @@ public:
 		sample.time = trikKernel::TimeVal {0, 0};
 		Q_EMIT newData(sample);
 	}
-
-private:
-	QString mFileName;
-	bool mOpened = false;
 };
 
 /// Hardware abstraction that injects FakeIio into the sensor under test.
