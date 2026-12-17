@@ -20,6 +20,7 @@ SUBDIRS = \
 	trikCameraPhotoTests \
 	trikCommunicatorTests \
 	trikKernelTests \
+	trikMagnetometerTests \
 	trikJsRunnerTests \
 	trikNetworkTests \
 	testUtils \
@@ -33,6 +34,7 @@ SUBDIRS = \
 thirdparty.file = thirdparty/googletest.pro
 
 trikKernelTests.depends = thirdparty testUtils
+trikMagnetometerTests.depends = thirdparty testUtils
 trikJsRunnerTests.depends = thirdparty testUtils
 
 trikCommunicatorTests.depends = thirdparty testUtils

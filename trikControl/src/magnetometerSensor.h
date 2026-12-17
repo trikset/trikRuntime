@@ -42,7 +42,7 @@ namespace trikControl {
 /// Opens the device, checks that the magnetometer X/Y/Z channels are present,
 /// reads decoded samples and stores both raw and (optionally) hard/soft-iron
 /// corrected values.
-class MagnetometerSensor : public MagnetometerSensorInterface
+class TRIKCONTROL_EXPORT MagnetometerSensor : public MagnetometerSensorInterface
 {
 	Q_OBJECT
 
@@ -53,8 +53,9 @@ public:
 	/// @param configurer - configurer with the board configuration.
 	/// @param hardwareAbstraction - hardware abstraction used to create the
 	/// IIO file implementation.
+	/// @param parent - optional QObject parent.
 	MagnetometerSensor(const QString &port, const trikKernel::Configurer &configurer,
-		const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
+		const trikHal::HardwareAbstractionInterface &hardwareAbstraction, QObject *parent = nullptr);
 
 	~MagnetometerSensor() override;
 
@@ -87,9 +88,6 @@ private:
 	/// Stores a calibration sample unless it is too close to the last one.
 	/// Caller must hold mCalibrationLock. Returns true if the sample was stored.
 	bool storeCalibrationSample(const QVector<int> &raw);
-
-	/// Marks the direction octant of a stored sample. Caller must hold mCalibrationLock.
-	void updateCoverage(const QVector<int> &raw);
 
 	/// Internal implementation of the calibration run.
 	void calibrateInternal();
@@ -131,9 +129,6 @@ private:
 
 	std::array<CalibrationSample, kMaxCalibrationSamples> mCalibrationSamples {};
 	int mCollectedSamples = 0;
-
-	/// Bitmask of direction octants seen during the current calibration run.
-	quint8 mCoveredOctants = 0;
 
 	bool mCalibrating = false;
 	QTimer mCalibrationTimer;

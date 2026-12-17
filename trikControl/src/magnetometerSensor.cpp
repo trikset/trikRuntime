@@ -27,12 +27,13 @@
 using namespace trikControl;
 
 MagnetometerSensor::MagnetometerSensor(const QString &port, const trikKernel::Configurer &configurer,
-	const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction, QObject *parent)
 	: mState(QStringLiteral("magnetometer"))
 {
+	setParent(parent);
 	qRegisterMetaType<trikKernel::TimeVal>("trikKernel::TimeVal");
 
-	const auto deviceFile = configurer.attributeByPort(port, "deviceFile");
+	const auto deviceFile = configurer.attributeByPort(port, QStringLiteral("deviceFile"));
 
 	mIioFile.reset(hardwareAbstraction.createIIOFile(deviceFile));
 	if (!mIioFile->open()) {
@@ -95,7 +96,6 @@ void MagnetometerSensor::calibrate(int msec)
 	{
 		QMutexLocker locker(&mCalibrationLock);
 		mCollectedSamples = 0;
-		mCoveredOctants = 0;
 		mCalibrating = true;
 	}
 
@@ -141,8 +141,9 @@ void MagnetometerSensor::calibrate(int msec)
 ///
 /// Implementation:
 ///  * the whole calibrate() window is collected (up to kMaxCalibrationSamples,
-///    dropping samples closer than kCalibrationMinDelta LSB), and the direction
-///    octants that were seen are counted to detect poor sphere coverage;
+///    dropping samples closer than kCalibrationMinDelta LSB), and after fitting
+///    the direction octants around the fitted centre are counted to detect poor
+///    sphere coverage;
 ///  * fitEllipsoid() (ellipsoidFit.h, Eigen) solves, in coordinates normalized
 ///    by the mean radius, the linear least-squares problem
 ///      a x^2 + b y^2 + c z^2 + 2h xy + 2g xz + 2f yz + p x + q y + r z = 1
@@ -162,7 +163,6 @@ void MagnetometerSensor::calibrate(int msec)
 ///    applyCalibration() returns A * (raw - b) for every later sample.
 void MagnetometerSensor::calibrateInternal()
 {
-	int coveredOctants = 0;
 	std::vector<Eigen::Vector3d> points;
 	{
 		QMutexLocker locker(&mCalibrationLock);
@@ -171,12 +171,6 @@ void MagnetometerSensor::calibrateInternal()
 			const auto &sample = mCalibrationSamples[i];
 			points.emplace_back(static_cast<double>(sample.x), static_cast<double>(sample.y),
 				static_cast<double>(sample.z));
-		}
-
-		for (int octant = 0; octant < kCoverageOctants; ++octant) {
-			if (mCoveredOctants & (1u << octant)) {
-				++coveredOctants;
-			}
 		}
 	}
 
@@ -189,14 +183,30 @@ void MagnetometerSensor::calibrateInternal()
 	const auto fit = fitEllipsoid(points);
 	if (!fit.valid) {
 		QLOG_WARN() << "Magnetometer: ellipsoid fit failed, keeping the sensor uncalibrated, samples:"
-			    << points.size() << "octants:" << coveredOctants;
+			    << points.size();
 		setCalibrationValues(QVector<double> {});
 		return;
 	}
 
+	quint8 coveredOctantsMask = 0;
+	for (const auto &point : points) {
+		const auto centered = point - fit.center;
+		const auto octant =
+			static_cast<unsigned>((centered.x() < 0.0 ? 1u : 0u) | (centered.y() < 0.0 ? 2u : 0u)
+					      | (centered.z() < 0.0 ? 4u : 0u));
+		coveredOctantsMask = static_cast<quint8>(coveredOctantsMask | (1u << octant));
+	}
+
+	int coveredOctants = 0;
+	for (int octant = 0; octant < kCoverageOctants; ++octant) {
+		if (coveredOctantsMask & (1u << octant)) {
+			++coveredOctants;
+		}
+	}
+
 	if (coveredOctants < kMinCoveredOctants) {
-		QLOG_WARN() << "Magnetometer: poor sphere coverage during calibration, octants:" << coveredOctants << "of"
-			    << kCoverageOctants;
+		QLOG_WARN() << "Magnetometer: poor sphere coverage during calibration, octants:" << coveredOctants
+			    << "of" << kCoverageOctants;
 	}
 
 	QVector<double> values;
@@ -235,7 +245,7 @@ bool MagnetometerSensor::isCalibrated() const
 
 bool MagnetometerSensor::validateLayout(QString *error)
 {
-	const auto channels = mIioFile->channels();
+	const auto channels = mIioFile->channels(); // clazy:exclude=missing-typeinfo
 
 	const auto find = [&channels](trikHal::IIOChanType type,
 				  trikHal::IIOAxis axis) -> const trikHal::IIOChannelInfo * {
@@ -298,16 +308,7 @@ bool MagnetometerSensor::storeCalibrationSample(const QVector<int> &raw)
 	}
 
 	mCalibrationSamples[mCollectedSamples++] = CalibrationSample {raw.at(0), raw.at(1), raw.at(2)};
-	updateCoverage(raw);
 	return true;
-}
-
-void MagnetometerSensor::updateCoverage(const QVector<int> &raw)
-{
-	const auto octant = static_cast<unsigned>((raw.at(0) < 0 ? 1u : 0u) | (raw.at(1) < 0 ? 2u : 0u)
-		| (raw.at(2) < 0 ? 4u : 0u));
-
-	mCoveredOctants = static_cast<quint8>(mCoveredOctants | (1u << octant));
 }
 
 QVector<int> MagnetometerSensor::applyCalibration(const QVector<int> &raw) const
