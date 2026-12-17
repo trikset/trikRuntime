@@ -72,6 +72,9 @@ HEADERS += \
 	$$PWD/src/algorithm/colorSensorWorker.h \
 	$$PWD/src/algorithm/frameDrawingUtils.h \
 	$$PWD/src/algorithm/cpuAlgorithmWorker.h \
+	$$PWD/src/algorithm/videoAlgorithmWorker.h \
+	$$PWD/src/algorithm/npuAlgorithmWorker.h \
+	$$PWD/src/algorithm/npuExecutor.h \
 	$$PWD/src/algorithm/lineSensorWorker.h \
 	$$PWD/src/algorithm/objectDetector.h \
 	$$PWD/src/algorithm/objectSensorWorker.h \
@@ -165,6 +168,9 @@ SOURCES += \
 	$$PWD/src/objectSensor.cpp \
 	$$PWD/src/algorithm/colorSensorWorker.cpp \
 	$$PWD/src/algorithm/cpuAlgorithmWorker.cpp \
+	$$PWD/src/algorithm/videoAlgorithmWorker.cpp \
+	$$PWD/src/algorithm/npuAlgorithmWorker.cpp \
+	$$PWD/src/algorithm/npuExecutor.cpp \
 	$$PWD/src/algorithm/lineSensorWorker.cpp \
 	$$PWD/src/algorithm/objectDetector.cpp \
 	$$PWD/src/algorithm/objectSensorWorker.cpp \

@@ -53,7 +53,7 @@ public:
 	/// The returned shared_ptr owns a lease: when the last reference is dropped,
 	/// the pool goes back to the idle cache (or is destroyed when the cache is
 	/// over budget). Returns nullptr when the heap cannot allocate.
-	std::shared_ptr<FramePool> acquire(const FrameFormat &format, int count);
+	std::shared_ptr<FramePool> acquire(FrameFormat format, int count);
 
 private:
 	void recycle(const std::shared_ptr<DmaFramePool> &pool);

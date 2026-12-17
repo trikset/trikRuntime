@@ -35,18 +35,25 @@ struct FrameFormat {
 	uint32_t stride = 0;
 	PixelFormat format = PixelFormat::Unknown;
 
-	size_t byteSize() const
+	/// True when width, height and stride are non-zero and the pixel format is
+	/// known.
+	[[nodiscard]] bool isValid() const
+	{
+		return width != 0 && height != 0 && stride != 0 && format != PixelFormat::Unknown;
+	}
+
+	[[nodiscard]] size_t byteSize() const
 	{
 		return static_cast<size_t>(stride) * height;
 	}
 
-	bool operator==(const FrameFormat &other) const
+	[[nodiscard]] bool operator==(FrameFormat other) const
 	{
 		return width == other.width && height == other.height && stride == other.stride
 		       && format == other.format;
 	}
 
-	bool operator!=(const FrameFormat &other) const
+	[[nodiscard]] bool operator!=(FrameFormat other) const
 	{
 		return !(*this == other);
 	}
