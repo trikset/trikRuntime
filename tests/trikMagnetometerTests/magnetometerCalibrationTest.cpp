@@ -25,17 +25,16 @@
 #include <QtCore/QCoreApplication>
 #include <QtCore/QElapsedTimer>
 #include <QtCore/QEventLoop>
-#include <QtCore/QVector>
 #include <QtCore/qmath.h>
 
-#include <trikHal/iioFileInterface.h>
 #include <trikKernel/configurer.h>
-#include <trikKernel/timeVal.h>
 
 #include "ellipsoidFit.h"
 #include "magnetometerSensor.h"
-#include "stubHardwareAbstraction.h"
-#include "stubIIOFile.h"
+#include "stubs/fakeHardwareAbstraction.h"
+#include "stubs/fakeIio.h"
+
+using tests::FakeHardwareAbstraction;
 
 namespace {
 
@@ -100,85 +99,6 @@ CorrectedCloudStats correctedCloudStats(const trikControl::EllipsoidFit &fit,
 	const double variance = std::max(0.0, sumSquares / count - mean * mean);
 	return CorrectedCloudStats {mean, std::sqrt(variance) / mean};
 }
-
-/// Minimal IIO character device that exposes a 3-axis magnetometer and lets
-/// the test emit synthetic samples.
-class FakeIio : public trikHal::stub::StubIIOFile // clazy:exclude=ctor-missing-parent-argument,missing-qobject-macro
-{
-public:
-	using StubIIOFile::StubIIOFile;
-
-	[[nodiscard]] QVector<trikHal::IIOChannelInfo> channels() const override
-	{
-		auto format = trikHal::IIOChannelFormat {};
-		format.storageBits = 16;
-		format.bigEndian = false;
-		format.isSigned = true;
-		format.shift = 0;
-
-		QVector<trikHal::IIOChannelInfo> result; // clazy:exclude=missing-typeinfo
-		const auto add = [&result, &format](trikHal::IIOAxis axis, int index) {
-			auto info = trikHal::IIOChannelInfo {};
-			info.id.type = trikHal::IIOChanType::Magn;
-			info.id.axis = axis;
-			info.index = index;
-			info.format = format;
-			result.append(info);
-		};
-
-		add(trikHal::IIOAxis::X, 0);
-		add(trikHal::IIOAxis::Y, 1);
-		add(trikHal::IIOAxis::Z, 2);
-		return result;
-	}
-
-	[[nodiscard]] int channelValueIndex(trikHal::IIOChanType type, trikHal::IIOAxis axis) const override
-	{
-		if (type != trikHal::IIOChanType::Magn) {
-			return -1;
-		}
-
-		switch (axis) {
-		case trikHal::IIOAxis::X:
-			return 0;
-		case trikHal::IIOAxis::Y:
-			return 1;
-		case trikHal::IIOAxis::Z:
-			return 2;
-		default:
-			return -1;
-		}
-	}
-
-	void emitSample(int x, int y, int z)
-	{
-		trikHal::IIOSample sample;
-		sample.values = QVector<int> {x, y, z};
-		sample.time = trikKernel::TimeVal {0, 0};
-		Q_EMIT newData(sample);
-	}
-};
-
-/// Hardware abstraction that injects FakeIio into the sensor under test.
-class FakeHardwareAbstraction : public trikHal::stub::StubHardwareAbstraction
-{
-public:
-	trikHal::IIOFileInterface *createIIOFile(const QString &fileName) const override
-	{
-		auto *file = new FakeIio(fileName);
-		mIio = file;
-		return file;
-	}
-
-	/// Returns the last created IIO device; ownership stays with the sensor.
-	[[nodiscard]] FakeIio *iio() const
-	{
-		return mIio;
-	}
-
-private:
-	mutable FakeIio *mIio = nullptr;
-};
 
 }
 

@@ -18,11 +18,10 @@
 
 #include <QtCore/QScopedPointer>
 
-namespace trikHal {
-namespace stub {
+namespace trikHal::stub {
 
 /// Hardware abstraction for use without real robot.
-class StubHardwareAbstraction : public HardwareAbstractionInterface
+class TRIKHAL_EXPORT StubHardwareAbstraction : public HardwareAbstractionInterface
 {
 public:
 	StubHardwareAbstraction();
@@ -34,17 +33,17 @@ public:
 	UsbDeviceInterface *createUsbDevice() override;
 	SystemConsoleInterface &systemConsole() override;
 
-	EventFileInterface *createEventFile(const QString &fileName) const override;
-	FifoInterface *createFifo(const QString &fileName) const override;
-	IIOFileInterface *createIIOFile(const QString &fileName) const override;
-	InputDeviceFileInterface *createInputDeviceFile(const QString &fileName) const override;
-	OutputDeviceFileInterface *createOutputDeviceFile(const QString &fileName) const override;
+	[[nodiscard]] EventFileInterface *createEventFile(const QString &fileName) const override;
+	[[nodiscard]] FifoInterface *createFifo(const QString &fileName) const override;
+	[[nodiscard]] IIOFileInterface *createIIOFile(const QString &fileName) const override;
+	[[nodiscard]] InputDeviceFileInterface *createInputDeviceFile(const QString &fileName) const override;
+	[[nodiscard]] OutputDeviceFileInterface *createOutputDeviceFile(const QString &fileName) const override;
 	// NOLINTNEXTLINE(google-default-arguments)
-	VideoDeviceFileInterface *createVideoDeviceFile(const QString &devicePath, uint32_t width, uint32_t height,
-		uint32_t fourcc, bool isWebcam = false) const override;
-	FbOutputInterface *createFbOutput() const override;
-	RgaInterface *createRga() const override;
-	DmaHeapInterface *createDmaHeap() const override;
+	[[nodiscard]] VideoDeviceFileInterface *createVideoDeviceFile(const QString &devicePath, uint32_t width,
+		uint32_t height, uint32_t fourcc, bool isWebcam = false) const override;
+	[[nodiscard]] FbOutputInterface *createFbOutput() const override;
+	[[nodiscard]] RgaInterface *createRga() const override;
+	[[nodiscard]] DmaHeapInterface *createDmaHeap() const override;
 	FrameBufferPtr acquireFrameBuffer(const FrameFormat &format, int count) override;
 
 private:
@@ -52,5 +51,4 @@ private:
 	QScopedPointer<SystemConsoleInterface> mSystemConsole;
 };
 
-}
 }

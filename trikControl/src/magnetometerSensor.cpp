@@ -27,9 +27,10 @@
 using namespace trikControl;
 
 MagnetometerSensor::MagnetometerSensor(const QString &port, const trikKernel::Configurer &configurer,
-	const trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+	const trikHal::HardwareAbstractionInterface &hardwareAbstraction, QObject *parent)
 	: mState(QStringLiteral("magnetometer"))
 {
+	setParent(parent);
 	qRegisterMetaType<trikKernel::TimeVal>("trikKernel::TimeVal");
 
 	const auto deviceFile = configurer.attributeByPort(port, QStringLiteral("deviceFile"));

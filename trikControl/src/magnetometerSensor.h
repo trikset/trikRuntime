@@ -42,7 +42,7 @@ namespace trikControl {
 /// Opens the device, checks that the magnetometer X/Y/Z channels are present,
 /// reads decoded samples and stores both raw and (optionally) hard/soft-iron
 /// corrected values.
-class MagnetometerSensor : public MagnetometerSensorInterface // clazy:exclude=ctor-missing-parent-argument
+class TRIKCONTROL_EXPORT MagnetometerSensor : public MagnetometerSensorInterface
 {
 	Q_OBJECT
 
@@ -53,8 +53,9 @@ public:
 	/// @param configurer - configurer with the board configuration.
 	/// @param hardwareAbstraction - hardware abstraction used to create the
 	/// IIO file implementation.
+	/// @param parent - optional QObject parent.
 	MagnetometerSensor(const QString &port, const trikKernel::Configurer &configurer,
-		const trikHal::HardwareAbstractionInterface &hardwareAbstraction);
+		const trikHal::HardwareAbstractionInterface &hardwareAbstraction, QObject *parent = nullptr);
 
 	~MagnetometerSensor() override;
 

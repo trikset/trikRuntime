@@ -22,8 +22,14 @@ INCLUDEPATH += \
 
 QMAKE_CXXFLAGS += -isystem $$PWD/../../thirdparty/eigen
 
+HEADERS += \
+	$$PWD/stubs/fakeHardwareAbstraction.h \
+	$$PWD/stubs/fakeIio.h \
+
 SOURCES += \
 	$$PWD/magnetometerCalibrationTest.cpp \
+	$$PWD/stubs/fakeHardwareAbstraction.cpp \
+	$$PWD/stubs/fakeIio.cpp \
 
 implementationIncludes(trikKernel trikControl trikHal tests/testUtils)
 links(trikKernel trikControl trikHal testUtils)
