@@ -40,7 +40,8 @@ PUBLIC_HEADERS += \
 	$$PWD/include/trikHal/framePool.h \
 	$$PWD/include/trikHal/dmaFramePool.h \
 	$$PWD/include/trikHal/framePoolAllocator.h \
-	$$PWD/include/trikHal/rgaInterface.h
+	$$PWD/include/trikHal/rgaInterface.h \
+	$$PWD/include/trikHal/rknnSessionInterface.h
 
 !win32:!macx {
 	packagesExist(librga) {
@@ -136,6 +137,27 @@ SOURCES += \
 	SOURCES += $$PWD/src/trik/hardwareAbstractionFactory.cpp
 } else {
 	SOURCES += $$PWD/src/stub/hardwareAbstractionFactory.cpp
+}
+
+# Common internal headers live under src/ and are included by name.
+INCLUDEPATH += $$PWD/src
+
+# The RKNN backend, session logic and stub backend are portable Qt code used
+# by the HAL stub on every platform. Only non-stub Linux target builds enable
+# the real runtime backend: rknn_api.h is needed at build time, while
+# librknnrt.so is loaded with QLibrary at run time and is never linked.
+HEADERS += \
+	$$PWD/src/stub/stubRknnBackend.h \
+	$$PWD/src/trik/rknnBackend.h \
+	$$PWD/src/trik/trikRknnSession.h
+
+SOURCES += \
+	$$PWD/src/stub/stubRknnBackend.cpp \
+	$$PWD/src/trik/rknnBackendLibrary.cpp \
+	$$PWD/src/trik/trikRknnSession.cpp
+
+!win32:!macx:!trik_not_brick {
+	DEFINES += TRIK_HAS_RKNN
 }
 
 !trik_not_brick:trik_periphery_nrf {

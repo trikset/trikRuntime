@@ -44,6 +44,7 @@ public:
 	[[nodiscard]] FbOutputInterface *createFbOutput() const override;
 	[[nodiscard]] RgaInterface *createRga() const override;
 	[[nodiscard]] DmaHeapInterface *createDmaHeap() const override;
+	[[nodiscard]] RknnSessionInterface *createRknnSession() const override;
 	FrameBufferPtr acquireFrameBuffer(const FrameFormat &format, int count) override;
 
 private:
@@ -51,4 +52,4 @@ private:
 	QScopedPointer<SystemConsoleInterface> mSystemConsole;
 };
 
-}
+} // namespace trikHal::stub

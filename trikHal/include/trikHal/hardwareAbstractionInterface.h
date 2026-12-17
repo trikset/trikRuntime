@@ -28,6 +28,7 @@
 #include "frameBuffer.h"
 #include "fbOutputInterface.h"
 #include "rgaInterface.h"
+#include "rknnSessionInterface.h"
 
 #include <trikHal/trikHalDeclSpec.h>
 #include <QtCore/QDir>
@@ -63,34 +64,39 @@ public:
 	/// Creates new event file, passes ownership to a caller.
 	/// @param fileName - file name (with path, relative or absolute) of an event file.
 	/// @param thread - background thread where all socket events will be processed.
-	virtual EventFileInterface *createEventFile(const QString &fileName) const = 0;
+	[[nodiscard]] virtual EventFileInterface *createEventFile(const QString &fileName) const = 0;
 
 	/// Creates new FIFO, passes ownership to a caller.
 	/// @param fileName - file name (with path, relative or absolute) of a FIFO file.
-	virtual FifoInterface *createFifo(const QString &fileName) const = 0;
+	[[nodiscard]] virtual FifoInterface *createFifo(const QString &fileName) const = 0;
 
 	/// Creates new generic IIO file, passes ownership to a caller.
 	/// @param fileName - file name (with path, relative or absolute) of the IIO character device.
-	virtual IIOFileInterface *createIIOFile(const QString &fileName) const = 0;
+	[[nodiscard]] virtual IIOFileInterface *createIIOFile(const QString &fileName) const = 0;
 
 	/// Creates new input device file, passes ownership to a caller.
 	/// @param fileName - file name (with path, relative or absolute) of a device file.
-	virtual InputDeviceFileInterface *createInputDeviceFile(const QString &fileName) const = 0;
+	[[nodiscard]] virtual InputDeviceFileInterface *createInputDeviceFile(const QString &fileName) const = 0;
 
 	/// Creates new output device file, passes ownership to a caller.
 	/// @param fileName - file name (with path, relative or absolute) of a device file.
-	virtual OutputDeviceFileInterface *createOutputDeviceFile(const QString &fileName) const = 0;
+	[[nodiscard]] virtual OutputDeviceFileInterface *createOutputDeviceFile(const QString &fileName) const = 0;
 
-	virtual VideoDeviceFileInterface *createVideoDeviceFile( // NOLINT(google-default-arguments)
+	[[nodiscard]] virtual VideoDeviceFileInterface *createVideoDeviceFile( // NOLINT(google-default-arguments)
 		const QString &devicePath, uint32_t width, uint32_t height, uint32_t fourcc,
 		bool isWebcam = false) const = 0;
 
 	/// Creates the RGA (2D accelerator) wrapper. Ownership passes to the caller.
-	virtual FbOutputInterface *createFbOutput() const = 0;
-	virtual RgaInterface *createRga() const = 0;
+	[[nodiscard]] virtual FbOutputInterface *createFbOutput() const = 0;
+	[[nodiscard]] virtual RgaInterface *createRga() const = 0;
 
 	/// Creates the DMA heap used for RGA-compatible buffers. Ownership passes to the caller.
-	virtual DmaHeapInterface *createDmaHeap() const = 0;
+	[[nodiscard]] virtual DmaHeapInterface *createDmaHeap() const = 0;
+
+	/// Creates an NPU inference session (RKNN). Ownership passes to the caller.
+	/// Returns nullptr when the real RKNN runtime cannot be loaded at run time;
+	/// the desktop stub returns a session whose load() reports NPU unavailable.
+	[[nodiscard]] virtual RknnSessionInterface *createRknnSession() const = 0;
 
 	/// Acquires a writable dma-buf frame from the hidden frame pool.
 	///

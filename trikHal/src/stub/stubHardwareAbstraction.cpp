@@ -27,7 +27,11 @@
 #include "stubRga.h"
 #include "stubFbOutput.h"
 #include "stubDmaHeap.h"
+#include "stubRknnBackend.h"
+#include "trik/trikRknnSession.h"
 #include "QsLog.h"
+
+#include <memory>
 
 using namespace trikHal;
 using namespace trikHal::stub;
@@ -118,6 +122,11 @@ RgaInterface *StubHardwareAbstraction::createRga() const
 DmaHeapInterface *StubHardwareAbstraction::createDmaHeap() const
 {
 	return new stub::StubDmaHeap();
+}
+
+RknnSessionInterface *StubHardwareAbstraction::createRknnSession() const
+{
+	return new trik::TrikRknnSession(std::make_shared<StubRknnBackend>());
 }
 
 FrameBufferPtr StubHardwareAbstraction::acquireFrameBuffer(const FrameFormat &format, int count)
