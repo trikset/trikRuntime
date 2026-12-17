@@ -56,8 +56,20 @@ Eigen::Matrix3d softIronDistortion()
 	return softIron;
 }
 
-/// Builds a deterministic Fibonacci-sphere cloud of raw magnetometer readings:
-/// raw = softIron * (field * unitDirection) + bias.
+/// Maps a unit field direction to a raw magnetometer reading.
+Eigen::Vector3d rawSample(const Eigen::Vector3d &direction, const Eigen::Matrix3d &softIron,
+	const Eigen::Vector3d &bias)
+{
+	return softIron * (kFieldStrength * direction) + bias;
+}
+
+/// Rounds a raw reading to integer IIO LSB.
+int quantizeToLsb(double value)
+{
+	return static_cast<int>(std::lround(value));
+}
+
+/// Builds a deterministic Fibonacci-sphere cloud of raw magnetometer readings.
 std::vector<Eigen::Vector3d> syntheticCloud(const Eigen::Vector3d &bias, const Eigen::Matrix3d &softIron,
 	int count = kSampleCount)
 {
@@ -70,26 +82,25 @@ std::vector<Eigen::Vector3d> syntheticCloud(const Eigen::Vector3d &bias, const E
 		const double phi = M_PI * kGoldenAngleFactor * static_cast<double>(i);
 		const Eigen::Vector3d direction(r * std::cos(phi), r * std::sin(phi), z);
 
-		points.emplace_back(softIron * (kFieldStrength * direction) + bias);
+		points.emplace_back(rawSample(direction, softIron, bias));
 	}
 
 	return points;
 }
 
 /// Mean radius and relative spread of corrected cloud samples.
-struct CorrectedCloudStats {
+struct CloudStats {
 	double meanRadius = 0.0;
 	double relativeStdDev = 0.0;
 };
 
-/// Computes corrected radii for @param points after applying @param fit.
-CorrectedCloudStats correctedCloudStats(const trikControl::EllipsoidFit &fit,
-	const std::vector<Eigen::Vector3d> &points)
+/// Computes radial statistics of @param points relative to the origin.
+CloudStats radiusStats(const std::vector<Eigen::Vector3d> &points)
 {
 	double sum = 0.0;
 	double sumSquares = 0.0;
 	for (const auto &point : points) {
-		const double radius = (fit.transform * (point - fit.center)).norm();
+		const double radius = point.norm();
 		sum += radius;
 		sumSquares += radius * radius;
 	}
@@ -97,7 +108,19 @@ CorrectedCloudStats correctedCloudStats(const trikControl::EllipsoidFit &fit,
 	const auto count = static_cast<double>(points.size());
 	const double mean = sum / count;
 	const double variance = std::max(0.0, sumSquares / count - mean * mean);
-	return CorrectedCloudStats {mean, std::sqrt(variance) / mean};
+	return CloudStats {mean, std::sqrt(variance) / mean};
+}
+
+/// Applies @param fit to @param points and returns their radial statistics.
+CloudStats correctedCloudStats(const trikControl::EllipsoidFit &fit, const std::vector<Eigen::Vector3d> &points)
+{
+	std::vector<Eigen::Vector3d> corrected;
+	corrected.reserve(points.size());
+	for (const auto &point : points) {
+		corrected.emplace_back(fit.transform * (point - fit.center));
+	}
+
+	return radiusStats(corrected);
 }
 
 }
@@ -168,12 +191,12 @@ TEST(MagnetometerCalibration, NoisyQuantizedCloudWithUnevenCoverageCalibrates)
 		Eigen::Vector3d direction(normal(rng), normal(rng), normal(rng));
 		direction.normalize();
 
-		Eigen::Vector3d raw = softIron * (kFieldStrength * direction) + bias;
+		Eigen::Vector3d raw = rawSample(direction, softIron, bias);
 		raw += kNoiseSigma * Eigen::Vector3d(normal(rng), normal(rng), normal(rng));
 
 		// Real IIO samples are rounded to integer 16-bit channel values.
-		const auto quantize = [](double value) { return static_cast<double>(std::lround(value)); };
-		raw = Eigen::Vector3d(quantize(raw.x()), quantize(raw.y()), quantize(raw.z()));
+		raw = Eigen::Vector3d(static_cast<double>(quantizeToLsb(raw.x())),
+			static_cast<double>(quantizeToLsb(raw.y())), static_cast<double>(quantizeToLsb(raw.z())));
 		points.push_back(raw);
 		directions.push_back(direction);
 	}
@@ -237,8 +260,7 @@ TEST(MagnetometerCalibration, SensorCalibratesSyntheticCloud)
 
 	sensor.calibrate(50);
 	for (const auto &point : points) {
-		iio->emitSample(static_cast<int>(std::lround(point.x())), static_cast<int>(std::lround(point.y())),
-			static_cast<int>(std::lround(point.z())));
+		iio->emitSample(quantizeToLsb(point.x()), quantizeToLsb(point.y()), quantizeToLsb(point.z()));
 	}
 
 	QElapsedTimer wait;
@@ -252,23 +274,19 @@ TEST(MagnetometerCalibration, SensorCalibratesSyntheticCloud)
 	ASSERT_EQ(values.size(), 12);
 	EXPECT_LT((Eigen::Vector3d(values.at(0), values.at(1), values.at(2)) - bias).norm(), 1.0);
 
-	double sum = 0.0;
-	double sumSquares = 0.0;
+	std::vector<Eigen::Vector3d> correctedPoints;
 	const int calibratedCount = 120;
+	correctedPoints.reserve(calibratedCount);
 	for (int i = 0; i < calibratedCount; ++i) {
 		const auto &point = points.at(static_cast<std::size_t>(i));
-		const int rawX = static_cast<int>(std::lround(point.x()));
-		const int rawY = static_cast<int>(std::lround(point.y()));
-		const int rawZ = static_cast<int>(std::lround(point.z()));
+		const int rawX = quantizeToLsb(point.x());
+		const int rawY = quantizeToLsb(point.y());
+		const int rawZ = quantizeToLsb(point.z());
 		iio->emitSample(rawX, rawY, rawZ);
 
 		const auto corrected = sensor.read();
 		ASSERT_EQ(corrected.size(), 3);
-		const double radius = std::sqrt(
-			static_cast<double>(corrected.at(0) * corrected.at(0) + corrected.at(1) * corrected.at(1)
-					    + corrected.at(2) * corrected.at(2)));
-		sum += radius;
-		sumSquares += radius * radius;
+		correctedPoints.emplace_back(corrected.at(0), corrected.at(1), corrected.at(2));
 
 		const auto raw = sensor.readRawData();
 		ASSERT_EQ(raw.size(), 3);
@@ -277,8 +295,7 @@ TEST(MagnetometerCalibration, SensorCalibratesSyntheticCloud)
 		EXPECT_EQ(raw.at(2), rawZ);
 	}
 
-	const double mean = sum / calibratedCount;
-	const double variance = std::max(0.0, sumSquares / calibratedCount - mean * mean);
-	EXPECT_GT(mean, 0.0);
-	EXPECT_LT(std::sqrt(variance) / mean, 0.01);
+	const auto stats = radiusStats(correctedPoints);
+	EXPECT_GT(stats.meanRadius, 0.0);
+	EXPECT_LT(stats.relativeStdDev, 0.01);
 }
