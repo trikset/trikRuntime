@@ -14,6 +14,11 @@
 
 import types
 
+import sys
+import time
+import random
+import math
+
 script = _trik_script_cpp
 brick = _trik_brick_cpp
 mailbox = _trik_mailbox_cpp
