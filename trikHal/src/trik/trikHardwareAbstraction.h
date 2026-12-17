@@ -39,17 +39,18 @@ public:
 	UsbDeviceInterface *createUsbDevice() override;
 	SystemConsoleInterface &systemConsole() override;
 
-	EventFileInterface *createEventFile(const QString &fileName) const override;
-	FifoInterface *createFifo(const QString &fileName) const override;
-	IIOFileInterface *createIIOFile(const QString &fileName) const override;
-	InputDeviceFileInterface *createInputDeviceFile(const QString &fileName) const override;
-	OutputDeviceFileInterface *createOutputDeviceFile(const QString &fileName) const override;
-	VideoDeviceFileInterface *createVideoDeviceFile( // NOLINT(google-default-arguments)
+	[[nodiscard]] EventFileInterface *createEventFile(const QString &fileName) const override;
+	[[nodiscard]] FifoInterface *createFifo(const QString &fileName) const override;
+	[[nodiscard]] IIOFileInterface *createIIOFile(const QString &fileName) const override;
+	[[nodiscard]] InputDeviceFileInterface *createInputDeviceFile(const QString &fileName) const override;
+	[[nodiscard]] OutputDeviceFileInterface *createOutputDeviceFile(const QString &fileName) const override;
+	[[nodiscard]] VideoDeviceFileInterface *createVideoDeviceFile( // NOLINT(google-default-arguments)
 		const QString &devicePath, uint32_t width, uint32_t height, uint32_t fourcc,
 		bool isWebcam = false) const override;
-	FbOutputInterface *createFbOutput() const override;
-	RgaInterface *createRga() const override;
-	DmaHeapInterface *createDmaHeap() const override;
+	[[nodiscard]] FbOutputInterface *createFbOutput() const override;
+	[[nodiscard]] RgaInterface *createRga() const override;
+	[[nodiscard]] DmaHeapInterface *createDmaHeap() const override;
+	[[nodiscard]] RknnSessionInterface *createRknnSession() const override;
 	FrameBufferPtr acquireFrameBuffer(const FrameFormat &format, int count) override;
 
 private:
