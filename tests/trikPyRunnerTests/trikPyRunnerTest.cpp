@@ -244,7 +244,7 @@ TEST_F(TrikPyRunnerTest, scriptRepeat)
 		       "def inc():\n"
 		       "    global count\n"
 		       "    count += 1\n"
-		       "script.timer(50).timeout.connect(inc)\n"
+		       "script.repeat(50, inc)\n"
 		       "script.wait(300)\n"
 		       "assert count >= 2");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);

@@ -59,7 +59,7 @@ void ScriptThread::run()
 			if (!backtrace.isEmpty()) {
 				mError += "\n" + backtrace.join('\n');
 			}
-			QLOG_ERROR() << "Uncaught exception with next backtrace" << backtrace;
+			QLOG_ERROR() << "[ScriptRunner] Script error:" << message << "at line" << line;
 		}
 	} else if (mThreading.inEventDrivenMode()) {
 		QEventLoop loop;
