@@ -19,7 +19,6 @@
 
 #include "cameraManager.h"
 #include "classifierSensorInterface.h"
-#include "colorSensor.h"
 #include "colorSensorInterface.h"
 #include "deviceState.h"
 #include "lineSensorInterface.h"
@@ -36,6 +35,7 @@ class Configurer;
 namespace trikControl {
 
 class ClassifierSensor;
+class ColorSensor;
 class LineSensor;
 class ObjectSensor;
 class VideoPreviewSink;
