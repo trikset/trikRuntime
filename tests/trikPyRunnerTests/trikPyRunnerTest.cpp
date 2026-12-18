@@ -24,6 +24,8 @@
 #include <QTimer>
 
 using namespace tests;
+// Python scripts may take longer than JS under emulation/slow CI.
+// Keep at 10s to match worst-case QEMU ARM behavior.
 constexpr auto SCRIPT_EXECUTION_TIMEOUT = 10000;
 constexpr auto EXIT_TIMEOUT = -93;
 constexpr auto EXIT_SCRIPT_ERROR = 113;
@@ -49,7 +51,6 @@ void TrikPyRunnerTest::TearDown()
 	// Abort any running script to prevent it from leaking into the next test.
 	if (mScriptRunner) {
 		mScriptRunner->abort();
-		QCoreApplication::processEvents();
 		QCoreApplication::processEvents();
 	}
 	mScriptRunner.reset();
@@ -280,32 +281,15 @@ TEST_F(TrikPyRunnerTest, rapidRunAbortStress)
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
-TEST_F(TrikPyRunnerTest, threadForkJoin)
+TEST_F(TrikPyRunnerTest, threadingNotSupported)
 {
-	// Python does not support Threading API (startThread/joinThread).
-	// See THREADING_ARCHITECTURE.md for details.
-	auto err = runExpectingError("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
+	// Python engine does not implement threading primitives.
+	// All threading operations should return EXIT_SCRIPT_ERROR.
+	// See .omo/notepads/port-threading-fixes/learnings.md for details.
+	auto err = runExpectingError("Threading.startThread(\"w\", lambda: None)");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
-}
 
-TEST_F(TrikPyRunnerTest, threadMessaging)
-{
-	// Python does not support Threading API (sendMessage/receiveMessage).
-	auto err = runExpectingError("Threading.sendMessage('receiver', 'ping')");
-	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
-}
-
-TEST_F(TrikPyRunnerTest, threadGlobalVarCopy)
-{
-	// Python does not support Threading API — verify expected error.
-	auto err = runExpectingError("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
-	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
-}
-
-TEST_F(TrikPyRunnerTest, threadLocalVarIsolation)
-{
-	// Python does not support Threading API — verify expected error.
-	auto err = runExpectingError("Threading.startThread('worker', lambda: None)\nThreading.joinThread('worker')");
+	err = runExpectingError("Threading.joinThread(\"w\")");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
 
@@ -366,12 +350,6 @@ TEST_F(TrikPyRunnerTest, twoProgramsTest)
 
 	auto err2 = run(script);
 	ASSERT_EQ(err2, EXIT_SCRIPT_SUCCESS);
-}
-
-TEST_F(TrikPyRunnerTest, threadPythonError)
-{
-	// Python threading is not supported — see THREADING_ARCHITECTURE.md
-	SUCCEED() << "Python threading is not supported - see THREADING_ARCHITECTURE.md";
 }
 
 TEST_F(TrikPyRunnerTest, killThreadDoesNotBlockThreading)

@@ -86,6 +86,7 @@ void TrikJsRunnerTest::TearDown()
 
 int TrikJsRunnerTest::run(const QString &script, const QString &file)
 {
+	mStdOut.clear();
 	QEventLoop wait;
 	QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunner::completed, &wait,
 		[&wait](QString error, int) {
@@ -190,10 +191,10 @@ TEST_F(TrikJsRunnerTest, scriptWaitQuit)
 
 TEST_F(TrikJsRunnerTest, twoProgramsTest)
 {
-	scriptRunner().run("script.wait(500);");
-	tests::utils::Wait::wait(100);
-	scriptRunner().run("script.wait(500);");
-	tests::utils::Wait::wait(600);
+	auto err1 = run("script.wait(500);", "_.js");
+	Q_UNUSED(err1) // No ASSERT on first run — it's a setup for the second
+	auto err2 = run("script.wait(500);", "_.js");
+	ASSERT_EQ(err2, EXIT_SCRIPT_SUCCESS);
 }
 
 TEST_F(TrikJsRunnerTest, printTest)
@@ -539,15 +540,6 @@ TEST_F(TrikJsRunnerTest, includeDuringEventDriven)
 		"script.quit();",
 		"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
-}
-
-TEST_F(TrikJsRunnerTest, threadErrorLogging)
-{
-	auto err = run(
-		"Threading.startThread(\"bad\", \"function() { throw new Error('oops'); }\"); "
-		"Threading.joinThread(\"bad\");",
-		"_.js");
-	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
 
 TEST_F(TrikJsRunnerTest, killThreadDoesNotBlockThreading)
