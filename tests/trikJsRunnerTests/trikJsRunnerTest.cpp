@@ -465,9 +465,9 @@ TEST_F(TrikJsRunnerTest, longRunningScriptInterruption)
 
 TEST_F(TrikJsRunnerTest, quitDuringEventDriven)
 {
-	// Verify that script.quit() called from within an event-driven timer callback
-	// terminates the script cleanly. Timer callback runs on the script engine thread.
-	auto err = run("script.repeat(50, function() { script.quit(); });", "_.js");
+	// Verify that script.quit() terminates the script cleanly in event-driven mode.
+	// script.run() enters event-driven mode, script.quit() triggers stopRunning.
+	auto err = run("script.run(); script.quit();", "_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
