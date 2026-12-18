@@ -318,3 +318,11 @@ TEST_F(TrikPyRunnerTest, directCommandDuringEventDriven)
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 	ASSERT_TRUE(mStdOut.contains("direct"));
 }
+
+TEST_F(TrikPyRunnerTest, quitDuringEventDriven)
+{
+	// Verify that script.quit() called from within an event-driven timer callback
+	// dispatches correctly across threads.
+	auto err = run("script.repeat(50, lambda: script.quit())");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}

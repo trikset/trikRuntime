@@ -388,10 +388,14 @@ TEST_F(TrikJsRunnerTest, directCommandDuringEventDriven)
 	QEventLoop started;
 	QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::startedScript, &started,
 		[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
-	scriptRunner().run("script.repeat(100, function() { });", "_.js");
+	// script.wait() keeps the event-driven loop alive until a direct command calls script.quit().
+	// This avoids a fixed Wait::wait() that may be too short on slow CI (QEMU).
+	scriptRunner().run(
+		"script.repeat(100, function() { }); "
+		"script.wait(30000);",
+		"_.js");
 	started.exec();
-	// Ensure the event-driven script is fully initialized before sending direct command.
-	tests::utils::Wait::wait(50);
+	// No fixed wait needed -- script.wait() guarantees the timer is registered.
 	auto err = runDirectCommandAndWaitForQuit("print('direct'); script.quit();");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 	ASSERT_TRUE(mStdOut.contains("direct"));
@@ -457,6 +461,51 @@ TEST_F(TrikJsRunnerTest, longRunningScriptInterruption)
 		"_.js");
 	ASSERT_NE(err, EXIT_TIMEOUT);
 	EXPECT_TRUE(mLogCapture.contains("[ScriptRunner] Script started"));
+}
+
+TEST_F(TrikJsRunnerTest, quitDuringEventDriven)
+{
+	// Verify that script.quit() called from within an event-driven timer callback
+	// dispatches correctly across threads.
+	auto err = run("script.repeat(50, function() { script.quit(); });", "_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, threadResetDuringExecution)
+{
+	// Verify that abort/reset during thread execution does not hang or crash.
+	// Exercises re-entrant waitForAll and reset re-queue from ScriptThread.
+	// Use started-signal to ensure thread is executing before aborting.
+	for (int i = 0; i < 3; ++i) {
+		QEventLoop started;
+		QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::startedScript, &started,
+			[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
+		scriptRunner().run(
+			"Threading.startThread(\"worker\", \"function() { "
+			"    var x = 0; "
+			"    for (var i = 0; i < 100000; i++) { x += i; } "
+			"}\"); "
+			"Threading.joinThread(\"worker\");",
+			"_.js");
+		started.exec();
+		tests::utils::Wait::wait(50);
+		scriptRunner().abort();
+		tests::utils::Wait::wait(100);
+	}
+	auto err = run("1", "_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, includeDuringEventDriven)
+{
+	// Verify that include() works correctly when called from within an event-driven
+	// timer callback. This exercises the cross-thread include dispatch fix.
+	auto err = run(
+		"script.repeat(50, function() { include('include-test.js'); }); "
+		"script.wait(300); "
+		"script.quit();",
+		"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
 TEST_F(TrikJsRunnerTest, threadErrorLogging)
