@@ -44,6 +44,8 @@ namespace trikGui {
 /// QQuickItem::updatePaintNode().
 class VideoOverlayTexture : public QSGDynamicTexture
 {
+	Q_OBJECT
+
 public:
 	/// Releases the GL texture if a GL context is current.
 	///
@@ -61,7 +63,7 @@ public:
 	/// This only touches CPU memory and sets the dirty flag; the GL upload is
 	/// performed by updateTexture(). Must not run concurrently with
 	/// updateTexture() on the same object.
-	void setOverlay(const trikControl::PreviewOverlay &overlay, const QSize &size);
+	void setOverlay(const trikControl::PreviewOverlay &overlay, QSize size);
 
 	/// Uploads the pending overlay image to the GL texture.
 	///
@@ -82,21 +84,21 @@ public:
 	void bind() override;
 
 	/// GL name of the texture, or 0 before the first successful upload.
-	int textureId() const override;
+	[[nodiscard]] int textureId() const override;
 
 	/// Size of the staged overlay image.
 	///
 	/// Returns 1x1 while no image has been allocated so that QSG geometry never
 	/// receives a zero size (a zero texture size makes QSGImageNode produce NaN
 	/// texture coordinates).
-	QSize textureSize() const override;
+	[[nodiscard]] QSize textureSize() const override;
 
 	/// Always true: the overlay is transparent except where paths are drawn, so
 	/// Qt must composite it over the video with alpha blending.
-	bool hasAlphaChannel() const override;
+	[[nodiscard]] bool hasAlphaChannel() const override;
 
 	/// Always false: only one mip level is uploaded.
-	bool hasMipmaps() const override;
+	[[nodiscard]] bool hasMipmaps() const override;
 
 private:
 	/// GL texture name; 0 until the first successful updateTexture().

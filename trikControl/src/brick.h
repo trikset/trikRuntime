@@ -95,7 +95,7 @@ public:
 
 	trikControl::DisplayWidgetInterface *graphicsWidget() override;
 
-	QString configVersion() const override;
+	[[nodiscard]] QString configVersion() const override;
 
 public Q_SLOTS:
 	void configure(const QString &portName, const QString &deviceName) override;
@@ -121,13 +121,13 @@ public Q_SLOTS:
 
 	LidarInterface *lidar() override;
 
-	QStringList motorPorts(MotorInterface::Type type) const override;
+	[[nodiscard]] QStringList motorPorts(MotorInterface::Type type) const override;
 
-	QStringList pwmCapturePorts() const override;
+	[[nodiscard]] QStringList pwmCapturePorts() const override;
 
-	QStringList sensorPorts(SensorInterface::Type type) const override;
+	[[nodiscard]] QStringList sensorPorts(SensorInterface::Type type) const override;
 
-	QStringList encoderPorts() const override;
+	[[nodiscard]] QStringList encoderPorts() const override;
 
 	VectorSensorInterface *accelerometer() override;
 
@@ -138,6 +138,8 @@ public Q_SLOTS:
 	ColorSensorInterface *colorSensor(const QString &port) override;
 
 	ObjectSensorInterface *objectSensor(const QString &port) override;
+
+	ClassifierSensorInterface *classifierSensor(const QString &port) override;
 
 	I2cDeviceInterface *i2c(int bus, int address, int regSize) override;
 
