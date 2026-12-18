@@ -43,7 +43,7 @@ constexpr int bgraBytesPerPixel = 4;
 struct OverlayResult {
 	/// Drawing commands in preview-frame pixel coordinates.
 	PreviewOverlay overlay;
-	/// Incremented whenever @c overlay changes; 0 means "no overlay".
+	/// Version of @c overlay; consumers repaint only when it changes.
 	quint32 generation = 0;
 };
 

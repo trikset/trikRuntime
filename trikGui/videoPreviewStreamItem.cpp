@@ -348,9 +348,9 @@ QSGNode *VideoPreviewStreamItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNo
 	mSequence = sequence;
 	mVideoNode->markDirty(QSGNode::DirtyMaterial);
 
-	// A zero generation means the client never publishes overlays: do not
-	// allocate a texture or a scene-graph node for it.
-	if (frame.overlayGeneration == 0) {
+	// Video-only clients publish an empty overlay: do not allocate a texture or
+	// a scene-graph node until there is something to draw.
+	if (frame.overlay.isEmpty() && !mOverlayNode) {
 		return root;
 	}
 
