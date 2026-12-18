@@ -187,10 +187,14 @@ ScriptEngine *Threading::cloneEngine(ScriptEngine *engine, const QString &script
 
 void Threading::reset()
 {
-	if (!tryAcquireReset()) {
+	mResetMutex.lock();
+	if (mResetStarted) {
+		QLOG_WARN() << "[ScriptRunner] tryAcquireReset: mResetStarted already true (possible race)";
+		mResetMutex.unlock();
 		return;
 	}
 
+	// Check for ScriptThread re-entrancy BEFORE claiming the reset flag.
 	// If called from within a ScriptThread, queue reset to the worker thread
 	// (where Threading lives) to avoid destroying the QThread from within its
 	// own run() context.
@@ -206,6 +210,7 @@ void Threading::reset()
 		}
 	}
 
+	mResetStarted = true;
 	mResetMutex.unlock();
 	QLOG_INFO() << "[ScriptRunner] Thread state: main -> reset";
 
