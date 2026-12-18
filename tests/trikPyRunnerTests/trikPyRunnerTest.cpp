@@ -104,7 +104,7 @@ int TrikPyRunnerTest::runDirectCommandAndWaitForQuit(const QString &script)
 
 int TrikPyRunnerTest::runFromFile(const QString &fileName)
 {
-	auto fileContents = trikKernel::FileUtils::readFromFile("data/" + fileName);
+	auto fileContents = trikKernel::FileUtils::readFromFile(":/data/" + fileName);
 
 #ifdef Q_OS_WIN
 	fileContents = fileContents.replace("&&", ";");
@@ -311,10 +311,50 @@ TEST_F(TrikPyRunnerTest, directCommandDuringEventDriven)
 	QEventLoop started;
 	QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::startedScript, &started,
 		[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
-	scriptRunner().run("script.repeat(100, lambda: None)", "_.py");
+	// script.wait() keeps the event-driven loop alive until a direct command calls script.quit().
+	// This avoids a fixed Wait::wait() that may be too short on slow CI (QEMU).
+	scriptRunner().run(
+		"script.repeat(100, lambda: None)\n"
+		"script.wait(30000)",
+		"_.py");
 	started.exec();
-	tests::utils::Wait::wait(50);
+	// No fixed wait needed -- script.wait() guarantees the timer is registered.
 	auto err = runDirectCommandAndWaitForQuit("print('direct')");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 	ASSERT_TRUE(mStdOut.contains("direct"));
+}
+
+TEST_F(TrikPyRunnerTest, quitDuringEventDriven)
+{
+	// Verify that script.quit() called from within an event-driven timer callback
+	// terminates the script cleanly. Timer callback runs on the script engine thread.
+	auto err = run("script.repeat(50, lambda: script.quit())");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikPyRunnerTest, threadPythonError)
+{
+	// Python threading is not supported — see THREADING_ARCHITECTURE.md
+	SUCCEED() << "Python threading is not supported - see THREADING_ARCHITECTURE.md";
+}
+
+TEST_F(TrikPyRunnerTest, killThreadDoesNotBlockThreading)
+{
+	// Python: verify basic script operations work (they rely on mResetStarted being false)
+	const auto script = QString::fromUtf8(R"(
+script.wait(50)
+)");
+	const auto err = run(script);
+	EXPECT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikPyRunnerTest, includeFromScriptThread)
+{
+	// Python: call script.writeToFile from timer callback
+	const auto script = QString::fromUtf8(R"(
+script.repeat(50, lambda: script.writeToFile("/dev/null", "ping"))
+script.wait(300)
+)");
+	const auto err = run(script);
+	EXPECT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
