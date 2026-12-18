@@ -31,9 +31,9 @@ class TRIKSCRIPTRUNNER_EXPORT ScriptThread : public QThread
 public:
 	/// Constructor
 	/// @param threading - threading manager for this thread
-	/// @param engine - script engine which will do the work; if ownsEngine is false, engine is a borrowed pointer
+	/// @param engine - script engine which will do the work
 	/// @param script - a script to run
-	ScriptThread(Threading &threading, QString id, ScriptEngine *engine, QString script, bool ownsEngine = true);
+	ScriptThread(Threading &threading, QString id, ScriptEngine *engine, QString script);
 
 	~ScriptThread() override;
 
@@ -83,7 +83,6 @@ private:
 
 	QAtomicInt mEvaluationFinished {0};
 	QAtomicInt mAborted {0};
-	bool mOwnsEngine = true;
 };
 
 }

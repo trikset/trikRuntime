@@ -308,6 +308,8 @@ TEST_F(TrikJsRunnerTest, rapidRunAbortStress)
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
+// === Direct Commands ===
+
 TEST_F(TrikJsRunnerTest, threadForkJoin)
 {
 	auto err =
@@ -377,21 +379,21 @@ TEST_F(TrikJsRunnerTest, threadConcurrentMessaging)
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
-TEST_F(TrikJsRunnerTest, threadPythonError)
-{
-	// Python threading is not supported — see THREADING_ARCHITECTURE.md
-	SUCCEED() << "Python threading is not supported - see THREADING_ARCHITECTURE.md";
-}
+// === Event-Driven Interop ===
 
 TEST_F(TrikJsRunnerTest, directCommandDuringEventDriven)
 {
 	QEventLoop started;
 	QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::startedScript, &started,
 		[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
-	scriptRunner().run("script.repeat(100, function() { });", "_.js");
+	// script.wait() keeps the event-driven loop alive until a direct command calls script.quit().
+	// This avoids a fixed Wait::wait() that may be too short on slow CI (QEMU).
+	scriptRunner().run(
+		"script.repeat(100, function() { }); "
+		"script.wait(30000);",
+		"_.js");
 	started.exec();
-	// Ensure the event-driven script is fully initialized before sending direct command.
-	tests::utils::Wait::wait(50);
+	// No fixed wait needed -- script.wait() guarantees the timer is registered.
 	auto err = runDirectCommandAndWaitForQuit("print('direct'); script.quit();");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 	ASSERT_TRUE(mStdOut.contains("direct"));
@@ -459,6 +461,53 @@ TEST_F(TrikJsRunnerTest, longRunningScriptInterruption)
 	EXPECT_TRUE(mLogCapture.contains("[ScriptRunner] Script started"));
 }
 
+// === Event-Driven Interop (continued) ===
+
+TEST_F(TrikJsRunnerTest, quitDuringEventDriven)
+{
+	// Verify that script.quit() terminates the script cleanly in event-driven mode.
+	// script.run() enters event-driven mode, script.quit() triggers stopRunning.
+	auto err = run("script.run(); script.quit();", "_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, threadResetDuringExecution)
+{
+	// Verify that abort/reset during thread execution does not hang or crash.
+	// Exercises re-entrant waitForAll and reset re-queue from ScriptThread.
+	// Use started-signal to ensure thread is executing before aborting.
+	for (int i = 0; i < 3; ++i) {
+		QEventLoop started;
+		QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::startedScript, &started,
+			[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
+		scriptRunner().run(
+			"Threading.startThread(\"worker\", \"function() { "
+			"    var x = 0; "
+			"    for (var i = 0; i < 100000; i++) { x += i; } "
+			"}\"); "
+			"Threading.joinThread(\"worker\");",
+			"_.js");
+		started.exec();
+		tests::utils::Wait::wait(50);
+		scriptRunner().abort();
+		tests::utils::Wait::wait(100);
+	}
+	auto err = run("1", "_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, includeDuringEventDriven)
+{
+	// Verify that include() works correctly when called from within an event-driven
+	// timer callback. This exercises the cross-thread include dispatch fix.
+	auto err = run(
+		"script.repeat(50, function() { include('include-test.js'); }); "
+		"script.wait(300); "
+		"script.quit();",
+		"_.js");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
 TEST_F(TrikJsRunnerTest, threadErrorLogging)
 {
 	auto err = run(
@@ -466,4 +515,37 @@ TEST_F(TrikJsRunnerTest, threadErrorLogging)
 		"Threading.joinThread(\"bad\");",
 		"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
+}
+
+TEST_F(TrikJsRunnerTest, killThreadDoesNotBlockThreading)
+{
+	// After killThread, startThread must still work (mResetStarted must not be stuck)
+	// Regression for: killThread() calls tryAcquireReset() which sets mResetStarted=true
+	// and never clears it, blocking all subsequent thread operations.
+	const auto script = QString::fromUtf8(R"(
+Threading.startThread("worker1", function() { while(true) {} });
+Threading.killThread("worker1");
+Threading.joinThread("worker1");
+// Without A1 fix, mResetStarted is stuck → next line fails silently
+Threading.startThread("worker2", function() { });
+Threading.joinThread("worker2");
+)");
+	const auto err = run(script, "_.js");
+	EXPECT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, includeFromScriptThread)
+{
+	// include() from a ScriptThread timer callback must dispatch to worker thread
+	const auto script = QString::fromUtf8(R"(
+Threading.startThread("worker", function() {
+    script.repeat(50, function() {
+        include("include-test.js");
+    });
+    script.wait(300);
+});
+Threading.joinThread("worker");
+)");
+	const auto err = run(script, "_.js");
+	EXPECT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }

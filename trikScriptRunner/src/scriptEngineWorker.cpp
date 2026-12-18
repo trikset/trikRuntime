@@ -30,6 +30,7 @@
 #include <QtCore/QTextStream>
 #include <QtCore/QMetaMethod>
 #include <QtCore/QStringBuilder>
+#include <QtCore/QThread>
 #include <trikKernel/fileUtils.h>
 #include <trikKernel/paths.h>
 #include "trikScriptRunnerInterface.h"
@@ -60,7 +61,15 @@ static QScriptValue include(QScriptContext *context, QScriptEngine *engine)
 
 	const auto &scriptValue = engine->globalObject().property(scriptEngineWorkerName);
 	if (auto scriptWorkerValue = qobject_cast<ScriptEngineWorker *>(scriptValue.toQObject())) {
-		scriptWorkerValue->evalInclude(filename, engine);
+		// If called from a ScriptThread, dispatch to the worker thread.
+		// evalInclude accesses worker state (mWorkingDirectory, emits signals).
+		if (QThread::currentThread() != scriptWorkerValue->thread()) {
+			QMetaObject::invokeMethod(scriptWorkerValue, [scriptWorkerValue, filename, engine]() {
+				scriptWorkerValue->evalInclude(filename, engine);
+			}, Qt::BlockingQueuedConnection);
+		} else {
+			scriptWorkerValue->evalInclude(filename, engine);
+		}
 	}
 
 	return {};
@@ -182,7 +191,7 @@ ScriptEngineWorker::ScriptEngineWorker(trikControl::BrickInterface *brick, trikN
 #endif
 
 	connect(mScriptControl, &TrikScriptControlInterface::quitSignal, this,
-		&ScriptEngineWorker::onScriptRequestingToQuit);
+	    &ScriptEngineWorker::onScriptRequestingToQuit);
 	connect(this, &ScriptEngineWorker::getVariables, &mThreading, &Threading::getVariables);
 	connect(&mThreading, &Threading::variablesReady, this, &ScriptEngineWorker::variablesReady);
 }
@@ -268,6 +277,14 @@ void ScriptEngineWorker::stopScript()
 
 void ScriptEngineWorker::resetBrick()
 {
+	// If called from wrong thread, dispatch to worker thread.
+	if (QThread::currentThread() != thread()) {
+		QLOG_INFO() << "[ScriptRunner] resetBrick dispatched from thread" << QThread::currentThread()
+					<< "to owner thread" << thread();
+		QMetaObject::invokeMethod(this, &ScriptEngineWorker::resetBrick, Qt::BlockingQueuedConnection);
+		return;
+	}
+
 	QLOG_INFO() << "Stopping robot";
 	QElapsedTimer rbTimer;
 	rbTimer.start();
@@ -483,7 +500,26 @@ void ScriptEngineWorker::onScriptRequestingToQuit()
 		mScriptControl->run();
 	}
 
-	stopScript();
+	// Direct scripts: abort the engine and queue completed to let doRunDirect
+	// finish first and only then process the quit. The clean abort causes
+	// evaluate() to return, and doRunDirect emits completed naturally.
+	// Thread-based scripts: bypass stopScript() — stopScript() queues Threading::reset()
+	// which would cause a deadlock in the quit path:
+	// reset() enters a QEventLoop waiting for Threading::finished(), but
+	// finished() is only emitted by threadFinished() which is queued after
+	// reset() in the worker thread's event queue. The thread finishes
+	// naturally via stopRunning -> loop.quit() -> threadFinished().
+	if (mDirectScriptsEngine) {
+#ifndef TRIK_NOQSCRIPT
+		mDirectScriptsEngine->abortEvaluation();
+#else
+		mDirectScriptsEngine->setInterrupted(true);
+#endif
+		return;
+	}
+
+	// Thread-based path: just reset the control state (timers, event-driven mode).
+	mScriptControl->reset();
 }
 
 #ifndef TRIK_NOQSCRIPT

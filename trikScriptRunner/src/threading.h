@@ -99,10 +99,9 @@ Q_SIGNALS:
 
 private:
 	/// Starts a thread with given threadId
-	/// @param engine - script engine that will do the work; if ownsEngine is false, engine is borrowed
+	/// @param engine - script engine that will do the work
 	/// @param script - exact script to evaluate in new thread
-	/// @param ownsEngine - if true, engine ownership transfers to the ScriptThread
-	void startThread(const QString &threadId, ScriptEngine *engine, const QString &script, bool ownsEngine = true);
+	void startThread(const QString &threadId, ScriptEngine *engine, const QString &script);
 
 	/// Create new engine and initialize it with a context of given engine
 	/// The caller is responsible for deletion of created engine.

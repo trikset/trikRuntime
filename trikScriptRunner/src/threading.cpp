@@ -76,19 +76,17 @@ void Threading::startThread(const QScriptValue &threadId, const QScriptValue &fu
 		QLOG_ERROR() << "[ScriptRunner] Failed to clone engine for thread" << threadId.toString();
 		return;
 	}
-	startThread(threadId.toString(), clonedEngine, fnScript, true);
+	startThread(threadId.toString(), clonedEngine, fnScript);
 }
 
-void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script, bool ownsEngine)
+void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script)
 {
 	QMutexLocker resetMutexLocker(&mResetMutex);
 
 	if (mResetStarted) {
 		QLOG_ERROR() << "[ScriptRunner] Can't start new thread" << threadId << "with engine" << engine
 			     << "due to reset";
-		if (ownsEngine) {
-			delete engine;
-		}
+		delete engine;
 		return;
 	}
 
@@ -109,13 +107,11 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 
 	QLOG_INFO() << "[ScriptRunner] Thread created:" << threadId;
 	QLOG_INFO() << "Starting new thread" << threadId << "with engine" << engine;
-	auto thread = new ScriptThread(*this, threadId, engine, script, ownsEngine);
-	if (ownsEngine) {
-		engine->moveToThread(thread);
-	}
+	auto thread = new ScriptThread(*this, threadId, engine, script);
+	engine->moveToThread(thread);
 
 	connect(&mScriptControl, &TrikScriptControlInterface::quitSignal, thread, &ScriptThread::stopRunning,
-		Qt::QueuedConnection);
+	    Qt::QueuedConnection);
 	if (threadId == mMainThreadName) {
 		connect(this, &Threading::getVariables, thread, &ScriptThread::onGetVariables);
 		connect(thread, &ScriptThread::variablesReady, this, &Threading::variablesReady);
@@ -187,10 +183,14 @@ ScriptEngine *Threading::cloneEngine(ScriptEngine *engine, const QString &script
 
 void Threading::reset()
 {
-	if (!tryAcquireReset()) {
+	mResetMutex.lock();
+	if (mResetStarted) {
+		QLOG_WARN() << "[ScriptRunner] tryAcquireReset: mResetStarted already true (possible race)";
+		mResetMutex.unlock();
 		return;
 	}
 
+	// Check for ScriptThread re-entrancy BEFORE claiming the reset flag.
 	// If called from within a ScriptThread, queue reset to the worker thread
 	// (where Threading lives) to avoid destroying the QThread from within its
 	// own run() context.
@@ -206,6 +206,7 @@ void Threading::reset()
 		}
 	}
 
+	mResetStarted = true;
 	mResetMutex.unlock();
 	QLOG_INFO() << "[ScriptRunner] Thread state: main -> reset";
 
@@ -375,7 +376,7 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 void Threading::killThread(const QString &threadId)
 {
 	QLOG_INFO() << "[ScriptRunner] Thread kill:" << threadId;
-	if (!tryAcquireReset()) {
+	if (!tryLockReset()) {
 		QLOG_WARN() << "[ScriptRunner] killThread skipped for thread" << threadId << "due to reset";
 		return;
 	}
@@ -392,14 +393,10 @@ void Threading::killThread(const QString &threadId)
 	} else {
 		QLOG_INFO() << "[ScriptRunner] killThread: aborting thread" << threadId;
 		mThreads[threadId]->abort();
-		// abortEvaluation() may not stop a tight loop immediately.
-		// Wait briefly; if the thread doesn't stop, terminate it.
-		if (!mThreads[threadId]->wait(2000)) {
-			QLOG_WARN() << "[ScriptRunner] killThread abort timed out for thread" << threadId
-				    << "terminating";
-			mThreads[threadId]->terminate();
-			mThreads[threadId]->wait();
-		}
+		// killThread is asynchronous — thread finishes naturally, threadFinished() cleans up.
+		// terminate() is NOT called: it's dangerous (Qt docs: "discouraged, can leave mutexes locked")
+		// and if it succeeds, the thread's event loop dies, so the Qt::QueuedConnection
+		// for threadFinished() never fires, leaving a zombie entry in mThreads.
 	}
 
 	mThreadsMutex.unlock();

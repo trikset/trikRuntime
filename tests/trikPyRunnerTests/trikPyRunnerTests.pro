@@ -28,6 +28,9 @@ links(trikKernel trikControl trikScriptRunner trikNetwork trikHal testUtils)
 
 copyToDestdir($$PWD/data/, now)
 
+RESOURCES += $${TARGET}.qrc
+QTQUICK_COMPILER_SKIPPED_RESOURCES += $$RESOURCES
+
 #DISTFILES += \
 #	data/sync-system-test.js \
 #	data/async-system-test.js
