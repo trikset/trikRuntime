@@ -38,10 +38,6 @@ struct VideoPreviewFrame {
 	PreviewOverlay overlay;
 	/// Incremented by the producer whenever @c overlay changes. Consumers use
 	/// it to avoid re-rasterizing/re-uploading an unchanged overlay.
-	///
-	/// Zero means the producer never publishes an overlay (video-only client):
-	/// the consumer then does not create an overlay layer at all. A producer
-	/// that starts with an overlay must use a non-zero generation.
 	quint32 overlayGeneration = 0;
 };
 
