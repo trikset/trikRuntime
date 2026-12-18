@@ -30,7 +30,7 @@ VideoOverlayTexture::~VideoOverlayTexture()
 	}
 }
 
-void VideoOverlayTexture::setOverlay(const trikControl::PreviewOverlay &overlay, const QSize &size)
+void VideoOverlayTexture::setOverlay(const trikControl::PreviewOverlay &overlay, QSize size)
 {
 	// @p size is the frame size in pixels (for example 320x240), not the size of
 	// the on-screen item; QSGImageNode scales the texture to its own rect.
@@ -46,9 +46,9 @@ void VideoOverlayTexture::setOverlay(const trikControl::PreviewOverlay &overlay,
 	mImage.fill(Qt::transparent);
 	if (!overlay.isEmpty()) {
 		QPainter painter(&mImage);
-		// Overlays are normally axis-aligned rectangles; antialiasing is not
-		// needed and costs extra CPU time.
-		painter.setRenderHint(QPainter::Antialiasing, false);
+		// Overlays are mostly axis-aligned rectangles, but algorithm overlays may
+		// draw text glyphs, which need antialiasing to stay readable.
+		painter.setRenderHint(QPainter::Antialiasing, true);
 		for (const auto &item : overlay) {
 			painter.setPen(item.pen);
 			painter.setBrush(item.brush);
