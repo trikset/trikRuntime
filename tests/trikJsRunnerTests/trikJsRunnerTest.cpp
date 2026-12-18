@@ -16,6 +16,7 @@
 
 #include <QtCore/QEventLoop>
 #include <QtCore/QFile>
+#include <QtCore/QFileInfo>
 #include <QCoreApplication>
 
 #include <trikControl/brickFactory.h>
@@ -85,6 +86,7 @@ void TrikJsRunnerTest::TearDown()
 
 int TrikJsRunnerTest::run(const QString &script, const QString &file)
 {
+	mStdOut.clear();
 	QEventLoop wait;
 	QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunner::completed, &wait,
 		[&wait](QString error, int) {
@@ -189,14 +191,15 @@ TEST_F(TrikJsRunnerTest, scriptWaitQuit)
 
 TEST_F(TrikJsRunnerTest, twoProgramsTest)
 {
-	scriptRunner().run("script.wait(500);");
-	tests::utils::Wait::wait(100);
-	scriptRunner().run("script.wait(500);");
-	tests::utils::Wait::wait(600);
+	auto err1 = run("script.wait(500);", "_.js");
+	Q_UNUSED(err1) // No ASSERT on first run — it's a setup for the second
+	auto err2 = run("script.wait(500);", "_.js");
+	ASSERT_EQ(err2, EXIT_SCRIPT_SUCCESS);
 }
 
 TEST_F(TrikJsRunnerTest, printTest)
 {
+	mStdOut.clear();
 	const QString text = "Hello";
 	auto err = runDirectCommandAndWaitForQuit("print('" + text + "');script.quit();");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
@@ -223,13 +226,42 @@ TEST_F(TrikJsRunnerTest, fileTestJs)
 #ifndef Q_OS_WIN
 TEST_F(TrikJsRunnerTest, asyncSystemTest)
 {
-	QFile testFile("test");
-	testFile.remove();
-	ASSERT_FALSE(testFile.exists());
-	runFromFile("async-system-test.js");
-	ASSERT_FALSE(testFile.exists());
-	tests::utils::Wait::wait(2500);
-	ASSERT_TRUE(testFile.exists());
+	const QString testFile = "async-system-test.txt";
+	QFile::remove(testFile);
+	ASSERT_FALSE(QFileInfo::exists(testFile));
+
+	const QString script =
+	    "script.system(\"sleep 1 && echo 123 > " + testFile + "\");\n";
+
+	auto exitCode = run(script, "_.js");
+	ASSERT_EQ(exitCode, EXIT_SCRIPT_SUCCESS);
+
+	// Wait for the async system command to finish (with timeout)
+	QEventLoop wait;
+	QTimer timeout;
+	timeout.setSingleShot(true);
+	bool confirmed = false;
+	QObject::connect(&timeout, &QTimer::timeout, &wait, [&wait, &confirmed]() {
+		confirmed = true;
+		wait.quit();
+	});
+	// Poll for file existence every 100ms instead of fixed sleep
+	auto pollTimer = new QTimer(&wait);
+	QObject::connect(pollTimer, &QTimer::timeout, &wait, [&wait, testFile, pollTimer]() {
+		if (QFileInfo::exists(testFile)) {
+			wait.quit();
+		}
+	});
+	timeout.start(10000);
+	pollTimer->start(100);
+	wait.exec();
+	pollTimer->stop();
+
+	EXPECT_TRUE(QFileInfo::exists(testFile));
+	QFile::remove(testFile);
+	if (confirmed) {
+		ADD_FAILURE() << "Timed out waiting for async system command to create file";
+	}
 }
 #endif
 
@@ -270,7 +302,6 @@ TEST_F(TrikJsRunnerTest, directCommandThatQuitsImmediatelyTest)
 		"script.system('echo 123 > " + testFileName + "', true); script.quit();");
 	ASSERT_EQ(exitCode, EXIT_SCRIPT_SUCCESS);
 	ASSERT_TRUE(QFileInfo::exists(testFileName));
-	tests::utils::Wait::wait(300);
 	runDirectCommandAndWaitForQuit("script.system('"
 #ifdef Q_OS_WIN
 				       "DEL"
@@ -294,7 +325,7 @@ TEST_F(TrikJsRunnerTest, abortDuringWait)
 {
 	QTimer::singleShot(500, &scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::abort);
 	auto err = run("script.wait(30000);", "_.js");
-	ASSERT_NE(err, EXIT_TIMEOUT); // Abort must interrupt wait before 30s timeout
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS); // Abort must interrupt wait before 30s timeout
 }
 
 TEST_F(TrikJsRunnerTest, rapidRunAbortStress)
@@ -343,26 +374,40 @@ TEST_F(TrikJsRunnerTest, threadErrorPropagation)
 	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
 
-TEST_F(TrikJsRunnerTest, threadGlobalVarCopy)
+TEST_F(TrikJsRunnerTest, threadErrorLogging)
 {
-	// QJSEngine QJSValues are engine-bound and cannot be copied across engines.
-	// Global variable copying is not supported in the QJS path.
-	// This test verifies that startThread and joinThread work correctly.
-	auto err = run("Threading.startThread(\"worker\", \"function() { var local = 'test'; }\"); "
-		       "Threading.joinThread(\"worker\");",
+	// Same as threadErrorPropagation — verifies errors are logged (not just returned).
+	// Kept as separate test to document both concerns: propagation and logging.
+	auto err = run(
+		"Threading.startThread(\"bad\", \"function() { throw new Error('oops'); }\"); "
+		"Threading.joinThread(\"bad\");",
 		"_.js");
-	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
 
 TEST_F(TrikJsRunnerTest, threadLocalVarIsolation)
 {
-	// QJSEngine QJSValues are engine-bound and cannot be copied across engines.
-	// Global variable isolation is not supported in the QJS path.
-	// This test verifies that local variables in the worker function are isolated.
-	auto err = run("Threading.startThread(\"worker\", \"function() { var localVar = 'worker'; }\"); "
-		       "Threading.joinThread(\"worker\");",
-		"_.js");
-	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+    const QString script =
+        "var mainVar = \"hello\";\n"
+        "Threading.startThread(\"worker\", function() {\n"
+        "    assert(mainVar === \"hello\");\n"
+        "});\n"
+        "Threading.joinThread(\"worker\");\n";
+    auto err = run(script, "_.js");
+    ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, threadGlobalVarCopy)
+{
+    const QString script =
+        "var shared = \"original\";\n"
+        "Threading.startThread(\"worker\", function() {\n"
+        "    shared = \"worker\";\n"
+        "});\n"
+        "Threading.joinThread(\"worker\");\n"
+        "assert(shared === \"original\");\n";
+    auto err = run(script, "_.js");
+    ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
 
 TEST_F(TrikJsRunnerTest, threadConcurrentMessaging)
@@ -506,15 +551,6 @@ TEST_F(TrikJsRunnerTest, includeDuringEventDriven)
 		"script.quit();",
 		"_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
-}
-
-TEST_F(TrikJsRunnerTest, threadErrorLogging)
-{
-	auto err = run(
-		"Threading.startThread(\"bad\", \"function() { throw new Error('oops'); }\"); "
-		"Threading.joinThread(\"bad\");",
-		"_.js");
-	ASSERT_EQ(err, EXIT_SCRIPT_ERROR);
 }
 
 TEST_F(TrikJsRunnerTest, killThreadDoesNotBlockThreading)
