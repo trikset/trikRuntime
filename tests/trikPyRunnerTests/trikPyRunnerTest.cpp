@@ -46,6 +46,12 @@ void TrikPyRunnerTest::SetUp()
 
 void TrikPyRunnerTest::TearDown()
 {
+	// Abort any running script to prevent it from leaking into the next test.
+	if (mScriptRunner) {
+		mScriptRunner->abort();
+		QCoreApplication::processEvents();
+		QCoreApplication::processEvents();
+	}
 	mScriptRunner.reset();
 	mBrick.reset();
 }
@@ -87,19 +93,32 @@ int TrikPyRunnerTest::runExpectingError(const QString &script)
 	return code;
 }
 
-int TrikPyRunnerTest::runDirectCommandAndWaitForQuit(const QString &script)
+int TrikPyRunnerTest::runDirectCommandAndWaitForQuit(const QString &command)
 {
-	QEventLoop l;
-	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::completed, &l,
-		[&l](const QString &e) {
-		l.exit(e.isEmpty() ? EXIT_SCRIPT_SUCCESS : (qDebug() << e, EXIT_SCRIPT_ERROR));
-	}, Qt::QueuedConnection); // prevent `exit` before `exec` via QueuedConnection
-	mStdOut.clear();
-	mScriptRunner->runDirectCommand(script);
-	auto code = l.exec();
+	QCoreApplication::processEvents();
+	QCoreApplication::processEvents();
+
+	QEventLoop wait;
+	int result = EXIT_TIMEOUT;
+
+	auto connection = QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunner::completed,
+		&wait, [&wait, &result](const QString &error, int) {
+			result = error.isEmpty() ? EXIT_SCRIPT_SUCCESS : EXIT_SCRIPT_ERROR;
+			wait.quit();
+		}, Qt::QueuedConnection);
+
+	QTimer::singleShot(SCRIPT_EXECUTION_TIMEOUT, &wait, [&wait, &result]() {
+		result = EXIT_TIMEOUT;
+		wait.quit();
+	});
+
+	mScriptRunner->runDirectCommand(command);
+	wait.exec();
+
+	QObject::disconnect(connection);
 	QCoreApplication::processEvents(); // dispatch events for print/stdout
 	std::cout << mStdOut.toStdString() << std::endl;
-	return code;
+	return result;
 }
 
 int TrikPyRunnerTest::runFromFile(const QString &fileName)
@@ -294,7 +313,7 @@ TEST_F(TrikPyRunnerTest, abortDuringWait)
 {
 	QTimer::singleShot(500, &scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::abort);
 	auto err = run("script.wait(30000)");
-	ASSERT_NE(err, EXIT_TIMEOUT); // Abort must interrupt wait before 30s timeout
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS); // Abort must interrupt wait before 30s timeout
 }
 
 TEST_F(TrikPyRunnerTest, longRunningScriptInterruption)
@@ -330,6 +349,23 @@ TEST_F(TrikPyRunnerTest, quitDuringEventDriven)
 	// terminates the script cleanly. Timer callback runs on the script engine thread.
 	auto err = run("script.repeat(50, lambda: script.quit())");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikPyRunnerTest, directCommandThatQuitsImmediately)
+{
+	auto err = runDirectCommandAndWaitForQuit("script.quit()");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikPyRunnerTest, twoProgramsTest)
+{
+	const QString script = "script.wait(100);";
+
+	auto err1 = run(script);
+	ASSERT_EQ(err1, EXIT_SCRIPT_SUCCESS);
+
+	auto err2 = run(script);
+	ASSERT_EQ(err2, EXIT_SCRIPT_SUCCESS);
 }
 
 TEST_F(TrikPyRunnerTest, threadPythonError)
