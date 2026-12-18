@@ -23,10 +23,54 @@
 #include <trikControl/videoPreviewSink.h>
 
 #include "classifierSensor.h"
+#include "colorSensor.h"
 #include "lineSensor.h"
 #include "objectSensor.h"
 
 namespace trikControl {
+
+namespace {
+
+template<typename Sensor>
+void deleteSensors(QHash<int, Sensor *> &sensors)
+{
+	qDeleteAll(sensors);
+	sensors.clear();
+}
+
+template<typename Sensor>
+void stopSensors(QHash<int, Sensor *> &sensors)
+{
+	for (auto *sensor : qAsConst(sensors)) {
+		sensor->stop(StopAll);
+	}
+}
+
+template<typename Sensor>
+void stopSensorOnPort(QHash<int, Sensor *> &sensors, int portId)
+{
+	const auto it = sensors.find(portId);
+	if (it != sensors.end()) {
+		(*it)->stop(StopAll);
+	}
+}
+
+template<typename Sensor, typename... Args>
+void addSensor(QHash<int, Sensor *> &sensors, int portId, Args &&...args)
+{
+	if (!sensors.contains(portId)) {
+		sensors.insert(portId, new Sensor(std::forward<Args>(args)...));
+	}
+}
+
+template<typename Interface, typename Sensor>
+[[nodiscard]] Interface *findSensor(const QHash<int, Sensor *> &sensors, int portId)
+{
+	const auto it = sensors.find(portId);
+	return it == sensors.end() ? nullptr : *it;
+}
+
+} // namespace
 
 VideoSensorManager::VideoSensorManager(const trikKernel::Configurer &configurer,
 	trikHal::HardwareAbstractionInterface &hardwareAbstraction, const QSharedPointer<CameraManager> &cameraManager,
@@ -43,14 +87,7 @@ VideoSensorManager::VideoSensorManager(const trikKernel::Configurer &configurer,
 
 VideoSensorManager::~VideoSensorManager()
 {
-	qDeleteAll(mColorSensors);
-	mColorSensors.clear();
-	qDeleteAll(mLineSensors);
-	mLineSensors.clear();
-	qDeleteAll(mObjectSensors);
-	mObjectSensors.clear();
-	qDeleteAll(mClassifierSensors);
-	mClassifierSensors.clear();
+	clear();
 }
 
 bool VideoSensorManager::checkManagerState(const QString &message) const
@@ -71,45 +108,26 @@ void VideoSensorManager::createSensor(const QString &port, const QString &device
 	}
 
 	if (deviceClass == QStringLiteral("colorSensor")) {
-		if (mColorSensors.contains(portId)) {
-			return;
-		}
-
-		auto *s =
-			new ColorSensor(port, mConfigurer, mCameraManager, mHardwareAbstractionInterface, mPreviewSink);
-		mColorSensors.insert(portId, s);
+		addSensor(mColorSensors, portId, port, mConfigurer, mCameraManager, mHardwareAbstractionInterface,
+			mPreviewSink);
 		return;
 	}
 
 	if (deviceClass == QStringLiteral("lineSensor")) {
-		if (mLineSensors.contains(portId)) {
-			return;
-		}
-
-		auto *s =
-			new LineSensor(port, mConfigurer, mCameraManager, mHardwareAbstractionInterface, mPreviewSink);
-		mLineSensors.insert(portId, s);
+		addSensor(mLineSensors, portId, port, mConfigurer, mCameraManager, mHardwareAbstractionInterface,
+			mPreviewSink);
 		return;
 	}
 
 	if (deviceClass == QStringLiteral("objectSensor")) {
-		if (mObjectSensors.contains(portId)) {
-			return;
-		}
-
-		auto *s = new ObjectSensor(port, mConfigurer, mCameraManager, mHardwareAbstractionInterface,
+		addSensor(mObjectSensors, portId, port, mConfigurer, mCameraManager, mHardwareAbstractionInterface,
 			mPreviewSink);
-		mObjectSensors.insert(portId, s);
 		return;
 	}
 
 	if (deviceClass == QStringLiteral("classifierSensor")) {
-		if (mClassifierSensors.contains(portId)) {
-			return;
-		}
-
-		auto *s = new ClassifierSensor(port, mCameraManager, mHardwareAbstractionInterface, mPreviewSink);
-		mClassifierSensors.insert(portId, s);
+		addSensor(mClassifierSensors, portId, port, mCameraManager, mHardwareAbstractionInterface,
+			mPreviewSink);
 		return;
 	}
 
@@ -130,58 +148,28 @@ void VideoSensorManager::stop()
 		return;
 	}
 
-	for (auto *sensor : qAsConst(mColorSensors)) {
-		sensor->stop();
-	}
-
-	for (auto *sensor : qAsConst(mLineSensors)) {
-		sensor->stop();
-	}
-
-	for (auto *sensor : qAsConst(mObjectSensors)) {
-		sensor->stop();
-	}
-
-	for (auto *sensor : qAsConst(mClassifierSensors)) {
-		sensor->stop(StopAll);
-	}
+	stopSensors(mColorSensors);
+	stopSensors(mLineSensors);
+	stopSensors(mObjectSensors);
+	stopSensors(mClassifierSensors);
 }
 
 void VideoSensorManager::clear()
 {
-	qDeleteAll(mColorSensors);
-	mColorSensors.clear();
-	qDeleteAll(mLineSensors);
-	mLineSensors.clear();
-	qDeleteAll(mObjectSensors);
-	mObjectSensors.clear();
-	qDeleteAll(mClassifierSensors);
-	mClassifierSensors.clear();
+	deleteSensors(mColorSensors);
+	deleteSensors(mLineSensors);
+	deleteSensors(mObjectSensors);
+	deleteSensors(mClassifierSensors);
 }
 
 void VideoSensorManager::releasePort(const QString &port)
 {
 	const auto portId = mCameraManager->portId(port);
 
-	const auto colorIt = mColorSensors.find(portId);
-	if (colorIt != mColorSensors.end()) {
-		(*colorIt)->stop();
-	}
-
-	const auto lineIt = mLineSensors.find(portId);
-	if (lineIt != mLineSensors.end()) {
-		(*lineIt)->stop();
-	}
-
-	const auto objectIt = mObjectSensors.find(portId);
-	if (objectIt != mObjectSensors.end()) {
-		(*objectIt)->stop();
-	}
-
-	const auto classifierIt = mClassifierSensors.find(portId);
-	if (classifierIt != mClassifierSensors.end()) {
-		(*classifierIt)->stop(StopAll);
-	}
+	stopSensorOnPort(mColorSensors, portId);
+	stopSensorOnPort(mLineSensors, portId);
+	stopSensorOnPort(mObjectSensors, portId);
+	stopSensorOnPort(mClassifierSensors, portId);
 }
 
 bool VideoSensorManager::isVideoSensor(const QString &deviceClass)
@@ -192,30 +180,22 @@ bool VideoSensorManager::isVideoSensor(const QString &deviceClass)
 
 ColorSensorInterface *VideoSensorManager::colorSensor(const QString &port)
 {
-	const auto id = mCameraManager->portId(port);
-	const auto it = mColorSensors.find(id);
-	return it == mColorSensors.end() ? nullptr : *it;
+	return findSensor<ColorSensorInterface>(mColorSensors, mCameraManager->portId(port));
 }
 
 LineSensorInterface *VideoSensorManager::lineSensor(const QString &port)
 {
-	const auto id = mCameraManager->portId(port);
-	const auto it = mLineSensors.find(id);
-	return it == mLineSensors.end() ? nullptr : *it;
+	return findSensor<LineSensorInterface>(mLineSensors, mCameraManager->portId(port));
 }
 
 ObjectSensorInterface *VideoSensorManager::objectSensor(const QString &port)
 {
-	const auto id = mCameraManager->portId(port);
-	const auto it = mObjectSensors.find(id);
-	return it == mObjectSensors.end() ? nullptr : *it;
+	return findSensor<ObjectSensorInterface>(mObjectSensors, mCameraManager->portId(port));
 }
 
 ClassifierSensorInterface *VideoSensorManager::classifierSensor(const QString &port)
 {
-	const auto id = mCameraManager->portId(port);
-	const auto it = mClassifierSensors.find(id);
-	return it == mClassifierSensors.end() ? nullptr : *it;
+	return findSensor<ClassifierSensorInterface>(mClassifierSensors, mCameraManager->portId(port));
 }
 
 } // namespace trikControl
