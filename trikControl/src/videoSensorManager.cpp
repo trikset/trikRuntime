@@ -22,6 +22,7 @@
 #include <trikHal/hardwareAbstractionInterface.h>
 #include <trikControl/videoPreviewSink.h>
 
+#include "classifierSensor.h"
 #include "lineSensor.h"
 #include "objectSensor.h"
 
@@ -29,12 +30,13 @@ namespace trikControl {
 
 VideoSensorManager::VideoSensorManager(const trikKernel::Configurer &configurer,
 	trikHal::HardwareAbstractionInterface &hardwareAbstraction, const QSharedPointer<CameraManager> &cameraManager,
-	std::shared_ptr<VideoPreviewSink> previewSink)
-	: mConfigurer(configurer)
+	std::shared_ptr<VideoPreviewSink> previewSink, QObject *parent)
+	: QObject(parent)
+	, mConfigurer(configurer)
 	, mHardwareAbstractionInterface(hardwareAbstraction)
 	, mCameraManager(cameraManager)
 	, mPreviewSink(std::move(previewSink))
-	, mState("VideoSensorManager")
+	, mState(QStringLiteral("VideoSensorManager"))
 {
 	mState.ready();
 }
@@ -47,6 +49,8 @@ VideoSensorManager::~VideoSensorManager()
 	mLineSensors.clear();
 	qDeleteAll(mObjectSensors);
 	mObjectSensors.clear();
+	qDeleteAll(mClassifierSensors);
+	mClassifierSensors.clear();
 }
 
 bool VideoSensorManager::checkManagerState(const QString &message) const
@@ -99,12 +103,22 @@ void VideoSensorManager::createSensor(const QString &port, const QString &device
 		return;
 	}
 
+	if (deviceClass == QStringLiteral("classifierSensor")) {
+		if (mClassifierSensors.contains(portId)) {
+			return;
+		}
+
+		auto *s = new ClassifierSensor(port, mCameraManager, mHardwareAbstractionInterface, mPreviewSink);
+		mClassifierSensors.insert(portId, s);
+		return;
+	}
+
 	QLOG_WARN() << "VideoSensorManager: unsupported video sensor class" << deviceClass << "on" << port;
 }
 
 void VideoSensorManager::create(const QString &port, const QString &deviceClass)
 {
-	if (!checkManagerState("create")) {
+	if (!checkManagerState(QStringLiteral("create"))) {
 		return;
 	}
 	createSensor(port, deviceClass);
@@ -112,20 +126,24 @@ void VideoSensorManager::create(const QString &port, const QString &deviceClass)
 
 void VideoSensorManager::stop()
 {
-	if (!checkManagerState("stop")) {
+	if (!checkManagerState(QStringLiteral("stop"))) {
 		return;
 	}
 
-	for (auto *sensor : mColorSensors) {
+	for (auto *sensor : qAsConst(mColorSensors)) {
 		sensor->stop();
 	}
 
-	for (auto *sensor : mLineSensors) {
+	for (auto *sensor : qAsConst(mLineSensors)) {
 		sensor->stop();
 	}
 
-	for (auto *sensor : mObjectSensors) {
+	for (auto *sensor : qAsConst(mObjectSensors)) {
 		sensor->stop();
+	}
+
+	for (auto *sensor : qAsConst(mClassifierSensors)) {
+		sensor->stop(StopAll);
 	}
 }
 
@@ -137,6 +155,8 @@ void VideoSensorManager::clear()
 	mLineSensors.clear();
 	qDeleteAll(mObjectSensors);
 	mObjectSensors.clear();
+	qDeleteAll(mClassifierSensors);
+	mClassifierSensors.clear();
 }
 
 void VideoSensorManager::releasePort(const QString &port)
@@ -157,12 +177,17 @@ void VideoSensorManager::releasePort(const QString &port)
 	if (objectIt != mObjectSensors.end()) {
 		(*objectIt)->stop();
 	}
+
+	const auto classifierIt = mClassifierSensors.find(portId);
+	if (classifierIt != mClassifierSensors.end()) {
+		(*classifierIt)->stop(StopAll);
+	}
 }
 
 bool VideoSensorManager::isVideoSensor(const QString &deviceClass)
 {
 	return deviceClass == QStringLiteral("colorSensor") || deviceClass == QStringLiteral("lineSensor")
-	       || deviceClass == QStringLiteral("objectSensor");
+	       || deviceClass == QStringLiteral("objectSensor") || deviceClass == QStringLiteral("classifierSensor");
 }
 
 ColorSensorInterface *VideoSensorManager::colorSensor(const QString &port)
@@ -184,6 +209,13 @@ ObjectSensorInterface *VideoSensorManager::objectSensor(const QString &port)
 	const auto id = mCameraManager->portId(port);
 	const auto it = mObjectSensors.find(id);
 	return it == mObjectSensors.end() ? nullptr : *it;
+}
+
+ClassifierSensorInterface *VideoSensorManager::classifierSensor(const QString &port)
+{
+	const auto id = mCameraManager->portId(port);
+	const auto it = mClassifierSensors.find(id);
+	return it == mClassifierSensors.end() ? nullptr : *it;
 }
 
 } // namespace trikControl

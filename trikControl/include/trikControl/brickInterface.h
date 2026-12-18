@@ -18,6 +18,7 @@
 #include <QtCore/QVariant>
 
 #include "batteryInterface.h"
+#include "classifierSensorInterface.h"
 #include "colorSensorInterface.h"
 #include "displayInterface.h"
 #include "encoderInterface.h"
@@ -61,7 +62,7 @@ public:
 	virtual void reset() = 0;
 
 	/// Returns version of system configuration file.
-	virtual QString configVersion() const = 0;
+	[[nodiscard]] virtual QString configVersion() const = 0;
 
 public Q_SLOTS:
 	/// Configures given device on given port. Port must be listed in model-config.xml, device shall be listed
@@ -122,16 +123,16 @@ public:
 	Q_INVOKABLE virtual trikControl::SensorInterface *sensor(const QString &port) = 0;
 
 	/// Retruns list of ports for motors of a given type.
-	Q_INVOKABLE virtual QStringList motorPorts(MotorInterface::Type type) const = 0;
+	[[nodiscard]] Q_INVOKABLE virtual QStringList motorPorts(MotorInterface::Type type) const = 0;
 
 	/// Returns list of PWM signal capture device ports.
-	Q_INVOKABLE virtual QStringList pwmCapturePorts() const = 0;
+	[[nodiscard]] Q_INVOKABLE virtual QStringList pwmCapturePorts() const = 0;
 
 	/// Returns list of ports for sensors of a given type.
-	Q_INVOKABLE virtual QStringList sensorPorts(SensorInterface::Type type) const = 0;
+	[[nodiscard]] Q_INVOKABLE virtual QStringList sensorPorts(SensorInterface::Type type) const = 0;
 
 	/// Returns list of encoder ports
-	Q_INVOKABLE virtual QStringList encoderPorts() const = 0;
+	[[nodiscard]] Q_INVOKABLE virtual QStringList encoderPorts() const = 0;
 
 	/// Returns on-board accelerometer.
 	Q_INVOKABLE virtual trikControl::VectorSensorInterface *accelerometer() = 0;
@@ -147,6 +148,9 @@ public:
 
 	/// Returns high-level object detector sensor using camera on given port (video1 or video2).
 	Q_INVOKABLE virtual trikControl::ObjectSensorInterface *objectSensor(const QString &port) = 0;
+
+	/// Returns high-level classifier sensor using camera on given port (video1 or video2).
+	Q_INVOKABLE virtual trikControl::ClassifierSensorInterface *classifierSensor(const QString &port) = 0;
 
 	/// Returns lidar on given port.
 	Q_INVOKABLE virtual trikControl::LidarInterface *lidar() = 0;
