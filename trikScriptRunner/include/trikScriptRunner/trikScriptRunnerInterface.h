@@ -22,6 +22,7 @@
 #include <QtScript/QScriptEngine>
 
 #include <trikControl/batteryInterface.h>
+#include <trikControl/classifierSensorInterface.h>
 #include <trikControl/colorSensorInterface.h>
 #include <trikControl/displayInterface.h>
 #include <trikControl/encoderInterface.h>
@@ -67,6 +68,7 @@
 #define REGISTER_DEVICES_WITH_TEMPLATE(TEMPLATE) \
 	OPTIONAL_DEVICES(TEMPLATE) \
 	TEMPLATE(trikControl::BatteryInterface) \
+	TEMPLATE(trikControl::ClassifierSensorInterface) \
 	TEMPLATE(trikControl::ColorSensorInterface) \
 	TEMPLATE(trikControl::FifoInterface) \
 	TEMPLATE(trikControl::DisplayInterface) \
@@ -122,7 +124,7 @@ public:
 
 	/// Gets all method names from executive objects (brick, script, etc.) from ScriptEngineWorker
 	/// (useful when used from outside of the TrikRuntime).
-	virtual QStringList knownMethodNames() const = 0;
+	[[nodiscard]] virtual QStringList knownMethodNames() const = 0;
 
 	struct Helper
 	{

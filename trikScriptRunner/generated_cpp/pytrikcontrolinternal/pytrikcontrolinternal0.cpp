@@ -20,6 +20,7 @@
 #include <qvector.h>
 #include <trikControl/batteryInterface.h>
 #include <trikControl/brickInterface.h>
+#include <trikControl/classifierSensorInterface.h>
 #include <trikControl/colorSensorInterface.h>
 #include <trikControl/displayInterface.h>
 #include <trikControl/displayWidgetInterface.h>
