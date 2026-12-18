@@ -25,21 +25,15 @@
 
 using namespace trikScriptRunner;
 
-ScriptThread::ScriptThread(Threading &threading, QString id, ScriptEngine *engine, QString script, bool ownsEngine)
+ScriptThread::ScriptThread(Threading &threading, QString id, ScriptEngine *engine, QString script)
 	: mId(std::move(id))
 	, mEngine(engine)
 	, mScript(std::move(script))
 	, mThreading(threading)
-	, mOwnsEngine(ownsEngine)
 {
 }
 
-ScriptThread::~ScriptThread()
-{
-	if (!mOwnsEngine) {
-		mEngine.take();
-	}
-}
+ScriptThread::~ScriptThread() = default;
 
 void ScriptThread::run()
 {
@@ -68,9 +62,7 @@ void ScriptThread::run()
 	}
 
 	mEvaluationFinished.storeRelaxed(1);
-	if (mOwnsEngine) {
-		mEngine.reset();
-	}
+	mEngine.reset();
 	QLOG_INFO() << "Ended evaluation, thread" << this;
 }
 

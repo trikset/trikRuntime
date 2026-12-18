@@ -76,19 +76,17 @@ void Threading::startThread(const QScriptValue &threadId, const QScriptValue &fu
 		QLOG_ERROR() << "[ScriptRunner] Failed to clone engine for thread" << threadId.toString();
 		return;
 	}
-	startThread(threadId.toString(), clonedEngine, fnScript, true);
+	startThread(threadId.toString(), clonedEngine, fnScript);
 }
 
-void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script, bool ownsEngine)
+void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script)
 {
 	QMutexLocker resetMutexLocker(&mResetMutex);
 
 	if (mResetStarted) {
 		QLOG_ERROR() << "[ScriptRunner] Can't start new thread" << threadId << "with engine" << engine
 			     << "due to reset";
-		if (ownsEngine) {
-			delete engine;
-		}
+		delete engine;
 		return;
 	}
 
@@ -109,10 +107,8 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 
 	QLOG_INFO() << "[ScriptRunner] Thread created:" << threadId;
 	QLOG_INFO() << "Starting new thread" << threadId << "with engine" << engine;
-	auto thread = new ScriptThread(*this, threadId, engine, script, ownsEngine);
-	if (ownsEngine) {
-		engine->moveToThread(thread);
-	}
+	auto thread = new ScriptThread(*this, threadId, engine, script);
+	engine->moveToThread(thread);
 
 	connect(&mScriptControl, &TrikScriptControlInterface::quitSignal, thread, &ScriptThread::stopRunning,
 		Qt::QueuedConnection);
