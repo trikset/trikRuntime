@@ -375,7 +375,7 @@ QScriptValue Threading::receiveMessage(bool waitForMessage)
 void Threading::killThread(const QString &threadId)
 {
 	QLOG_INFO() << "[ScriptRunner] Thread kill:" << threadId;
-	if (!tryAcquireReset()) {
+	if (!tryLockReset()) {
 		QLOG_WARN() << "[ScriptRunner] killThread skipped for thread" << threadId << "due to reset";
 		return;
 	}
@@ -392,14 +392,10 @@ void Threading::killThread(const QString &threadId)
 	} else {
 		QLOG_INFO() << "[ScriptRunner] killThread: aborting thread" << threadId;
 		mThreads[threadId]->abort();
-		// abortEvaluation() may not stop a tight loop immediately.
-		// Wait briefly; if the thread doesn't stop, terminate it.
-		if (!mThreads[threadId]->wait(2000)) {
-			QLOG_WARN() << "[ScriptRunner] killThread abort timed out for thread" << threadId
-				    << "terminating";
-			mThreads[threadId]->terminate();
-			mThreads[threadId]->wait();
-		}
+		// killThread is asynchronous — thread finishes naturally, threadFinished() cleans up.
+		// terminate() is NOT called: it's dangerous (Qt docs: "discouraged, can leave mutexes locked")
+		// and if it succeeds, the thread's event loop dies, so the Qt::QueuedConnection
+		// for threadFinished() never fires, leaving a zombie entry in mThreads.
 	}
 
 	mThreadsMutex.unlock();
