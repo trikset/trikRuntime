@@ -18,6 +18,8 @@
 #include <QtCore/QStringList>
 #include <QTimer>
 
+#include <atomic>
+
 #include <trikControl/brickInterface.h>
 #include <trikScriptControlInterface.h>
 
@@ -85,15 +87,7 @@ public Q_SLOTS:
 	void reset() override;
 
 
-	// NOTE: If this incorrectly overriden signals removed, JS test expose the problem:
-	// quitSignal and stopWaiting are not delivered to the recivers. Very strange.
-Q_SIGNALS:
-	/// Emitted when script requested system to abort execution.
-	void quitSignal();
-
-	/// To be connected to quit() slot of local event loops that are used for waiting.
-	void stopWaiting();
-
+	Q_SIGNALS:
 	/// Requests sending a message to a desktop.
 	void textInStdOut(const QString &text);
 
@@ -109,7 +103,7 @@ private:
 
 	/// True, if a system is in event-driven running mode, so it shall wait for events when script is executed.
 	/// If it is false, script will exit immediately.
-	bool mInEventDrivenMode = false;
+	std::atomic<bool> mInEventDrivenMode = false;
 };
 
 }

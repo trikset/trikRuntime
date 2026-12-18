@@ -17,6 +17,7 @@
 #include <QtCore/QEventLoop>
 #include <QtCore/QDateTime>
 #include <QtCore/QRandomGenerator>
+#include <QtCore/QTimer>
 #include <QScriptValueIterator>
 #include <QJsonObject>
 
@@ -42,6 +43,13 @@ void ScriptThread::run()
 
 	qsrand(QDateTime::currentMSecsSinceEpoch());
 
+	// Pre-setup event loop for event-driven mode so the stopRunning signal
+	// is captured even if emitted during evaluate() (before we'd normally
+	// create the loop). The connection is DirectConnection since we're on
+	// the managed thread; quit() is thread-safe if called from another thread.
+	QEventLoop loop;
+	connect(this, &ScriptThread::stopRunning, &loop, &QEventLoop::quit, Qt::DirectConnection);
+
 	mEngine->evaluate(mScript);
 
 	if (mEngine->hasUncaughtException()) {
@@ -56,13 +64,20 @@ void ScriptThread::run()
 			QLOG_ERROR() << "[ScriptRunner] Script error:" << message << "at line" << line;
 		}
 	} else if (mThreading.inEventDrivenMode()) {
-		QEventLoop loop;
-		connect(this, &ScriptThread::stopRunning, &loop, &QEventLoop::quit, Qt::QueuedConnection);
-		loop.exec();
+		// Poll inEventDrivenMode so the loop exits promptly when stopScript()
+		// → reset() sets mInEventDrivenMode=false, even if the stopRunning
+		// signal-to-signal chain is not delivered across threads.
+		QTimer pollTimer;
+		pollTimer.setInterval(50);
+		pollTimer.setSingleShot(true);
+		QObject::connect(&pollTimer, &QTimer::timeout, &loop, &QEventLoop::quit);
+		while (mThreading.inEventDrivenMode()) {
+			pollTimer.start();
+			loop.exec();
+		}
 	}
 
 	mEvaluationFinished.storeRelaxed(1);
-	mEngine.reset();
 	QLOG_INFO() << "Ended evaluation, thread" << this;
 }
 

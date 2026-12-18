@@ -200,12 +200,6 @@ bool ScriptExecutionControl::isInEventDrivenMode() const
 
 void ScriptExecutionControl::quit()
 {
-	if (QThread::currentThread() != thread()) {
-		QLOG_INFO() << "ScriptExecutionControl::quit() dispatched from thread" << QThread::currentThread()
-			    << "to owner thread" << thread();
-		QMetaObject::invokeMethod(this, [this]() { quit(); }, Qt::QueuedConnection);
-		return;
-	}
 	Q_EMIT quitSignal();
 }
 

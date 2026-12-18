@@ -191,7 +191,7 @@ ScriptEngineWorker::ScriptEngineWorker(trikControl::BrickInterface *brick, trikN
 #endif
 
 	connect(mScriptControl, &TrikScriptControlInterface::quitSignal, this,
-		&ScriptEngineWorker::onScriptRequestingToQuit);
+	    &ScriptEngineWorker::onScriptRequestingToQuit);
 	connect(this, &ScriptEngineWorker::getVariables, &mThreading, &Threading::getVariables);
 	connect(&mThreading, &Threading::variablesReady, this, &ScriptEngineWorker::variablesReady);
 }
@@ -500,7 +500,26 @@ void ScriptEngineWorker::onScriptRequestingToQuit()
 		mScriptControl->run();
 	}
 
-	stopScript();
+	// Direct scripts: abort the engine and queue completed to let doRunDirect
+	// finish first and only then process the quit. The clean abort causes
+	// evaluate() to return, and doRunDirect emits completed naturally.
+	// Thread-based scripts: bypass stopScript() — stopScript() queues Threading::reset()
+	// which would cause a deadlock in the quit path:
+	// reset() enters a QEventLoop waiting for Threading::finished(), but
+	// finished() is only emitted by threadFinished() which is queued after
+	// reset() in the worker thread's event queue. The thread finishes
+	// naturally via stopRunning -> loop.quit() -> threadFinished().
+	if (mDirectScriptsEngine) {
+#ifndef TRIK_NOQSCRIPT
+		mDirectScriptsEngine->abortEvaluation();
+#else
+		mDirectScriptsEngine->setInterrupted(true);
+#endif
+		return;
+	}
+
+	// Thread-based path: just reset the control state (timers, event-driven mode).
+	mScriptControl->reset();
 }
 
 #ifndef TRIK_NOQSCRIPT

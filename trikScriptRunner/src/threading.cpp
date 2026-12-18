@@ -111,7 +111,7 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 	engine->moveToThread(thread);
 
 	connect(&mScriptControl, &TrikScriptControlInterface::quitSignal, thread, &ScriptThread::stopRunning,
-		Qt::QueuedConnection);
+	    Qt::QueuedConnection);
 	if (threadId == mMainThreadName) {
 		connect(this, &Threading::getVariables, thread, &ScriptThread::onGetVariables);
 		connect(thread, &ScriptThread::variablesReady, this, &Threading::variablesReady);
