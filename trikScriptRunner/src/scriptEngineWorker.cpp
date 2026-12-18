@@ -30,6 +30,7 @@
 #include <QtCore/QTextStream>
 #include <QtCore/QMetaMethod>
 #include <QtCore/QStringBuilder>
+#include <QtCore/QThread>
 #include <trikKernel/fileUtils.h>
 #include <trikKernel/paths.h>
 #include "trikScriptRunnerInterface.h"
@@ -60,7 +61,15 @@ static QScriptValue include(QScriptContext *context, QScriptEngine *engine)
 
 	const auto &scriptValue = engine->globalObject().property(scriptEngineWorkerName);
 	if (auto scriptWorkerValue = qobject_cast<ScriptEngineWorker *>(scriptValue.toQObject())) {
-		scriptWorkerValue->evalInclude(filename, engine);
+		// If called from a ScriptThread, dispatch to the worker thread.
+		// evalInclude accesses worker state (mWorkingDirectory, emits signals).
+		if (QThread::currentThread() != scriptWorkerValue->thread()) {
+			QMetaObject::invokeMethod(scriptWorkerValue, [scriptWorkerValue, filename, engine]() {
+				scriptWorkerValue->evalInclude(filename, engine);
+			}, Qt::BlockingQueuedConnection);
+		} else {
+			scriptWorkerValue->evalInclude(filename, engine);
+		}
 	}
 
 	return {};
@@ -268,6 +277,14 @@ void ScriptEngineWorker::stopScript()
 
 void ScriptEngineWorker::resetBrick()
 {
+	// If called from wrong thread, dispatch to worker thread.
+	if (QThread::currentThread() != thread()) {
+		QLOG_INFO() << "[ScriptRunner] resetBrick dispatched from thread" << QThread::currentThread()
+					<< "to owner thread" << thread();
+		QMetaObject::invokeMethod(this, &ScriptEngineWorker::resetBrick, Qt::BlockingQueuedConnection);
+		return;
+	}
+
 	QLOG_INFO() << "Stopping robot";
 	QElapsedTimer rbTimer;
 	rbTimer.start();
