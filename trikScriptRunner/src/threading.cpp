@@ -183,7 +183,7 @@ void Threading::reset()
 {
 	mResetMutex.lock();
 	if (mResetStarted) {
-		QLOG_WARN() << "[ScriptRunner] tryAcquireReset: mResetStarted already true (possible race)";
+		QLOG_WARN() << "[ScriptRunner] Threading::reset: mResetStarted already true (possible race)";
 		mResetMutex.unlock();
 		return;
 	}
@@ -404,18 +404,6 @@ void Threading::killThread(const QString &threadId)
 QString Threading::errorMessage() const
 {
 	return mErrorMessage;
-}
-
-bool Threading::tryAcquireReset()
-{
-	mResetMutex.lock();
-	if (mResetStarted) {
-		QLOG_WARN() << "[ScriptRunner] tryAcquireReset: mResetStarted already true (possible race)";
-		mResetMutex.unlock();
-		return false;
-	}
-	mResetStarted = true;
-	return true;
 }
 
 bool Threading::tryLockReset()

@@ -22,6 +22,7 @@
 #include <testUtils/wait.h>
 #include <QCoreApplication>
 #include <QTimer>
+#include <QDateTime>
 
 using namespace tests;
 // Python scripts may take longer than JS under emulation/slow CI.
@@ -136,6 +137,11 @@ int TrikPyRunnerTest::runFromFile(const QString &fileName)
 trikScriptRunner::TrikScriptRunner &TrikPyRunnerTest::scriptRunner()
 {
 	return *mScriptRunner;
+}
+
+void TrikPyRunnerTest::destroyScriptRunner()
+{
+	mScriptRunner.reset();
 }
 
 TEST_F(TrikPyRunnerTest, abortBeforeRun)
@@ -371,4 +377,18 @@ script.wait(300)
 )");
 	const auto err = run(script);
 	EXPECT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikPyRunnerTest, destructorDoesNotDeadlockAfterScriptStop)
+{
+	// Regression test: the Python runner's destructor must complete promptly
+	// after abort, even if the worker was inside a script wait.
+	scriptRunner().run("brick.thread(\"worker\", lambda: None)\n"
+		"script.wait(1000)\n", "_.py");
+	tests::utils::Wait::wait(200);
+	scriptRunner().abort();
+	auto const start = QDateTime::currentMSecsSinceEpoch();
+	destroyScriptRunner();
+	auto const elapsed = QDateTime::currentMSecsSinceEpoch() - start;
+	EXPECT_LT(elapsed, 5000) << "Python runner destructor hang! Took " << elapsed << "ms";
 }
