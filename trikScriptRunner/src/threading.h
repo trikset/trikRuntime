@@ -109,8 +109,6 @@ private:
 
 	/// Utility function which locks reset mutex in case if reset is not started, but does not claim the reset.
 	bool tryLockReset();
-	/// Utility function which locks reset mutex in case if reset is not started.
-	bool tryAcquireReset();
 
 	QHash<QString, QSharedPointer<ScriptThread>> mThreads;
 	QSet<QString> mFinishedThreads;
