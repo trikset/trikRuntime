@@ -37,6 +37,7 @@ protected:
 	int runFromFile(const QString &fileName);
 
 	trikScriptRunner::TrikScriptRunner &scriptRunner();
+	void destroyScriptRunner();
 	QString mStdOut;
 	QString mLogCapture;
 	QsLogging::DestinationPtr mLogCaptureDest;

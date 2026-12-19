@@ -25,6 +25,7 @@
 #include <QRandomGenerator>
 #include <QTimer>
 #include <QOperatingSystemVersion>
+#include <QDateTime>
 
 using namespace tests;
 constexpr auto SCRIPT_EXECUTION_TIMEOUT = 5000;
@@ -141,6 +142,11 @@ int TrikJsRunnerTest::runFromFile(const QString &fileName)
 trikScriptRunner::TrikScriptRunner &TrikJsRunnerTest::scriptRunner()
 {
 	return *mScriptRunner;
+}
+
+void TrikJsRunnerTest::destroyScriptRunner()
+{
+	mScriptRunner.reset();
 }
 
 TEST_F(TrikJsRunnerTest, sanityCheck)
@@ -573,4 +579,29 @@ Threading.joinThread("worker");
 )");
 	const auto err = run(script, "_.js");
 	EXPECT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, destructorDoesNotDeadlockAfterScriptStop)
+{
+	// Deadlock: worker in resetBrick()'s nested event loop, main thread
+	// blocked by BlockingQueuedConnection in ~TrikJavaScriptRunner().
+	//
+	// Path: run a script that enters waitForAll() event loop via threading.
+	// Abort queues stopScript -> Threading::reset -> resetBrick. Worker processes
+	// resetBrick, enters nested event loop, queues mBrick->reset() to main.
+	// But the main thread is already blocked by BlockingQueuedConnection
+	// (from ~TrikJavaScriptRunner called immediately after abort),
+	// so mBrick->reset() never processes, resetCompleted never fires -> DEADLOCK.
+	//
+	// Using threading + joinThread forces the worker into waitForAll()'s
+	// nested event loop, which is the necessary condition for the deadlock.
+
+	scriptRunner().run("Threading.startThread(\"worker\", function() { while(true) { } });"
+		"Threading.joinThread(\"worker\");", "_.js");
+	tests::utils::Wait::wait(200);
+	scriptRunner().abort();
+	auto const start = QDateTime::currentMSecsSinceEpoch();
+	destroyScriptRunner();
+	auto const elapsed = QDateTime::currentMSecsSinceEpoch() - start;
+	EXPECT_LT(elapsed, 5000) << "Destructor deadlock! Took " << elapsed << "ms";
 }
