@@ -50,6 +50,14 @@ void ScriptThread::run()
 	QEventLoop loop;
 	connect(this, &ScriptThread::stopRunning, &loop, &QEventLoop::quit, Qt::DirectConnection);
 
+	// If killThread() → abort() was called before run() entered evaluation,
+	// mAborted is set but isEvaluating() was false, so abortEvaluation()
+	// was never called on the engine. Check preemptively so the engine
+	// starts in the aborted state and the infinite loop terminates.
+	if (mAborted.loadRelaxed()) {
+		mEngine->abortEvaluation();
+	}
+
 	mEngine->evaluate(mScript);
 
 	if (mEngine->hasUncaughtException()) {

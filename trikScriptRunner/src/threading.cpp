@@ -134,8 +134,7 @@ void Threading::waitForAll()
 {
 	QMutexLocker locker(&mThreadsMutex);
 	++mWaitForAllNesting;
-	QLOG_INFO() << "[ScriptRunner] waitForAll nesting:" << mWaitForAllNesting;
-	QLOG_DEBUG() << "[ScriptRunner] waitForAll: re-entrant call at nesting" << mWaitForAllNesting;
+	QLOG_INFO() << "[ScriptRunner] waitForAll called, nesting:" << mWaitForAllNesting;
 
 	QEventLoop wait;
 	connect(this, &Threading::finished, &wait, &QEventLoop::quit);
