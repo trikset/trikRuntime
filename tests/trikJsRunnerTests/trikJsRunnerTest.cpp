@@ -247,7 +247,7 @@ TEST_F(TrikJsRunnerTest, asyncSystemTest)
 	});
 	// Poll for file existence every 100ms instead of fixed sleep
 	auto pollTimer = new QTimer(&wait);
-	QObject::connect(pollTimer, &QTimer::timeout, &wait, [&wait, testFile, pollTimer]() {
+	QObject::connect(pollTimer, &QTimer::timeout, &wait, [&wait, testFile]() {
 		if (QFileInfo::exists(testFile)) {
 			wait.quit();
 		}
