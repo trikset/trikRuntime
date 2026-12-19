@@ -132,22 +132,20 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 
 void Threading::waitForAll()
 {
-	if (mInWaitForAll) {
-		QLOG_WARN() << "[ScriptRunner] Re-entrant waitForAll detected";
-		return;
-	}
-	mInWaitForAll = true;
+	QMutexLocker locker(&mThreadsMutex);
+	++mWaitForAllNesting;
+	QLOG_INFO() << "[ScriptRunner] waitForAll called, nesting:" << mWaitForAllNesting;
 
 	QEventLoop wait;
 	connect(this, &Threading::finished, &wait, &QEventLoop::quit);
-	mThreadsMutex.lock();
 	auto hasThreads = !mThreads.isEmpty();
-	mThreadsMutex.unlock();
+	locker.unlock();
 	if (hasThreads) {
 		wait.exec();
 	}
 
-	mInWaitForAll = false;
+	locker.relock();
+	--mWaitForAllNesting;
 }
 
 void Threading::joinThread(const QString &threadId)
