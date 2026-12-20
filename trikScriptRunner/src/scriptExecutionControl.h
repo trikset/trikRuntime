@@ -16,6 +16,7 @@
 
 #include <QtCore/QList>
 #include <QtCore/QStringList>
+#include <QPointer>
 #include <QTimer>
 
 #include <atomic>
@@ -86,8 +87,7 @@ public Q_SLOTS:
 	/// Resets script execution state, clearing all flags and stopping all timers.
 	void reset() override;
 
-
-	Q_SIGNALS:
+Q_SIGNALS:
 	/// Requests sending a message to a desktop.
 	void textInStdOut(const QString &text);
 
@@ -97,9 +97,8 @@ private:
 	/// for the ov7670 port (video1). Returns true if the command was intercepted.
 	bool redirectLegacyMjpgStreaming(const QString &command);
 
-	QList<QTimer *> mTimers; // Has ownership.
+	QList<QPointer<QTimer>> mTimers; // Has ownership, guarded by QPointer.
 	trikControl::BrickInterface *mBrick {}; //Does not have ownership
-
 
 	/// True, if a system is in event-driven running mode, so it shall wait for events when script is executed.
 	/// If it is false, script will exit immediately.
