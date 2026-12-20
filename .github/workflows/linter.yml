@@ -14,7 +14,9 @@ concurrency:
   
 jobs:
   ubuntu-latest:
-    runs-on: ubuntu-latest
+    # Ubuntu 22.04 provides GCC 11's ASan/LSan, which reports indirect leaks
+    # of suppressed roots (unlike newer sanitizer runtimes).
+    runs-on: ubuntu-22.04
     defaults:
       run:
         shell: bash
@@ -69,7 +71,7 @@ jobs:
             mkdir -p build && cd build && echo "BUILD_DIR=${PWD}" >> $GITHUB_ENV
             qmake CONFIG+=release CONFIG+=trik_not_brick CONFIG+=tests \
                   CONFIG+=ccache CONFIG+=sanitizer \
-                  CONFIG+=sanitize_undefined \
+                  CONFIG+=sanitize_undefined CONFIG+=sanitize_address \
                   PYTHON_VERSION=$(python3 --version | grep -o '3\.[^.]\+') \
                   PYTHON_DIR=$(which python3 | xargs dirname | xargs dirname) \
                   "$GITHUB_WORKSPACE/"
@@ -85,6 +87,25 @@ jobs:
         run: |
             bear -- make -j $(nproc) all
         working-directory: ${{ env.BUILD_DIR }}
+
+      - name: Verify LSAN suppressions
+        run: diff -u resources/lsan.supp build/bin/lsan.supp
+
+      - name: Fix kernel mmap rnd bits
+        # ASan in older toolchains is incompatible with high-entropy ASLR on
+        # newer kernels: https://reviews.llvm.org/D148280
+        run: sudo sysctl vm.mmap_rnd_bits=28 || true
+
+      - name: Unit tests
+        timeout-minutes: 10
+        working-directory: ${{ env.BUILD_DIR }}
+        run: |
+            export PYTHONVERBOSE=2
+            export PYTHONDEBUG=2
+            export PYTHONMALLOC=malloc_debug
+            export PYTHONFAULTHANDLER=1
+            export PYTHONDEVMODE=1 #only from 3.7, overrides PYTHONMALLOC and some other
+            "$GITHUB_WORKSPACE/scripts/run-lsan-tests.sh"
   
       - name: Clang-tidy
         uses: cpp-linter/cpp-linter-action@v2.20.0
