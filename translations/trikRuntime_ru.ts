@@ -5,56 +5,56 @@
     <name>Accelerometer</name>
     <message>
         <source>Accelerometer:</source>
-        <translation>Акселерометр:</translation>
+        <translation type="vanished">Акселерометр:</translation>
     </message>
 </context>
 <context>
     <name>Camera</name>
     <message>
         <source>Camera is not available</source>
-        <translation>Камера недоступна</translation>
+        <translation type="vanished">Камера недоступна</translation>
     </message>
 </context>
 <context>
     <name>CommunicationSettings</name>
     <message>
         <source>Comm settings</source>
-        <translation>Взаимодействие</translation>
+        <translation type="vanished">Взаимодействие</translation>
     </message>
     <message>
         <source>(Press &apos;Enter&apos; to edit)</source>
-        <translation>(Нажмите &apos;Enter&apos; для изменения)</translation>
+        <translation type="vanished">(Нажмите &apos;Enter&apos; для изменения)</translation>
     </message>
     <message>
         <source>Hull number:</source>
-        <translation>Бортномер:</translation>
+        <translation type="vanished">Бортномер:</translation>
     </message>
     <message>
         <source>Leader IP:</source>
-        <translation>IP ведущего:</translation>
+        <translation type="vanished">IP ведущего:</translation>
     </message>
     <message>
         <source>(last two numbers)</source>
-        <translation>(последние два числа)</translation>
+        <translation type="vanished">(последние два числа)</translation>
     </message>
     <message>
         <source>Connect</source>
-        <translation>Подключиться</translation>
+        <translation type="vanished">Подключиться</translation>
     </message>
     <message>
         <source>Invalid IP</source>
-        <translation>Некорректный IP</translation>
+        <translation type="vanished">Некорректный IP</translation>
     </message>
 </context>
 <context>
     <name>ConfirmAction</name>
     <message>
         <source>No</source>
-        <translation>Нет</translation>
+        <translation type="vanished">Нет</translation>
     </message>
     <message>
         <source>Yes</source>
-        <translation>Да</translation>
+        <translation type="vanished">Да</translation>
     </message>
 </context>
 <context>
@@ -65,15 +65,15 @@
     </message>
     <message>
         <source>Confirm deletion</source>
-        <translation>Подтвердите удаление</translation>
+        <translation type="vanished">Подтвердите удаление</translation>
     </message>
     <message>
         <source>Are you sure you want to delete all the files?</source>
-        <translation>Вы уверены, что хотите удалить все файлы?</translation>
+        <translation type="vanished">Вы уверены, что хотите удалить все файлы?</translation>
     </message>
     <message>
         <source>Are you sure you want to delete file?</source>
-        <translation>Вы уверены, что хотите удалить файл?</translation>
+        <translation type="vanished">Вы уверены, что хотите удалить файл?</translation>
     </message>
     <message>
         <source>No</source>
@@ -85,7 +85,7 @@
     </message>
     <message>
         <source>Delete all ...</source>
-        <translation>Удалить все ...</translation>
+        <translation type="vanished">Удалить все ...</translation>
     </message>
 </context>
 <context>
@@ -99,61 +99,61 @@
     <name>Gyroscope</name>
     <message>
         <source>Gyroscope:</source>
-        <translation>Гироскоп:</translation>
+        <translation type="vanished">Гироскоп:</translation>
     </message>
 </context>
 <context>
     <name>Information</name>
     <message>
         <source>OS version:</source>
-        <translation>Версия ОС:</translation>
+        <translation type="vanished">Версия ОС:</translation>
     </message>
     <message>
         <source>Unknown</source>
-        <translation>Неизвестно</translation>
+        <translation type="vanished">Неизвестно</translation>
     </message>
     <message>
         <source>MAC address:</source>
-        <translation>MAC-адрес:</translation>
+        <translation type="vanished">MAC-адрес:</translation>
     </message>
     <message>
         <source>Not found</source>
-        <translation>Не найден</translation>
+        <translation type="vanished">Не найден</translation>
     </message>
     <message>
         <source>Icons by</source>
-        <translation>Иконки</translation>
+        <translation type="vanished">Иконки</translation>
     </message>
     <message>
         <source>Wi-Fi adapter:</source>
-        <translation>Wi-Fi адаптер:</translation>
+        <translation type="vanished">Wi-Fi адаптер:</translation>
     </message>
     <message>
         <source>Serial mode:</source>
-        <translation>Режим serial:</translation>
+        <translation type="vanished">Режим serial:</translation>
     </message>
     <message>
         <source>Icons8,</source>
-        <translation>Icons8,</translation>
+        <translation type="vanished">Icons8,</translation>
     </message>
     <message>
         <source>Flaticon,</source>
-        <translation>Flaticon,</translation>
+        <translation type="vanished">Flaticon,</translation>
     </message>
     <message>
         <source>Svgrepo</source>
-        <translation>Svgrepo</translation>
+        <translation type="vanished">Svgrepo</translation>
     </message>
 </context>
 <context>
     <name>Language</name>
     <message>
         <source>Confirm the change</source>
-        <translation>Подтвердите изменение</translation>
+        <translation type="vanished">Подтвердите изменение</translation>
     </message>
     <message>
         <source>Are you sure you want to change the language?</source>
-        <translation>Вы уверены, что хотите сменить язык?</translation>
+        <translation type="vanished">Вы уверены, что хотите сменить язык?</translation>
     </message>
     <message>
         <source>No</source>
@@ -177,7 +177,7 @@
     </message>
     <message>
         <source>Select language:</source>
-        <translation>Выберите язык:</translation>
+        <translation type="vanished">Выберите язык:</translation>
     </message>
 </context>
 <context>
@@ -215,7 +215,7 @@
     <name>MainMenu</name>
     <message>
         <source>Running </source>
-        <translation>Выполняется </translation>
+        <translation type="vanished">Выполняется </translation>
     </message>
     <message>
         <source>Confirm the shutdown</source>
@@ -235,15 +235,15 @@
     </message>
     <message>
         <source>Files</source>
-        <translation>Файлы</translation>
+        <translation type="vanished">Файлы</translation>
     </message>
     <message>
         <source>Testing</source>
-        <translation>Тестирование</translation>
+        <translation type="vanished">Тестирование</translation>
     </message>
     <message>
         <source>Settings</source>
-        <translation>Настройки</translation>
+        <translation type="vanished">Настройки</translation>
     </message>
     <message>
         <source>Camera</source>
@@ -251,7 +251,7 @@
     </message>
     <message>
         <source>Running direct command</source>
-        <translation>Выполняется команда с компьютера</translation>
+        <translation type="vanished">Выполняется команда с компьютера</translation>
     </message>
     <message>
         <source>Keep holding to turn off the controller</source>
@@ -259,27 +259,27 @@
     </message>
     <message>
         <source>Keep holding to turn off the controller.</source>
-        <translation>Удерживайте кнопку для выключения.</translation>
+        <translation type="vanished">Удерживайте кнопку для выключения.</translation>
     </message>
     <message>
         <source>Name: </source>
-        <translation>Имя: </translation>
+        <translation type="vanished">Имя: </translation>
     </message>
     <message>
         <source>IP: </source>
-        <translation>IP: </translation>
+        <translation type="vanished">IP: </translation>
     </message>
     <message>
         <source>no connection</source>
-        <translation>нет соединения</translation>
+        <translation type="vanished">нет соединения</translation>
     </message>
     <message>
         <source>Hull number: </source>
-        <translation>Бортномер: </translation>
+        <translation type="vanished">Бортномер: </translation>
     </message>
     <message>
         <source>Network</source>
-        <translation>Сеть</translation>
+        <translation type="vanished">Сеть</translation>
     </message>
 </context>
 <context>
@@ -294,22 +294,22 @@
     </message>
     <message>
         <source>Select mode:</source>
-        <translation>Выберите тему:</translation>
+        <translation type="vanished">Выберите тему:</translation>
     </message>
     <message>
         <source>Light</source>
-        <translation>Светлая</translation>
+        <translation type="vanished">Светлая</translation>
     </message>
     <message>
         <source>Dark</source>
-        <translation>Темная</translation>
+        <translation type="vanished">Темная</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>Graphical user interface, TRIK Studio runtime environment and script runner of a robot</source>
-        <translation>Графический интерфейс, среда времени выполнения для TRIK Studio и исполнитель скриптов на роботе</translation>
+        <translation type="vanished">Графический интерфейс, среда времени выполнения для TRIK Studio и исполнитель скриптов на роботе</translation>
     </message>
     <message>
         <source>Warning</source>
@@ -337,61 +337,61 @@
     </message>
     <message>
         <source>Print this help text.</source>
-        <translation>Вывести этот текст справки.</translation>
+        <translation type="vanished">Вывести этот текст справки.</translation>
     </message>
     <message>
         <source>Ignore all locale options and use English language</source>
-        <translation>Игнорировать настройки локали и использовать английский язык</translation>
+        <translation type="vanished">Игнорировать настройки локали и использовать английский язык</translation>
     </message>
     <message>
         <source>Path to a directory where all configs for TRIK runtime are stored. Config files are
 	system-config.xml (system-wide configuration of robot hardware for trikControl library) and
 	model-config.xml (configuration of current model).</source>
-        <translation>Путь к каталогу, где хранятся все конфигурации TRIK runtime...</translation>
+        <translation type="vanished">Путь к каталогу, где хранятся все конфигурации TRIK runtime...</translation>
     </message>
     <message>
         <source>Path to a directory where core dump will be saved in case of creation.</source>
-        <translation>Путь к каталогу для сохранения дампа памяти...</translation>
+        <translation type="vanished">Путь к каталогу для сохранения дампа памяти...</translation>
     </message>
     <message>
         <source>Positional arguments:</source>
-        <translation>Позиционные аргументы:</translation>
+        <translation type="vanished">Позиционные аргументы:</translation>
     </message>
     <message>
         <source>Options</source>
-        <translation>Опции</translation>
+        <translation type="vanished">Опции</translation>
     </message>
     <message>
         <source>Flags</source>
-        <translation>Флаги</translation>
+        <translation type="vanished">Флаги</translation>
     </message>
     <message>
         <source>File with script to execute</source>
-        <translation>Файл со скриптом для выполнения</translation>
+        <translation type="vanished">Файл со скриптом для выполнения</translation>
     </message>
     <message>
         <source>(optional of -js or -py option is specified)</source>
-        <translation>(необязательно, если указана опция -js или -py)</translation>
+        <translation type="vanished">(необязательно, если указана опция -js или -py)</translation>
     </message>
     <message>
         <source>JavaScript script to be executed directly from command line.</source>
-        <translation>JavaScript-скрипт для выполнения из командной строки.</translation>
+        <translation type="vanished">JavaScript-скрипт для выполнения из командной строки.</translation>
     </message>
     <message>
         <source>Example:</source>
-        <translation>Пример:</translation>
+        <translation type="vanished">Пример:</translation>
     </message>
     <message>
         <source>Python script to be executed directly from command line.</source>
-        <translation>Python-скрипт для выполнения из командной строки.</translation>
+        <translation type="vanished">Python-скрипт для выполнения из командной строки.</translation>
     </message>
     <message>
         <source>Disable display support. When this flag is active, trikRun can work without QWS or even physical display</source>
-        <translation>Отключить поддержку дисплея...</translation>
+        <translation type="vanished">Отключить поддержку дисплея...</translation>
     </message>
     <message>
         <source>Runner of JavaScript and Python files.</source>
-        <translation>Исполнитель JavaScript и Python файлов.</translation>
+        <translation type="vanished">Исполнитель JavaScript и Python файлов.</translation>
     </message>
 </context>
 <context>
@@ -432,30 +432,30 @@
     <name>RunningCodeComponent</name>
     <message>
         <source>Press Power to abort</source>
-        <translation>Нажмите кнопку Питание для выхода</translation>
+        <translation type="vanished">Нажмите кнопку Питание для выхода</translation>
     </message>
 </context>
 <context>
     <name>Settings</name>
     <message>
         <source>Comm settings</source>
-        <translation>Взаимодействие</translation>
+        <translation type="vanished">Взаимодействие</translation>
     </message>
     <message>
         <source>Language</source>
-        <translation>Язык / Language</translation>
+        <translation type="vanished">Язык / Language</translation>
     </message>
     <message>
         <source>System settings</source>
-        <translation>Настройки системы</translation>
+        <translation type="vanished">Настройки системы</translation>
     </message>
     <message>
         <source>Appearance</source>
-        <translation>Вид</translation>
+        <translation type="vanished">Вид</translation>
     </message>
     <message>
         <source>About</source>
-        <translation>О системе</translation>
+        <translation type="vanished">О системе</translation>
     </message>
     <message>
         <source>Version</source>
@@ -466,15 +466,15 @@
     <name>SystemSettings</name>
     <message>
         <source>Directory &apos;Files&apos; is ...</source>
-        <translation>Папка &apos;Файлы&apos; - это ...</translation>
+        <translation type="vanished">Папка &apos;Файлы&apos; - это ...</translation>
     </message>
     <message>
         <source>only &apos;scripts&apos; directory</source>
-        <translation>папка со скриптами</translation>
+        <translation type="vanished">папка со скриптами</translation>
     </message>
     <message>
         <source>full the system</source>
-        <translation>вся файловая система</translation>
+        <translation type="vanished">вся файловая система</translation>
     </message>
 </context>
 <context>
@@ -497,11 +497,11 @@
     </message>
     <message>
         <source>Encoders</source>
-        <translation>Энкодеры</translation>
+        <translation type="vanished">Энкодеры</translation>
     </message>
     <message>
         <source>Sensors</source>
-        <translation>Сенсоры</translation>
+        <translation type="vanished">Сенсоры</translation>
     </message>
     <message>
         <source>PWM capture</source>
@@ -509,23 +509,23 @@
     </message>
     <message>
         <source>Servo motors</source>
-        <translation>Сервоприводы</translation>
+        <translation type="vanished">Сервоприводы</translation>
     </message>
     <message>
         <source>Power motors</source>
-        <translation>Силовые моторы</translation>
+        <translation type="vanished">Силовые моторы</translation>
     </message>
     <message>
         <source>Accelerometer</source>
-        <translation>Акселерометр</translation>
+        <translation type="vanished">Акселерометр</translation>
     </message>
     <message>
         <source>Gyroscope</source>
-        <translation>Гироскоп</translation>
+        <translation type="vanished">Гироскоп</translation>
     </message>
     <message>
         <source>Camera</source>
-        <translation>Камера</translation>
+        <translation type="vanished">Камера</translation>
     </message>
 </context>
 <context>
@@ -536,34 +536,34 @@
     </message>
     <message>
         <source>Search Wi-Fi</source>
-        <translation>Поиск Wi-Fi</translation>
+        <translation type="vanished">Поиск Wi-Fi</translation>
     </message>
     <message>
         <source>Network parameters:</source>
-        <translation>Параметры сети:</translation>
+        <translation type="vanished">Параметры сети:</translation>
     </message>
     <message>
         <source>Name: </source>
-        <translation>Имя: </translation>
+        <translation type="vanished">Имя: </translation>
     </message>
     <message>
         <source>not found</source>
-        <translation>не найдено</translation>
+        <translation type="vanished">не найдено</translation>
     </message>
     <message>
         <source>Password: </source>
-        <translation>Пароль: </translation>
+        <translation type="vanished">Пароль: </translation>
     </message>
     <message>
         <source>IP address: </source>
-        <translation>IP-адрес: </translation>
+        <translation type="vanished">IP-адрес: </translation>
     </message>
 </context>
 <context>
     <name>WiFiClient</name>
     <message>
         <source>Confirm connection</source>
-        <translation>Подтвердите подключение</translation>
+        <translation type="vanished">Подтвердите подключение</translation>
     </message>
     <message>
         <source>Are you sure you want to connect to open WiFi network?</source>
@@ -579,54 +579,54 @@
     </message>
     <message>
         <source>Are you sure you want to connect to open Wi-Fi network?</source>
-        <translation>Вы действительно хотите подключиться к незащищённой сети?</translation>
+        <translation type="vanished">Вы действительно хотите подключиться к незащищённой сети?</translation>
     </message>
     <message>
         <source>connecting...</source>
-        <translation>соединение...</translation>
+        <translation type="vanished">соединение...</translation>
     </message>
     <message>
         <source>no connection</source>
-        <translation>нет соединения</translation>
+        <translation type="vanished">нет соединения</translation>
     </message>
     <message>
         <source>error</source>
-        <translation>ошибка</translation>
+        <translation type="vanished">ошибка</translation>
     </message>
     <message>
         <source>Enable access point</source>
-        <translation>Включить точку доступа</translation>
+        <translation type="vanished">Включить точку доступа</translation>
     </message>
     <message>
         <source>IP: </source>
-        <translation>IP: </translation>
+        <translation type="vanished">IP: </translation>
     </message>
     <message>
         <source>Available networks:</source>
-        <translation>Доступные сети:</translation>
+        <translation type="vanished">Доступные сети:</translation>
     </message>
     <message>
         <source>Scanning...</source>
-        <translation>Поиск...</translation>
+        <translation type="vanished">Поиск...</translation>
     </message>
 </context>
 <context>
     <name>WiFiInit</name>
     <message>
         <source>Network initialization in process</source>
-        <translation>Инициализация сети</translation>
+        <translation type="vanished">Инициализация сети</translation>
     </message>
     <message>
         <source>Please wait</source>
-        <translation>Пожалуйста, подождите</translation>
+        <translation type="vanished">Пожалуйста, подождите</translation>
     </message>
     <message>
         <source>Press Escape for break</source>
-        <translation>Нажмите Escape, чтобы выйти</translation>
+        <translation type="vanished">Нажмите Escape, чтобы выйти</translation>
     </message>
     <message>
         <source>Restoring previous network mode</source>
-        <translation>Восстановление режима сети</translation>
+        <translation type="vanished">Восстановление режима сети</translation>
     </message>
 </context>
 <context>
@@ -644,18 +644,18 @@
     <name>WiFiModeSelection</name>
     <message>
         <source>Wi-Fi client</source>
-        <translation>Wi-Fi клиент</translation>
+        <translation type="vanished">Wi-Fi клиент</translation>
     </message>
     <message>
         <source>Wi-Fi access point</source>
-        <translation>Wi-Fi точка доступа</translation>
+        <translation type="vanished">Wi-Fi точка доступа</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
         <source>TRIK</source>
-        <translation>ТРИК</translation>
+        <translation type="vanished">ТРИК</translation>
     </message>
 </context>
 <context>
@@ -824,7 +824,7 @@
     <name>trikGui::Controller</name>
     <message>
         <source>direct command</source>
-        <translation>команда с компьютера</translation>
+        <translation type="vanished">команда с компьютера</translation>
     </message>
 </context>
 <context>
@@ -895,11 +895,11 @@
     </message>
     <message>
         <source>USB</source>
-        <translation>USB</translation>
+        <translation type="vanished">USB</translation>
     </message>
     <message>
         <source>Built-in</source>
-        <translation>встроенный</translation>
+        <translation type="vanished">встроенный</translation>
     </message>
 </context>
 <context>
