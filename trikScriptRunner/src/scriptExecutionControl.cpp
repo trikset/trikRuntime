@@ -104,18 +104,18 @@ void ScriptExecutionControl::reset()
 	Q_EMIT stopWaiting();
 	for (auto &&timerPtr : mTimers) {
 		if (!timerPtr) {
-			// Timer was already freed by QJSEngine GC — skip.
 			continue;
 		}
 
 		auto *timerThread = timerPtr->thread();
 		if (timerThread && timerThread->isRunning()) {
-			// Thread is alive — stop synchronously on its thread, then delete.
-			QMetaObject::invokeMethod(timerPtr, &QTimer::stop, Qt::BlockingQueuedConnection);
-			delete timerPtr;
+			// Thread is alive — queue stop and deferred delete on its event loop.
+			// BlockingQueuedConnection would deadlock if the thread is in shutdown.
+			QMetaObject::invokeMethod(timerPtr, &QTimer::stop, Qt::QueuedConnection);
+			timerPtr->deleteLater();
 		} else {
-			// Thread has exited — deleteLater would queue on a dead thread.
-			// QTimer has no thread-affine data, direct delete is safe.
+			// Thread has exited — deleteLater would queue on a dead thread
+			// and never process. Delete directly (QTimer has no thread-affine data).
 			delete timerPtr;
 		}
 	}
