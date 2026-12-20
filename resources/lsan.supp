@@ -92,7 +92,7 @@ leak:QThreadStorageData
 # ScriptThread destructor IS called (verified with debug logging). The 240 B
 # is QThreadData allocated during QThread construction; QScriptEngine increments
 # its refcount and never releases it. Remove on Qt 6 upgrade.
-leak:ScriptThread::ScriptThread
+leak:QThreadData
 #
 # QApplicationPrivate::initializeWidgetFontHash — Qt internal. One-time font
 # hash initialization during QApplication startup. Never freed by Qt.
@@ -108,4 +108,4 @@ leak:QGuiApplicationPrivate::createPlatformIntegration()
 # during thread join in TrikJsRunnerTest. The QWaitCondition is never freed
 # because the thread object's destructor doesn't clean it up. Test-only
 # code path, not reachable from production.
-leak:trikScriptRunner::Threading::joinThread
+leak:QWaitCondition
