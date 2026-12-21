@@ -85,9 +85,4 @@ jobs:
       - name: Unit tests
         timeout-minutes: 30
         run: |
-            export PYTHONVERBOSE=2
-            export PYTHONDEBUG=2
-            export PYTHONMALLOC=malloc_debug
-            export PYTHONFAULTHANDLER=1
-            export PYTHONDEVMODE=1
             "$GITHUB_WORKSPACE/scripts/run-lsan-tests.sh"
