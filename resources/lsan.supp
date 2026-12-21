@@ -94,6 +94,11 @@ leak:QThreadStorageData
 # its refcount and never releases it. Remove on Qt 6 upgrade.
 leak:QThreadData
 #
+# QScriptEnginePrivate::qobjectData — QScriptEngine wraps QObjects as script
+# values and creates internal connections via QObject::connect that are never
+# cleaned up when the engine is destroyed. Qt 5.15 Script internal.
+leak:QScriptEnginePrivate::qobjectData
+#
 # QApplicationPrivate::initializeWidgetFontHash — Qt internal. One-time font
 # hash initialization during QApplication startup. Never freed by Qt.
 leak:QApplicationPrivate::initializeWidgetFontHash
