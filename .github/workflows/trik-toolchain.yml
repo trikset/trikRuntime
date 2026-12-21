@@ -132,7 +132,7 @@ jobs:
             mkdir -p build
             cd build
             qmake \
-            CONFIG+=release CONFIG+=tests CONFIG+=force_debug_info CONFIG+=precompile_header \
+            CONFIG+=release CONFIG+=tests CONFIG+=ccache CONFIG+=force_debug_info CONFIG+=precompile_header \
             PKGCONFIG+=python-3.${TARGET_PYTHON_VERSION_MINOR}-embed \
             PYTHON_VERSION=3.${TARGET_PYTHON_VERSION_MINOR} \
             PYTHONQT_GENERATED_PATH="${{ github.workspace }}/PythonQt/PythonQt/generated_cpp_${QT_VERSION}_triksdk" \
@@ -153,7 +153,7 @@ jobs:
             cd build
             rm -rf .* *
             qmake CONFIG+=trik_not_brick \
-            CONFIG+=release CONFIG+=tests CONFIG+=force_debug_info CONFIG+=precompile_header \
+            CONFIG+=release CONFIG+=tests CONFIG+=ccache CONFIG+=force_debug_info CONFIG+=precompile_header \
             PKGCONFIG+=python-3.${TARGET_PYTHON_VERSION_MINOR}-embed \
             PYTHON_VERSION=3.${TARGET_PYTHON_VERSION_MINOR} \
             PYTHONQT_GENERATED_PATH="${{ github.workspace }}/PythonQt/PythonQt/generated_cpp_${QT_VERSION}_triksdk" \
