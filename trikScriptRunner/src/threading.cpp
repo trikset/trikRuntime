@@ -169,8 +169,9 @@ void Threading::joinThread(const QString &threadId)
 		return;
 	}
 
+	auto thread = mThreads[threadId];
 	threadsMutexLocker.unlock();
-	mThreads[threadId]->wait();
+	thread->wait();
 }
 
 ScriptEngine *Threading::cloneEngine(ScriptEngine *engine, const QString &script)
