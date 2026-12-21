@@ -261,6 +261,11 @@ void Threading::reset()
 	mResetStarted = false;
 }
 
+void Threading::cleanupTimers()
+{
+	mScriptControl.cleanupTimers();
+}
+
 void Threading::threadFinished(const QString &id)
 {
 	QLOG_INFO() << "[ScriptRunner] Thread state:" << id << "-> finished";
