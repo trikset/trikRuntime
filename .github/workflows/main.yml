@@ -149,6 +149,7 @@ jobs:
           echo ------
           export TRIK_PYTHONPATH=$(cygpath -w "$pythonLocation/Lib")
           export PYTHONDEVMODE=1
+          export QT_FATAL_WARNINGS=1
           mingw32-make check -k
 
       - name: Prepare for RDP connection
