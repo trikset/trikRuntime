@@ -92,10 +92,15 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 
 	QMutexLocker threadsMutexLocker(&mThreadsMutex);
 	if (mThreads.contains(threadId)) {
-		QLOG_ERROR() << "[ScriptRunner] Attempt to create a thread with an already occupied id" << threadId;
-		mErrorMessage = tr("Attempt to create a thread with an already occupied id %1").arg(threadId);
-		mThreads[threadId]->abort();
-		return;
+		if (mThreads[threadId]->isRunning()) {
+			QLOG_ERROR() << "[ScriptRunner] Attempt to create a thread with an already occupied id" << threadId;
+			mErrorMessage = tr("Attempt to create a thread with an already occupied id %1").arg(threadId);
+			mThreads[threadId]->abort();
+			return;
+		}
+
+		QLOG_INFO() << "[ScriptRunner] Thread" << threadId << "finished, cleanup pending, re-creating";
+		mThreads.remove(threadId);
 	}
 
 	if (mPreventFromStart.contains(threadId)) {
