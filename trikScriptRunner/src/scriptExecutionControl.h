@@ -17,6 +17,7 @@
 #include <QtCore/QList>
 #include <QtCore/QHash>
 #include <QtCore/QThread>
+#include <QtCore/QMutex>
 #include <QtCore/QStringList>
 #include <QTimer>
 
@@ -102,6 +103,7 @@ private:
 	/// for the ov7670 port (video1). Returns true if the command was intercepted.
 	bool redirectLegacyMjpgStreaming(const QString &command);
 
+	mutable QMutex mTimersMutex; // Protects mTimers from concurrent access across threads.
 	QHash<QThread*, QList<QTimer*>> mTimers; // Has ownership, keyed by owning thread.
 	trikControl::BrickInterface *mBrick {}; //Does not have ownership
 

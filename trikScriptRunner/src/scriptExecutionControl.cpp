@@ -91,6 +91,7 @@ ScriptExecutionControl::ScriptExecutionControl(trikControl::BrickInterface *bric
 
 ScriptExecutionControl::~ScriptExecutionControl()
 {
+	QMutexLocker locker(&mTimersMutex);
 	mTimers.clear();
 }
 
@@ -99,30 +100,40 @@ void ScriptExecutionControl::reset()
 	QLOG_INFO() << "ScriptExecutionControl::reset() from thread" << QThread::currentThread();
 	mInEventDrivenMode = false;
 	Q_EMIT stopWaiting();
-	// Use deleteLater for timers on other threads.
-	for (auto &timers : mTimers) {
-		for (auto *timer : timers) {
+
+	QHash<QThread*, QList<QTimer*>> timers;
+	{
+		QMutexLocker locker(&mTimersMutex);
+		timers = std::move(mTimers);
+	}
+
+	for (auto &list : timers) {
+		for (auto *timer : list) {
 			if (timer) {
 				QMetaObject::invokeMethod(timer, &QTimer::stop, Qt::QueuedConnection);
 				timer->deleteLater();
 			}
 		}
 	}
-
-	mTimers.clear();
 }
 
 void ScriptExecutionControl::cleanupTimers()
 {
-	// Delete all timers owned by the current thread. QTimer destructor
-	// calls killTimer() internally — no need to stop() first.
-	qDeleteAll(mTimers.take(QThread::currentThread()));
+	QList<QTimer*> timers;
+	{
+		QMutexLocker locker(&mTimersMutex);
+		timers = mTimers.take(QThread::currentThread());
+	}
+	qDeleteAll(timers);
 }
 
 QObject *ScriptExecutionControl::timer(int milliseconds)
 {
 	auto result = new QTimer();
-	mTimers[QThread::currentThread()].append(result);
+	{
+		QMutexLocker locker(&mTimersMutex);
+		mTimers[QThread::currentThread()].append(result);
+	}
 	result->start(milliseconds);
 	return result;
 }
