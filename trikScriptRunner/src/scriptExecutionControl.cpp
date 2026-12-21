@@ -99,17 +99,14 @@ void ScriptExecutionControl::reset()
 	QLOG_INFO() << "ScriptExecutionControl::reset() from thread" << QThread::currentThread();
 	mInEventDrivenMode = false;
 	Q_EMIT stopWaiting();
-	// Use deleteLater for all remaining timers. Timers on alive threads are
-	// deleted when their thread's event loop processes the DeferredDelete.
-	// Timers on stopped threads are deleted when the QThread is destroyed
-	// (Qt processes pending DeferredDelete events during QThread cleanup).
-	for (auto &&timerPtr : mTimers) {
-		if (!timerPtr) {
-			continue;
+	// Use deleteLater for timers on other threads.
+	for (auto &timers : mTimers) {
+		for (auto *timer : timers) {
+			if (timer) {
+				QMetaObject::invokeMethod(timer, &QTimer::stop, Qt::QueuedConnection);
+				timer->deleteLater();
+			}
 		}
-
-		QMetaObject::invokeMethod(timerPtr, &QTimer::stop, Qt::QueuedConnection);
-		timerPtr->deleteLater();
 	}
 
 	mTimers.clear();
@@ -117,25 +114,15 @@ void ScriptExecutionControl::reset()
 
 void ScriptExecutionControl::cleanupTimers()
 {
-	// Called from ScriptThread after the evaluation loop exits.
-	// Only delete timers that belong to THIS thread — mTimers is shared
-	// across all ScriptThread instances.
-	auto *currentThread = QThread::currentThread();
-	for (auto it = mTimers.begin(); it != mTimers.end(); ) {
-		if (*it && (*it)->thread() == currentThread) {
-			(*it)->stop();
-			delete *it;
-			it = mTimers.erase(it);
-		} else {
-			++it;
-		}
-	}
+	// Delete all timers owned by the current thread. QTimer destructor
+	// calls killTimer() internally — no need to stop() first.
+	qDeleteAll(mTimers.take(QThread::currentThread()));
 }
 
 QObject *ScriptExecutionControl::timer(int milliseconds)
 {
 	auto result = new QTimer();
-	mTimers.append(result);
+	mTimers[QThread::currentThread()].append(result);
 	result->start(milliseconds);
 	return result;
 }
