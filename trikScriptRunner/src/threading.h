@@ -70,6 +70,9 @@ public:
 	/// Aborts evalutation of all threads, resets to initial state.
 	Q_INVOKABLE void reset();
 
+	/// Cleans up the script control's timers on the current thread.
+	void cleanupTimers();
+
 	/// The last error message.
 	[[nodiscard]] QString errorMessage() const;
 

@@ -77,12 +77,14 @@ void TrikJsRunnerTest::TearDown()
 {
 	// Drain stale completed signals before reset
 	mScriptRunner.reset();
-	// Now safe to remove log capture — no more pending log messages from worker threads
+	// Destroy brick first — this stops all background hardware threads
+	// (RangeSensorWorker, etc.) that may still be writing to the log capture.
+	mBrick.reset();
+	// Now safe to remove log capture — no more background threads alive.
 	if (mLogCaptureDest) {
 		QsLogging::Logger::instance().removeDestination(mLogCaptureDest);
 		mLogCaptureDest.reset();
 	}
-	mBrick.reset();
 }
 
 int TrikJsRunnerTest::run(const QString &script, const QString &file)

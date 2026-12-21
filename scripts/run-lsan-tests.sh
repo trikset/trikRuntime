@@ -13,5 +13,13 @@ else
 	export LSAN_OPTIONS="suppressions=${PWD}/bin/lsan.supp:fast_unwind_on_malloc=0"
 fi
 export QT_QPA_PLATFORM=minimal
+# Qt runtime warnings abort the process. Fix the warning at the source,
+# don't suppress it here. Pre-set environment vars to avoid spurious
+# warnings from headless/container runners (RockyLinux CI).
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/runtime-root}"
+export HOME="${HOME:-${PWD}}"
+# PulseAudio client library warns in headless containers — suppress connection attempt.
+export PULSE_SERVER="${PULSE_SERVER:-none}"
+export QT_FATAL_WARNINGS=1
 
 make -k check TESTARGS="-platform minimal" 2>&1

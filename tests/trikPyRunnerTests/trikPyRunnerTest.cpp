@@ -15,6 +15,7 @@
 #include "trikPyRunnerTest.h"
 
 #include <QtCore/QEventLoop>
+#include <QtCore/QDir>
 #include <QtCore/QFile>
 
 #include <trikControl/brickFactory.h>
@@ -371,10 +372,10 @@ script.wait(50)
 TEST_F(TrikPyRunnerTest, includeFromScriptThread)
 {
 	// Python: call script.writeToFile from timer callback
-	const auto script = QString::fromUtf8(R"(
-script.repeat(50, lambda: script.writeToFile("/dev/null", "ping"))
-script.wait(300)
-)");
+	const auto script = QStringLiteral(
+		"script.repeat(50, lambda: script.writeToFile(\"%1/trik-test-ping.txt\", \"ping\"))\n"
+		"script.wait(300)\n"
+	).arg(QDir::tempPath());
 	const auto err = run(script);
 	EXPECT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }

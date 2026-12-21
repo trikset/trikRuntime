@@ -81,6 +81,10 @@ public Q_SLOTS:
 	/// Resets script execution state, clearing all flags and stopping all timers.
 	virtual void reset() = 0;
 
+	/// Cleans up all timers created by this control. Must be called from the
+	/// thread that owns the timers (the script thread), not from the worker thread.
+	virtual void cleanupTimers() = 0;
+
 Q_SIGNALS:
 	/// Emitted when script requested system to abort execution.
 	void quitSignal();

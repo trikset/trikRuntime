@@ -86,6 +86,10 @@ void ScriptThread::run()
 	}
 
 	mEvaluationFinished.storeRelaxed(1);
+	// Clean up timers on this thread before exiting. The worker's reset()
+	// runs on a different thread and would produce cross-thread Qt warnings
+	// if it tried to stop or delete timers from there.
+	mThreading.cleanupTimers();
 	QLOG_INFO() << "Ended evaluation, thread" << this;
 }
 

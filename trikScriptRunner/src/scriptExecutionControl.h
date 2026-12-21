@@ -87,6 +87,10 @@ public Q_SLOTS:
 	/// Resets script execution state, clearing all flags and stopping all timers.
 	void reset() override;
 
+	/// Stops and deletes all timers on the current thread. Safe to call only
+	/// from the thread that created the timers (ScriptThread).
+	void cleanupTimers() override;
+
 Q_SIGNALS:
 	/// Requests sending a message to a desktop.
 	void textInStdOut(const QString &text);
