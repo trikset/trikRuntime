@@ -15,8 +15,10 @@
 #pragma once
 
 #include <QtCore/QList>
+#include <QtCore/QHash>
+#include <QtCore/QThread>
+#include <QtCore/QMutex>
 #include <QtCore/QStringList>
-#include <QPointer>
 #include <QTimer>
 
 #include <atomic>
@@ -101,7 +103,8 @@ private:
 	/// for the ov7670 port (video1). Returns true if the command was intercepted.
 	bool redirectLegacyMjpgStreaming(const QString &command);
 
-	QList<QPointer<QTimer>> mTimers; // Has ownership, guarded by QPointer.
+	mutable QMutex mTimersMutex; // Protects mTimers from concurrent access across threads.
+	QHash<QThread*, QList<QTimer*>> mTimers; // Has ownership, keyed by owning thread.
 	trikControl::BrickInterface *mBrick {}; //Does not have ownership
 
 	/// True, if a system is in event-driven running mode, so it shall wait for events when script is executed.
