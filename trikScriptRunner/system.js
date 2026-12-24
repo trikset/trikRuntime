@@ -120,15 +120,31 @@ if (!String.prototype.format) {
 /* global script */
 var getPhoto = script.getPhoto;
 
-script.repeat = function(mscs, f) {
-    var timer = script.timer(mscs);
-    timer.timeout.connect(f);
-}
+try {
+    script.repeat = function(mscs, f) {
+        if (typeof f !== 'function') { return; }
+        var timer = script.timer(mscs);
+        if (!timer) { return; }
+        timer.timeout.connect(f);
+    }
+} catch (e) {}
 
-brick.smile = function() {
-    brick.display().showImage('media/trik_smile_normal.png');
-}
+try {
+    brick.smile = function() {
+        var d = brick.display();
+        if (d) { d.showImage('media/trik_smile_normal.png'); }
+    }
+} catch (e) {}
 
-brick.sadSmile = function() {
-    brick.display().showImage('media/trik_smile_sad.png');
-}
+try {
+    brick.sadSmile = function() {
+        var d = brick.display();
+        if (d) { d.showImage('media/trik_smile_sad.png'); }
+    }
+} catch (e) {}
+
+// No JS wrapper needed for Threading.startThread.
+// Function expression serialization is handled in C++ (threading.cpp).
+// QV4 in Qt 5 cannot serialize function expressions to source code;
+// the C++ path warns and produces a clear error.
+// Use string-based: Threading.startThread(id, "function() { ... }")

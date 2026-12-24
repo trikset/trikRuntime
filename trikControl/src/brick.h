@@ -107,13 +107,13 @@ public Q_SLOTS:
 
 	void stopVideoTranslation(const QString &port) override;
 
-	MotorInterface *motor(const QString &port) override;
+	trikControl::MotorInterface *motor(const QString &port) override;
 
-	PwmCaptureInterface *pwmCapture(const QString &port) override;
+	trikControl::PwmCaptureInterface *pwmCapture(const QString &port) override;
 
-	SensorInterface *sensor(const QString &port) override;
+	trikControl::SensorInterface *sensor(const QString &port) override;
 
-	LidarInterface *lidar() override;
+	trikControl::LidarInterface *lidar() override;
 
 	QStringList motorPorts(MotorInterface::Type type) const override;
 
@@ -123,43 +123,43 @@ public Q_SLOTS:
 
 	QStringList encoderPorts() const override;
 
-	VectorSensorInterface *accelerometer() override;
+	trikControl::VectorSensorInterface *accelerometer() override;
 
-	GyroSensorInterface *gyroscope() override;
+	trikControl::GyroSensorInterface *gyroscope() override;
 
-	LineSensorInterface *lineSensor(const QString &port) override;
+	trikControl::LineSensorInterface *lineSensor(const QString &port) override;
 
-	ColorSensorInterface *colorSensor(const QString &port) override;
+	trikControl::ColorSensorInterface *colorSensor(const QString &port) override;
 
-	ObjectSensorInterface *objectSensor(const QString &port) override;
+	trikControl::ObjectSensorInterface *objectSensor(const QString &port) override;
 
-	I2cDeviceInterface *i2c(int bus, int address, int regSize) override;
+	trikControl::I2cDeviceInterface *i2c(int bus, int address, int regSize) override;
 
-	I2cDeviceInterface *smBusI2c(int bus, int address) override;
+	trikControl::I2cDeviceInterface *smBusI2c(int bus, int address) override;
 
 	QVector<uint8_t> getStillImage(const QString &port) override;
 
-	SoundSensorInterface *soundSensor(const QString &port) override;
+	trikControl::SoundSensorInterface *soundSensor(const QString &port) override;
 
-	EncoderInterface *encoder(const QString &port) override;
+	trikControl::EncoderInterface *encoder(const QString &port) override;
 
-	BatteryInterface *battery() override;
+	trikControl::BatteryInterface *battery() override;
 
-	KeysInterface *keys() override;
+	trikControl::KeysInterface *keys() override;
 
-	DisplayInterface *display() override;
+	trikControl::DisplayInterface *display() override;
 
-	LedInterface *led() override;
+	trikControl::LedInterface *led() override;
 
-	GamepadInterface *gamepad() override;
+	trikControl::GamepadInterface *gamepad() override;
 
-	FifoInterface *fifo(const QString &port) override;
+	trikControl::FifoInterface *fifo(const QString &port) override;
 
-	MarkerInterface *marker() override;
+	trikControl::MarkerInterface *marker() override;
 
-	IrCameraInterface *irCamera() override;
+	trikControl::IrCameraInterface *irCamera() override;
 
-	EventDeviceInterface *eventDevice(const QString &deviceFile) override;
+	trikControl::EventDeviceInterface *eventDevice(const QString &deviceFile) override;
 
 	void stopEventDevice(const QString &deviceFile) override;
 
@@ -227,4 +227,4 @@ private:
 	trikKernel::Configurer mConfigurer;
 };
 
-}
+};

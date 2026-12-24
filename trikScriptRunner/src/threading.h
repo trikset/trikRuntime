@@ -48,17 +48,17 @@ public:
 
 	/// Starts a thread with given threadId.
 	/// @param function - a thread routine
-	Q_INVOKABLE void startThread(const QScriptValue &threadId, const QScriptValue &function);
+	Q_INVOKABLE void _startThread(const ScriptValue &threadId, const ScriptValue &function);
 
 	/// Joins a thread with given threadId. Does nothing if there is no thread with such id.
 	Q_INVOKABLE void joinThread(const QString &threadId);
 
 	/// Sends message to a mailbox with given threadId, even if such thread does not exist.
 	/// The message can be accessed in the future by any thread with the same threadId.
-	Q_INVOKABLE void sendMessage(const QString &threadId, const QScriptValue &message);
+	Q_INVOKABLE void sendMessage(const QString &threadId, const ScriptValue &message);
 
 	/// Designed to be called from a thread receiving a message.
-	Q_INVOKABLE QScriptValue receiveMessage(bool waitForMessage = true);
+	Q_INVOKABLE ScriptValue receiveMessage(bool waitForMessage = true);
 
 	/// Stops given thread.
 	Q_INVOKABLE void killThread(const QString &threadId);
@@ -86,6 +86,12 @@ public:
 	void releaseThreadInitializationSemaphore()
 	{
 		mThreadInitializationSemaphore.release(1);
+	}
+
+	/// Returns the script worker for engine registration from new threads.
+	ScriptEngineWorker *scriptWorker() const
+	{
+		return mScriptWorker;
 	}
 
 Q_SIGNALS:

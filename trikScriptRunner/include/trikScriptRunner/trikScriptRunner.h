@@ -35,17 +35,13 @@ public:
 	/// @param brick - reference to trikControl::Brick instance.
 	/// @param mailbox - mailbox object used to communicate with other robots.
 	/// @param scriptControl - implementation of script object
-	TrikScriptRunner(trikControl::BrickInterface &brick
-					 , trikNetwork::MailboxInterface * mailbox
-					 , TrikScriptControlInterface * scriptControl
-					 );
+	TrikScriptRunner(trikControl::BrickInterface &brick, trikNetwork::MailboxInterface *mailbox,
+		TrikScriptControlInterface *scriptControl);
 
 	/// Constructor.
 	/// @param brick - reference to trikControl::Brick instance.
 	/// @param mailbox - mailbox object used to communicate with other robots.
-	TrikScriptRunner(trikControl::BrickInterface &brick
-					 , trikNetwork::MailboxInterface * mailbox
-					 );
+	TrikScriptRunner(trikControl::BrickInterface &brick, trikNetwork::MailboxInterface *mailbox);
 
 	~TrikScriptRunner() override = default;
 
@@ -56,7 +52,7 @@ public:
 	void setDefaultRunner(const QString &languageExtension);
 
 	void registerUserFunction(const QString &name, ScriptFunctionSignature function) override;
-	void addCustomEngineInitStep(const std::function<void (ScriptEngine *)> &step) override;
+	void addCustomEngineInitStep(const std::function<void(ScriptEngine *)> &step) override;
 	bool wasError() override;
 
 	/// Create completion list for interpreted language
