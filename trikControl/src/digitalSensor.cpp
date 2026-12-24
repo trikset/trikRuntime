@@ -38,8 +38,6 @@ DigitalSensor::DigitalSensor(const QString &port, const trikKernel::Configurer &
 
 DigitalSensor::~DigitalSensor() = default;
 
-
-
 int DigitalSensor::read()
 {
 	if (!mState.isReady()) {
