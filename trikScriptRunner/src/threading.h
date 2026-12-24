@@ -20,7 +20,11 @@
 #include <QtCore/QWaitCondition>
 #include <QtCore/QSet>
 
-#include <QtScript/QScriptEngine>
+#ifndef TRIK_NOQSCRIPT
+#	include <QtScript/QScriptEngine>
+#else
+#	include <QtQml/QJSEngine>
+#endif
 
 #include <QSemaphore>
 
@@ -48,7 +52,7 @@ public:
 
 	/// Starts a thread with given threadId.
 	/// @param function - a thread routine
-	Q_INVOKABLE void _startThread(const ScriptValue &threadId, const ScriptValue &function);
+	Q_INVOKABLE void startThread(const ScriptValue &threadId, const ScriptValue &function);
 
 	/// Joins a thread with given threadId. Does nothing if there is no thread with such id.
 	Q_INVOKABLE void joinThread(const QString &threadId);

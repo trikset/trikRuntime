@@ -53,7 +53,7 @@ void Threading::startMainThread(const QString &script)
 	startThread(mMainThreadName, e, needCallMain ? script + "\nmain();" : script);
 }
 
-void Threading::_startThread(const ScriptValue &threadId, const ScriptValue &function)
+void Threading::startThread(const ScriptValue &threadId, const ScriptValue &function)
 {
 #ifndef TRIK_NOQSCRIPT
 	// Check if the calling engine is a Python engine — Python threading is not supported.

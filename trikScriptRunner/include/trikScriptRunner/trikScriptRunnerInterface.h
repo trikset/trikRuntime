@@ -19,7 +19,6 @@
 #include <QtCore/QObject>
 #include <QtCore/QScopedPointer>
 #include <QtCore/QThread>
-#include <QtScript/QScriptEngine>
 
 #ifdef Q_MOC_RUN
 // Trick moc: make it see the real type name (QScriptValue/QJSValue) instead of the

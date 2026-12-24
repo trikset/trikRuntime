@@ -143,8 +143,6 @@ try {
     }
 } catch (e) {}
 
-// No JS wrapper needed for Threading.startThread.
-// Function expression serialization is handled in C++ (threading.cpp).
-// QV4 in Qt 5 cannot serialize function expressions to source code;
-// the C++ path warns and produces a clear error.
+// No JS wrapper needed — startThread is a direct Q_INVOKABLE.
+// Function expressions don't serialize in Qt 5 QV4; C++ warns.
 // Use string-based: Threading.startThread(id, "function() { ... }")
