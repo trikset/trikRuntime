@@ -14,6 +14,7 @@
 
 #include "nrfUsbCommunicator.h"
 
+#include <limits> // Qt 5.15.2's QtEndian uses std::numeric_limits without including <limits>.
 #include <QtCore/QtEndian>
 
 #include <bitset>
