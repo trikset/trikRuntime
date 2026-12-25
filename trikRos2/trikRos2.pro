@@ -8,6 +8,7 @@ CONFIG  += shared c++17
 QT      += core xml
 
 include(../global.pri)
+DEFINES += TRIK_NOQSCRIPT
 DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x050F00
 
 # ─── ROS 2 sysroot ────────────────────────────────────────────────────────────
