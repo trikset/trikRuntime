@@ -30,15 +30,14 @@ namespace trikControl {
 
 /// Unified bus driver for the nRF52833 periphery module.
 ///
-/// Clients submit a CommunicatorCommand with a physical port name; the driver
-/// resolves the port to its wire address and serialises the payload with USB
-/// CommHeader framing.  Immediate sends go out right away; deferred batched
-/// commands queue and flush on a periodic timer.
+/// Resolves port names and serializes commands for the selected transport.
+/// USB is preferred when present and supports deferred batching; I2C sends immediately.
 class NrfDriver : public QObject, public PeripheryDriverInterface
 {
 	Q_OBJECT
 
 public:
+	/// Borrows optional transports. They must outlive the driver, including its final flush.
 	NrfDriver(PeripheryCommunicatorInterface *usb, PeripheryCommunicatorInterface *i2c, QObject *parent = nullptr);
 	~NrfDriver() override;
 
@@ -48,18 +47,17 @@ public:
 	int read(const CommunicatorCommand &cmd) override;
 	int readAsync(const QString &port) override;
 
-	/// Sends one command through the I2C communicator. Returns the transport
-	/// result, or -1 when the I2C path is unavailable or the port is unknown.
-	int sendI2c(const CommunicatorCommand &cmd);
-
-	DeviceInterface::Status status() const override;
+	[[nodiscard]] DeviceInterface::Status status() const override;
 
 private:
+	/// Sends one command over I2C, or returns -1 for an unavailable transport or unknown port.
+	int sendI2c(const CommunicatorCommand &cmd);
+
 	/// Resolves a physical port name (e.g. "A1") to its wire address index.
-	int portIndex(const QString &portName) const;
+	[[nodiscard]] int portIndex(const QString &portName) const;
 
 	/// Serialises a command to wire bytes [device, portIdx, operation, data...].
-	QByteArray serialize(const CommunicatorCommand &cmd) const;
+	[[nodiscard]] QByteArray serialize(const CommunicatorCommand &cmd) const;
 
 	/// Queues a command for deferred batched send (used by sendBatch).
 	void enqueue(const CommunicatorCommand &cmd);

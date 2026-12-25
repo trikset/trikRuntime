@@ -14,6 +14,8 @@
 
 #include "brick.h"
 
+#include <utility>
+
 #if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
 #	include <QtGui/QApplication>
 #else
@@ -62,7 +64,6 @@
 
 #include "communicatorProvider.h"
 #include "createDevice.h"
-#include "mspBusAutoDetector.h"
 #include "moduleLoader.h"
 #include "port/portManager.h"
 
@@ -93,26 +94,29 @@ Device *insertPeripheryDevice(Container &devices, const QString &port, const QSt
 } // namespace
 
 Brick::Brick(trikHal::HardwareAbstractionInterface &hardwareAbstraction, const QString &systemConfig,
-	const QString &modelConfig, const QString &mediaPath, const std::shared_ptr<VideoPreviewSink> &previewSink)
-	: Brick(createDifferentOwnerPointer(hardwareAbstraction), systemConfig, modelConfig, mediaPath, previewSink)
+	const QString &modelConfig, const QString &mediaPath, const std::shared_ptr<VideoPreviewSink> &previewSink,
+	QObject *parent)
+	: Brick(createDifferentOwnerPointer(hardwareAbstraction), systemConfig, modelConfig, mediaPath, previewSink,
+		  parent)
 {
 }
 
 Brick::Brick(const QString &systemConfig, const QString &modelConfig, const QString &mediaPath,
-	const std::shared_ptr<VideoPreviewSink> &previewSink)
+	const std::shared_ptr<VideoPreviewSink> &previewSink, QObject *parent)
 	: Brick(createDifferentOwnerPointer(HardwareAbstractionFactory::create()), systemConfig, modelConfig, mediaPath,
-		  previewSink)
+		  previewSink, parent)
 {
 }
 
 Brick::Brick(const trikKernel::DifferentOwnerPointer<trikHal::HardwareAbstractionInterface> &hardwareAbstraction,
 	const QString &systemConfig, const QString &modelConfig, const QString &mediaPath,
-	const std::shared_ptr<VideoPreviewSink> &previewSink)
+	const std::shared_ptr<VideoPreviewSink> &previewSink, QObject *parent)
 	: mHardwareAbstraction(hardwareAbstraction)
 	, mTonePlayer(new TonePlayer())
 	, mMediaPath(mediaPath)
 	, mConfigurer(systemConfig, modelConfig)
 {
+	setParent(parent);
 	mPreviewSink = previewSink;
 	const bool hasGui = (qobject_cast<QGuiApplication *>(QCoreApplication::instance()) != nullptr);
 	if (hasGui) {
@@ -121,7 +125,8 @@ Brick::Brick(const trikKernel::DifferentOwnerPointer<trikHal::HardwareAbstractio
 		QLOG_INFO() << "Running in no GUI mode";
 	}
 
-	for (const QString &initScript : mConfigurer.initScripts()) {
+	const auto initScripts = mConfigurer.initScripts();
+	for (const QString &initScript : initScripts) {
 		if (mHardwareAbstraction->systemConsole().system(initScript) != 0) {
 			QLOG_ERROR() << "Init script failed";
 		}
@@ -132,15 +137,15 @@ Brick::Brick(const trikKernel::DifferentOwnerPointer<trikHal::HardwareAbstractio
 	// new translation starts, so a fresh run begins from a clean state.
 	stopOrphanedStreamers();
 
-	mPeripheryCommunicator.reset(MspBusAutoDetector::createCommunicator(mConfigurer, *mHardwareAbstraction));
 	mCommunicatorProvider.reset(new CommunicatorProvider(mConfigurer, *mHardwareAbstraction));
-	mPeripheryDriver = mCommunicatorProvider->communicator();
+	mPeripheryDriver = mCommunicatorProvider->driver();
 	mModuleLoader.reset(new ModuleLoader(mHardwareAbstraction->systemConsole()));
 	mPortManager.reset(new PortManager(systemConfig, *mHardwareAbstraction, mPeripheryDriver));
 
 	registerDeviceFactories();
 
-	for (const QString &port : mConfigurer.ports()) {
+	const auto ports = mConfigurer.ports();
+	for (const QString &port : ports) {
 		QLOG_INFO() << "Creating device on port" << port;
 		createDevice(port);
 	}
@@ -151,7 +156,7 @@ Brick::Brick(const trikKernel::DifferentOwnerPointer<trikHal::HardwareAbstractio
 
 	mLed.reset(new Led(mConfigurer, *mHardwareAbstraction));
 
-	if (mConfigurer.isEnabled("gamepad")) {
+	if (mConfigurer.isEnabled(QStringLiteral("gamepad"))) {
 		mGamepad.reset(new Gamepad(mConfigurer, *mHardwareAbstraction));
 	}
 
@@ -163,13 +168,14 @@ Brick::Brick(const trikKernel::DifferentOwnerPointer<trikHal::HardwareAbstractio
 		new VideoSensorManager(mConfigurer, *mHardwareAbstraction, mCameraManager, mPreviewSink));
 
 	// Single-stream IMU exposed through the generic IIO layer.
-	if (mConfigurer.ports().contains("boardImuPort")
-		&& mConfigurer.deviceClass("boardImuPort") == "iioSensorGroup") {
-		mBoardImu.reset(new BoardImu("boardImuPort", mConfigurer, *mHardwareAbstraction));
+	const auto boardImuPort = QStringLiteral("boardImuPort");
+	if (ports.contains(boardImuPort) && mConfigurer.deviceClass(boardImuPort) == QLatin1String("iioSensorGroup")) {
+		mBoardImu.reset(new BoardImu(boardImuPort, mConfigurer, *mHardwareAbstraction));
 	}
 
-	mPlayWavFileCommand = mConfigurer.attributeByDevice("playWavFile", "command");
-	mPlayMp3FileCommand = mConfigurer.attributeByDevice("playMp3File", "command");
+	const auto commandAttribute = QStringLiteral("command");
+	mPlayWavFileCommand = mConfigurer.attributeByDevice(QStringLiteral("playWavFile"), commandAttribute);
+	mPlayMp3FileCommand = mConfigurer.attributeByDevice(QStringLiteral("playMp3File"), commandAttribute);
 }
 
 Brick::~Brick()
@@ -178,8 +184,7 @@ Brick::~Brick()
 	// for good, so nothing should outlive it. The streamer processes are
 	// stopped explicitly here; the cameras are torn down by
 	// mVideoSensorManager.reset() below.
-	for (auto &&port : mTranslations.keys()) {
-		const auto &t = mTranslations.value(port);
+	for (const auto &t : std::as_const(mTranslations)) {
 		if (t.streamerProcess) {
 			t.streamerProcess->stop();
 		}
@@ -201,7 +206,6 @@ Brick::~Brick()
 	qDeleteAll(mCameras);
 
 	// Clean up devices before killing hardware abstraction since their finalization may depend on it.
-	mPeripheryCommunicator.reset();
 	mPeripheryDriver = nullptr;
 	mCommunicatorProvider.reset();
 	mModuleLoader.reset();
@@ -397,7 +401,8 @@ void Brick::stopOrphanedStreamers()
 		}
 
 		QString defaultScript;
-		const auto &script = mConfigurer.attributeByPort(port, "mjpgStreamerScript", &defaultScript);
+		const auto &script =
+			mConfigurer.attributeByPort(port, QStringLiteral("mjpgStreamerScript"), &defaultScript);
 		if (script.isEmpty()) {
 			continue;
 		}
@@ -420,9 +425,9 @@ void Brick::playSound(const QString &soundFileName)
 
 	QString command;
 
-	if (fileInfo.suffix() == "wav") {
+	if (fileInfo.suffix() == QLatin1String("wav")) {
 		command = mPlayWavFileCommand.arg(fileInfo.absoluteFilePath());
-	} else if (fileInfo.suffix() == "mp3") {
+	} else if (fileInfo.suffix() == QLatin1String("mp3")) {
 		command = mPlayMp3FileCommand.arg(fileInfo.absoluteFilePath());
 	}
 
@@ -448,7 +453,7 @@ void Brick::playTone(int hzFreq, int msDuration)
 void Brick::say(const QString &text)
 {
 	QStringList args {"-c", "exec /etc/trik/say  \"" + text + "\""};
-	mHardwareAbstraction->systemConsole().startProcess("sh", args);
+	mHardwareAbstraction->systemConsole().startProcess(QStringLiteral("sh"), args);
 }
 
 void Brick::stop()
@@ -594,7 +599,12 @@ QStringList Brick::sensorPorts(SensorInterface::Type type) const
 		return mAnalogSensors.keys();
 	}
 	case SensorInterface::Type::digitalSensor: {
-		return mDigitalSensors.keys() + mRangeSensors.keys();
+		auto ports = mDigitalSensors.keys();
+		ports.reserve(ports.size() + mRangeSensors.size());
+		for (auto it = mRangeSensors.keyBegin(); it != mRangeSensors.keyEnd(); ++it) {
+			ports.append(*it);
+		}
+		return ports;
 	}
 	case SensorInterface::Type::specialSensor: {
 		// Special sensors can not be connected to standard ports, they have their own methods to access them.
@@ -776,36 +786,36 @@ void Brick::stopEventDevice(const QString &deviceFile)
 void Brick::shutdownDevice(const QString &port)
 {
 	const QString &deviceClass = mConfigurer.deviceClass(port);
-	if (deviceClass == "servoMotor") {
+	if (deviceClass == QLatin1String("servoMotor")) {
 		if (mServoMotors.contains(port)) {
 			mServoMotors[port]->powerOff();
 			delete mServoMotors[port];
 			mServoMotors.remove(port);
 		}
-	} else if (deviceClass == "pwmCapture") {
+	} else if (deviceClass == QLatin1String("pwmCapture")) {
 		delete mPwmCaptures[port];
 		mPwmCaptures.remove(port);
-	} else if (deviceClass == "powerMotor") {
+	} else if (deviceClass == QLatin1String("powerMotor")) {
 		mPowerMotors[port]->powerOff();
 		delete mPowerMotors[port];
 		mPowerMotors.remove(port);
-	} else if (deviceClass == "analogSensor") {
+	} else if (deviceClass == QLatin1String("analogSensor")) {
 		delete mAnalogSensors[port];
 		mAnalogSensors.remove(port);
-	} else if (deviceClass == "digitalSensor") {
+	} else if (deviceClass == QLatin1String("digitalSensor")) {
 		delete mDigitalSensors[port];
 		mDigitalSensors.remove(port);
-	} else if (deviceClass == "rangeSensor") {
+	} else if (deviceClass == QLatin1String("rangeSensor")) {
 		mRangeSensors[port]->stop();
 		delete mRangeSensors[port];
 		mRangeSensors.remove(port);
-	} else if (deviceClass == "encoder") {
+	} else if (deviceClass == QLatin1String("encoder")) {
 		delete mEncoders[port];
 		mEncoders.remove(port);
-	} else if (deviceClass == "fifo") {
+	} else if (deviceClass == QLatin1String("fifo")) {
 		delete mFifos[port];
 		mFifos.remove(port);
-	} else if (deviceClass == "lidar") {
+	} else if (deviceClass == QLatin1String("lidar")) {
 		delete mLidars[port];
 		mLidars.remove(port);
 	}

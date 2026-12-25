@@ -12,11 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-#include "src/mspUsbCommunicator.h"
+#include "mspUsbCommunicator.h"
 
 #include <utility>
 
-#include <trikKernel/configurer.h>
 #include <trikHal/usbDeviceInterface.h>
 
 #include <QsLog.h>
@@ -25,7 +24,7 @@ using namespace trikControl;
 
 MspUsbCommunicator::MspUsbCommunicator(std::unique_ptr<trikHal::UsbDeviceInterface> usb)
 	: mUsb(std::move(usb))
-	, mState("MSP USB Communicator")
+	, mState(QStringLiteral("MSP USB Communicator"))
 {
 	if (mUsb->connect()) {
 		mState.ready();
@@ -44,7 +43,7 @@ MspUsbCommunicator::~MspUsbCommunicator()
 int MspUsbCommunicator::send(const QByteArray &data)
 {
 	if (!mState.isReady()) {
-		QLOG_ERROR() << "Trying to send data through USB I2C communicator which is not ready, ignoring";
+		QLOG_ERROR() << "MspUsbCommunicator: cannot send, USB connection is not ready";
 		return -1;
 	}
 
@@ -55,7 +54,7 @@ int MspUsbCommunicator::send(const QByteArray &data)
 int MspUsbCommunicator::read(const QByteArray &data)
 {
 	if (!mState.isReady()) {
-		QLOG_ERROR() << "Trying to read data from USB I2C communicator which is not ready, ignoring";
+		QLOG_ERROR() << "MspUsbCommunicator: cannot read, USB connection is not ready";
 		return 0;
 	}
 

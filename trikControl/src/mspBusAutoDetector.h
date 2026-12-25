@@ -26,13 +26,12 @@ class Configurer;
 
 namespace trikControl {
 
-/// Service to automatically select USB or I2C MSP communicator. It tries to use USB when possible.
+/// Selects an MSP transport for callers using an MSP HAL.
 class MspBusAutoDetector
 {
 public:
-	/// Factory method that tries to determine which interface is to be used for MSP communication and creates
-	/// corresponding communicator instance. Transfers ownership to a caller.
-	/// @param configurer - contains preparsed XML configuration.
+	/// Tries MSP USB first, then configured I2C. The caller owns the result.
+	/// The HAL must outlive the result because I2C borrows its transport.
 	static PeripheryCommunicatorInterface *createCommunicator(const trikKernel::Configurer &configurer,
 		trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 };

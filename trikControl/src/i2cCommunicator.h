@@ -32,11 +32,11 @@ class PeripheryI2cInterface;
 
 namespace trikControl {
 
-/// Communicator with the periphery module over I2C.
-/// Implements I2cCommunicatorInterface for environments without USB.
+/// Serializes access to an I2C device. A borrowed HAL transport must outlive the communicator.
 class I2cCommunicator : public I2cCommunicatorInterface
 {
 public:
+	/// Opens the periphery device from the I2C configuration using a borrowed transport.
 	I2cCommunicator(const trikKernel::Configurer &configurer, trikHal::PeripheryI2cInterface &i2c);
 
 	I2cCommunicator(const trikKernel::Configurer &configurer, trikHal::PeripheryI2cInterface &i2c, uint8_t bus,
@@ -45,6 +45,7 @@ public:
 	/// Connects to an explicit device path without consulting the config.
 	I2cCommunicator(trikHal::PeripheryI2cInterface &i2c, const QString &devicePath, uint8_t deviceId);
 
+	/// Opens the configured periphery device and takes ownership of the HAL transport.
 	I2cCommunicator(const trikKernel::Configurer &configurer,
 		std::unique_ptr<trikHal::PeripheryI2cInterface> ownedI2c);
 
@@ -56,9 +57,11 @@ public:
 	/// Reads raw bytes via I2C (used by I2cDevice).
 	QVector<uint8_t> readX(const QByteArray &data) override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
 private:
+	/// Opens the configured periphery device and updates the connection state.
+	void connectConfigured(const trikKernel::Configurer &configurer);
 	void disconnect();
 
 	QMutex mLock;
