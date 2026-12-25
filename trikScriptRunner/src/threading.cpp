@@ -16,7 +16,6 @@
 
 #include <QtCore/QEventLoop>
 #include <QtCore/QElapsedTimer>
-#include <QtScript/QScriptValueIterator>
 #include <QJsonObject>
 
 #include "scriptEngineWorker.h"
