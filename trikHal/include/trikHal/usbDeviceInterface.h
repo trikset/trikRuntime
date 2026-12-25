@@ -47,7 +47,7 @@ public:
 	virtual void disconnect() = 0;
 
 	/// Returns true if the device is connected.
-	virtual bool isConnected() const = 0;
+	[[nodiscard]] virtual bool isConnected() const = 0;
 
 	/// Sends one command to the device.
 	/// @return 0 on success, a negative value on error.
@@ -78,6 +78,15 @@ public:
 	/// Sends a vendor control request, if supported. Returns false by default.
 	// NOLINTNEXTLINE(google-default-arguments)
 	virtual bool controlWrite(uint8_t bRequest, const QByteArray &data, int timeoutMs = 1000)
+	{
+		Q_UNUSED(bRequest)
+		Q_UNUSED(data)
+		Q_UNUSED(timeoutMs)
+		return false;
+	}
+
+	/// Read up to data.size() bytes into a pre-sized vendor control response buffer.
+	virtual bool controlRead(uint8_t bRequest, QByteArray &data, int timeoutMs)
 	{
 		Q_UNUSED(bRequest)
 		Q_UNUSED(data)

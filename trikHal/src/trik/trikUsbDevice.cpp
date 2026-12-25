@@ -17,6 +17,7 @@
 #include <QtCore/QByteArray>
 #include <QsLog.h>
 
+#include <cerrno>
 #include <cstring>
 #include <fcntl.h>
 #include <linux/nrf-usb.h>
@@ -36,7 +37,7 @@ TrikUsbDevice::~TrikUsbDevice()
 
 void TrikUsbDevice::eventLoop()
 {
-	uint8_t buf[kTelemetrySize];
+	struct nrf_batch batch {};
 
 	while (mRunning.load(std::memory_order_acquire)) {
 		struct pollfd pfd {};
@@ -51,21 +52,27 @@ void TrikUsbDevice::eventLoop()
 		}
 		if (ret == 0)
 			continue;
-		if (!(pfd.revents & POLLIN))
+		if (!(pfd.revents & POLLIN)) {
+			if (pfd.revents & (POLLERR | POLLHUP | POLLNVAL))
+				break;
 			continue;
+		}
 
-		const auto readResult = ::read(mFd, buf, sizeof(buf));
-		if (readResult < 0) {
+		if (::ioctl(mFd, NRF_IO_READ_BATCH, &batch) < 0) {
 			if (errno == EINTR || errno == EAGAIN)
 				continue;
+			QLOG_ERROR() << "TrikUsbDevice: NRF_IO_READ_BATCH failed:" << ::strerror(errno);
 			break;
 		}
-		if (readResult == 0)
+		if (!mDataCallback || batch.count > NRF_BATCH_MAX_FRAMES)
 			continue;
 
-		if (mDataCallback) {
-			const auto bytesRead = static_cast<int>(readResult);
-			QByteArray data(QByteArray::fromRawData(reinterpret_cast<const char *>(buf), bytesRead));
+		for (unsigned int i = 0; i < batch.count; ++i) {
+			const auto &frame = batch.frames[i];
+			if (frame.length == 0 || frame.length > sizeof(frame.data))
+				continue;
+			const auto data =
+				QByteArray::fromRawData(reinterpret_cast<const char *>(frame.data), frame.length);
 			mDataCallback(data, mDataCallbackUserData);
 		}
 	}
@@ -76,7 +83,7 @@ bool TrikUsbDevice::connect()
 	if (mFd >= 0)
 		return true;
 
-	mFd = ::open(kDevicePath, O_RDWR | O_CLOEXEC);
+	mFd = ::open(kDevicePath, O_RDWR | O_CLOEXEC | O_NONBLOCK);
 	if (mFd < 0) {
 		QLOG_ERROR() << "TrikUsbDevice: open" << kDevicePath << "failed:" << ::strerror(errno);
 		return false;
@@ -154,6 +161,24 @@ bool TrikUsbDevice::controlWrite(uint8_t bRequest, const QByteArray &data, int t
 
 	auto result = ::ioctl(mFd, NRF_IO_CTRL, &ctrl);
 	return result >= 0;
+}
+
+bool TrikUsbDevice::controlRead(uint8_t bRequest, QByteArray &data, int timeoutMs)
+{
+	struct nrf_ctrl ctrl {};
+	if (data.isEmpty() || static_cast<std::size_t>(data.size()) > sizeof(ctrl.data)) {
+		return false;
+	}
+	ctrl.bRequest = bRequest;
+	ctrl.bmRequestType = 0xc1; // Vendor IN, interface recipient.
+	ctrl.wLength = static_cast<uint16_t>(data.size());
+	ctrl.timeout = timeoutMs;
+	if (::ioctl(mFd, NRF_IO_CTRL, &ctrl) < 0) {
+		return false;
+	}
+	// The ioctl returns the requested buffer with any unread tail zeroed.
+	std::memcpy(data.data(), ctrl.data, ctrl.wLength);
+	return true;
 }
 
 int TrikUsbDevice::read(const QByteArray &data)

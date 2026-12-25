@@ -31,7 +31,7 @@ namespace trik {
 
 /// Kernel-driver based nRF transport (/dev/nrf0).
 ///
-/// Uses the kernel nrf-usb driver: ISO IN telemetry via poll + read,
+/// Uses poll and NRF_IO_READ_BATCH for telemetry,
 /// commands via bulk OUT ioctl (NRF_IO_BULK), vendor control transfers
 /// via NRF_IO_CTRL. Endpoints and device ids are handled entirely by the
 /// driver.
@@ -50,13 +50,12 @@ public:
 	void setDataCallback(DataCallback callback, void *userData) override;
 	void setTelemetryPeriodUs(uint32_t periodUs, uint32_t isoPacketsPerUrb) override;
 	bool controlWrite(uint8_t bRequest, const QByteArray &data, int timeoutMs) override;
+	bool controlRead(uint8_t bRequest, QByteArray &data, int timeoutMs) override;
 	int read(const QByteArray &data) override;
 
 private:
 	void eventLoop();
 
-	/// Size of one telemetry frame as sent by the nRF firmware.
-	static constexpr int kTelemetrySize = 71;
 	static constexpr const char *kDevicePath = "/dev/nrf0";
 
 	int mFd = -1;
