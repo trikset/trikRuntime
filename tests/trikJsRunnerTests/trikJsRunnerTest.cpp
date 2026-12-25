@@ -401,7 +401,7 @@ TEST_F(TrikJsRunnerTest, threadLocalVarIsolationStringArg)
 {
 	const QString script = "var mainVar = \"hello\";\n"
 			       "Threading.startThread(\"worker\", \"function() {\\n"
-			       "    assert(mainVar === \"hello\");\\n"
+			       "    assert(mainVar === \\\"hello\\\");\\n"
 			       "}\");\n"
 			       "Threading.joinThread(\"worker\");\n";
 	auto err = run(script, "_.js");
@@ -430,7 +430,7 @@ TEST_F(TrikJsRunnerTest, threadGlobalVarCopyStringArg)
 {
 	const QString script = "var shared = \"original\";\n"
 			       "Threading.startThread(\"worker\", \"function() {\\n"
-			       "    shared = \"worker\";\\n"
+			       "    shared = \\\"worker\\\";\\n"
 			       "}\");\n"
 			       "Threading.joinThread(\"worker\");\n"
 			       "assert(shared === \"original\");\n";
