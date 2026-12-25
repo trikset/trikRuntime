@@ -14,33 +14,108 @@
 
 #include "nrfUsbCommunicator.h"
 
-#include <cstring>
+#include <QtCore/QtEndian>
+
+#include <bitset>
 
 #include <trikHal/usbDeviceInterface.h>
-#include <trikKernel/timeVal.h>
 #include <QsLog.h>
-
-#include "communicatorCommand.h"
 
 using namespace trikControl;
 
 namespace {
 
-/// Little-endian 64-bit read of the telemetry frame's timestamp (ns, from the
-/// nRF52833 RTC subsystem).
-uint64_t readLe64(const uint8_t *p)
+bool decodeSchema(const QByteArray &schema, nrfUsbProtocol::PortFormats &formats)
 {
-	return static_cast<uint64_t>(p[0]) | (static_cast<uint64_t>(p[1]) << 8) | (static_cast<uint64_t>(p[2]) << 16)
-	       | (static_cast<uint64_t>(p[3]) << 24) | (static_cast<uint64_t>(p[4]) << 32)
-	       | (static_cast<uint64_t>(p[5]) << 40) | (static_cast<uint64_t>(p[6]) << 48)
-	       | (static_cast<uint64_t>(p[7]) << 56);
+	using namespace nrfUsbProtocol;
+	const auto *bytes = reinterpret_cast<const uint8_t *>(schema.constData());
+	const auto size = static_cast<std::size_t>(schema.size());
+	if (size < kPortSchemaHeaderSize) {
+		QLOG_ERROR() << "NrfUsbCommunicator: truncated USB port schema header, bytes:" << size;
+		return false;
+	}
+	if (bytes[0] != kPortSchemaVersion) {
+		QLOG_ERROR() << "NrfUsbCommunicator: unsupported USB port schema version:" << int(bytes[0]);
+		return false;
+	}
+	const auto count = bytes[1];
+	if (!count || count > (size - kPortSchemaHeaderSize) / kPortSchemaEntrySize) {
+		QLOG_ERROR() << "NrfUsbCommunicator: invalid USB port schema count:" << int(count) << "bytes:" << size;
+		return false;
+	}
+	formats.fill({});
+	for (std::size_t i = 0; i < count; ++i) {
+		const auto *entry = bytes + kPortSchemaHeaderSize + i * kPortSchemaEntrySize;
+		const auto id = entry[0];
+		const auto kind = entry[1];
+		const auto encoding = entry[2];
+		if (id >= formats.size() || formats[id].encoding) {
+			QLOG_ERROR() << "NrfUsbCommunicator: out-of-range or duplicate USB schema port:" << int(id);
+			return false;
+		}
+		if (!kind || (encoding != kPortI16 && encoding != kPortI32)) {
+			QLOG_ERROR() << "NrfUsbCommunicator: unsupported USB schema port" << int(id)
+				     << "kind:" << int(kind) << "encoding:" << int(encoding);
+			return false;
+		}
+		formats[id] = {kind, encoding};
+	}
+	return true;
 }
 
-/// Little-endian signed 32-bit read of one telemetry port value.
-int32_t readLe32(const uint8_t *p)
+/// Returns an error description, or nullptr on success. Each port may appear only once.
+const char *decodeTelemetry(const uint8_t *payload, std::size_t size, const nrfUsbProtocol::PortFormats &formats,
+	TelemetrySnapshot &snapshot)
 {
-	return static_cast<int32_t>(static_cast<uint32_t>(p[0]) | (static_cast<uint32_t>(p[1]) << 8)
-				    | (static_cast<uint32_t>(p[2]) << 16) | (static_cast<uint32_t>(p[3]) << 24));
+	using namespace nrfUsbProtocol;
+	if (size < kTelemetryPrefixSize) {
+		return "truncated telemetry prefix";
+	}
+	if (payload[0] != kTelemetryType) {
+		return "unexpected telemetry marker";
+	}
+	snapshot.timestampUs = qFromLittleEndian<uint64_t>(payload + kTelemetryTimestampOffset);
+	snapshot.sequence = qFromLittleEndian<uint32_t>(payload + kTelemetrySequenceOffset);
+	std::bitset<kTelemetryPortCount> seen;
+	std::size_t offset = kTelemetryPrefixSize;
+	while (offset < size) {
+		constexpr std::size_t tlvHeaderSize = 2;
+		if (size - offset < tlvHeaderSize) {
+			return "truncated port record header";
+		}
+		const auto id = payload[offset];
+		const std::size_t length = payload[offset + 1];
+		offset += tlvHeaderSize;
+		if (!length || length > size - offset) {
+			return "invalid port record length";
+		}
+		if (id >= formats.size() || !formats[id].encoding) {
+			return "unregistered telemetry port";
+		}
+		if (seen.test(id)) {
+			return "duplicate telemetry port";
+		}
+		seen.set(id);
+		const auto *record = payload + offset;
+		offset += length;
+		switch (formats[id].encoding) {
+		case kPortI16:
+			if (length != sizeof(int16_t)) {
+				return "incorrect i16 port record length";
+			}
+			snapshot.values[id] = qFromLittleEndian<int16_t>(record);
+			break;
+		case kPortI32:
+			if (length != sizeof(int32_t)) {
+				return "incorrect i32 port record length";
+			}
+			snapshot.values[id] = qFromLittleEndian<int32_t>(record);
+			break;
+		default:
+			return "unsupported telemetry port encoding";
+		}
+	}
+	return seen.any() ? nullptr : "telemetry frame contains no port records";
 }
 
 } // namespace
@@ -48,7 +123,7 @@ int32_t readLe32(const uint8_t *p)
 NrfUsbCommunicator::NrfUsbCommunicator(std::unique_ptr<trikHal::UsbDeviceInterface> usb, uint32_t telemetryPeriodUs)
 	: mUsb(std::move(usb))
 	, mTelemetryPeriodUs(telemetryPeriodUs)
-	, mState("NrfUsbCommunicator")
+	, mState(QStringLiteral("NrfUsbCommunicator"))
 {
 }
 
@@ -59,12 +134,28 @@ NrfUsbCommunicator::~NrfUsbCommunicator()
 
 bool NrfUsbCommunicator::connect()
 {
+	if (mSchemaReady.load(std::memory_order_acquire)) {
+		return true;
+	}
 	mUsb->setDataCallback(&NrfUsbCommunicator::onUsbData, this);
 	if (!mUsb->connect()) {
 		QLOG_ERROR() << "NrfUsbCommunicator: USB connect failed";
 		mState.fail();
 		return false;
 	}
+	QByteArray schema(static_cast<int>(nrfUsbProtocol::kPortSchemaMaxSize), '\0');
+	constexpr int schemaTimeoutMs = 1000;
+	const auto schemaRead = mUsb->controlRead(nrfUsbProtocol::kUsbRawReqGetPortSchema, schema, schemaTimeoutMs);
+	if (!schemaRead) {
+		QLOG_ERROR() << "NrfUsbCommunicator: USB port schema control request failed";
+	}
+	if (!schemaRead || !decodeSchema(schema, mPortFormats)) {
+		mUsb->disconnect();
+		mUsb->setDataCallback(nullptr, nullptr);
+		mState.fail();
+		return false;
+	}
+	mSchemaReady.store(true, std::memory_order_release);
 
 	{
 		QByteArray ctrlData(static_cast<int>(nrfUsbProtocol::kTelemetryControlDataSize), '\0');
@@ -74,7 +165,10 @@ bool NrfUsbCommunicator::connect()
 		ctrlData[3] = static_cast<char>((mTelemetryPeriodUs >> 24) & 0xFF);
 		ctrlData[4] = static_cast<char>(1);
 		if (!mUsb->controlWrite(nrfUsbProtocol::kUsbRawReqSetTelemetry, ctrlData)) {
-			QLOG_WARN() << "NrfUsbCommunicator: failed to set telemetry period via control endpoint";
+			QLOG_ERROR() << "NrfUsbCommunicator: failed to set telemetry period via control endpoint";
+			disconnect();
+			mState.fail();
+			return false;
 		}
 	}
 
@@ -85,8 +179,9 @@ bool NrfUsbCommunicator::connect()
 
 void NrfUsbCommunicator::disconnect()
 {
-	mUsb->setDataCallback(nullptr, nullptr);
 	mUsb->disconnect();
+	mUsb->setDataCallback(nullptr, nullptr);
+	mSchemaReady.store(false, std::memory_order_release);
 	mState.off();
 }
 
@@ -151,50 +246,47 @@ void NrfUsbCommunicator::onUsbData(const QByteArray &data, void *userData)
 	self->handleData(data);
 }
 
-// Bulk IN buffers may carry several CommHeader frames back-to-back (e.g. a
-// telemetry frame plus a control echo), so the handler walks the buffer frame
-// by frame.  A telemetry frame is recognised by its type/reqId and the leading
-// kDeviceControl byte; its fixed payload is a 8-byte timestamp followed by
-// kTelemetryPortCount 32-bit port values (all little-endian).
 void NrfUsbCommunicator::handleData(const QByteArray &data)
 {
+	using namespace nrfUsbProtocol;
+	const auto size = static_cast<std::size_t>(data.size());
+	if (!mSchemaReady.load(std::memory_order_acquire)) {
+		return;
+	}
+	if (size < kHeaderSize) {
+		logDroppedTelemetry("truncated USB frame header");
+		return;
+	}
 	const auto *bytes = reinterpret_cast<const uint8_t *>(data.constData());
-	std::size_t offset = 0;
-	const auto totalLen = static_cast<std::size_t>(data.size());
+	const auto payloadSize = qFromLittleEndian<uint16_t>(bytes + offsetof(CommHeader, len));
+	if (payloadSize != size - kHeaderSize) {
+		logDroppedTelemetry("USB payload length does not match frame size");
+		return;
+	}
+	if (bytes[offsetof(CommHeader, type)] != kTypePeriphery
+		|| bytes[offsetof(CommHeader, reqId)] != kReqIdTelemetry) {
+		logDroppedTelemetry("unexpected USB frame type or request ID");
+		return;
+	}
+	TelemetrySnapshot snapshot;
+	if (const auto *error = decodeTelemetry(bytes + kHeaderSize, payloadSize, mPortFormats, snapshot)) {
+		logDroppedTelemetry(error);
+		return;
+	}
+	publishSnapshot(snapshot);
+}
 
-	while (offset + nrfUsbProtocol::kHeaderSize <= totalLen) {
-		nrfUsbProtocol::CommHeader hdr {};
-		std::memcpy(&hdr, bytes + offset, nrfUsbProtocol::kHeaderSize);
-		const std::size_t frameLen = static_cast<std::size_t>(hdr.len) + nrfUsbProtocol::kHeaderSize;
-		if (offset + frameLen > totalLen) {
-			break;
-		}
-
-		const bool isTelemetry =
-			hdr.type == nrfUsbProtocol::kTypePeriphery && hdr.reqId == nrfUsbProtocol::kReqIdTelemetry
-			&& hdr.len >= nrfUsbProtocol::kTelemetryFixed
-			&& bytes[offset + nrfUsbProtocol::kHeaderSize] == communicatorCommand::kDeviceControl;
-
-		if (isTelemetry) {
-			const auto *payload = bytes + offset + nrfUsbProtocol::kHeaderSize;
-			const uint64_t tsUs = readLe64(payload + 1);
-			std::array<int32_t, nrfUsbProtocol::kTelemetryPortCount> values {};
-			for (std::size_t i = 0; i < nrfUsbProtocol::kTelemetryPortCount; ++i) {
-				values[i] = readLe32(payload + nrfUsbProtocol::kTelemetryFixed + i * 4);
-			}
-			publishSnapshot(tsUs, values);
-		}
-
-		offset += frameLen;
+void NrfUsbCommunicator::logDroppedTelemetry(const char *reason)
+{
+	constexpr qint64 warningIntervalMs = 1000;
+	if (!mTelemetryWarningTimer.isValid() || mTelemetryWarningTimer.hasExpired(warningIntervalMs)) {
+		mTelemetryWarningTimer.start();
+		QLOG_WARN() << "NrfUsbCommunicator: dropped telemetry frame:" << reason;
 	}
 }
 
-void NrfUsbCommunicator::publishSnapshot(uint64_t timestampUs,
-	const std::array<int32_t, nrfUsbProtocol::kTelemetryPortCount> &values)
+void NrfUsbCommunicator::publishSnapshot(TelemetrySnapshot snapshot)
 {
-	auto snapshot = std::make_shared<TelemetrySnapshot>();
-	snapshot->timestampUs = timestampUs;
-	snapshot->values = values;
-	snapshot->generation = std::atomic_load(&mLatestSnapshot)->generation + 1;
-	std::atomic_store(&mLatestSnapshot, SnapshotPtr(std::move(snapshot)));
+	snapshot.generation = std::atomic_load(&mLatestSnapshot)->generation + 1;
+	std::atomic_store(&mLatestSnapshot, std::make_shared<const TelemetrySnapshot>(snapshot));
 }

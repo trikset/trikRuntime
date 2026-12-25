@@ -15,9 +15,10 @@
 #pragma once
 
 #include <QtCore/QByteArray>
-#include <QtCore/QObject>
+#include <QtCore/QElapsedTimer>
 
 #include <array>
+#include <atomic>
 #include <memory>
 
 #include "deviceState.h"
@@ -45,17 +46,14 @@ using SnapshotPtr = std::shared_ptr<const TelemetrySnapshot>;
 /// (see nrfUsbProtocol.h) and written to the bulk OUT endpoint — either a
 /// single fire-and-forget command via send() or a pre-packed batch via
 /// sendBatch().  Incoming periodic telemetry frames are parsed on the USB
-/// callback thread and published as lock-free snapshots, so any thread can
-/// poll the latest() values without blocking.
+/// callback thread and published as immutable snapshots.
 ///
-/// Telemetry publication is lock-free: publishSnapshot() builds a new
+/// Telemetry publication is atomic: publishSnapshot() builds a new
 /// immutable snapshot and atomically stores it into mLatestSnapshot, while
 /// readers atomically load it.  No reader ever sees a partially updated
 /// snapshot, and the shared_ptr keeps the snapshot it read alive.
-class NrfUsbCommunicator : public QObject, public PeripheryCommunicatorInterface
+class NrfUsbCommunicator : public PeripheryCommunicatorInterface
 {
-	Q_OBJECT
-
 public:
 	/// Creates a communicator over the given USB device, taking ownership of it.
 	/// @param usb the opened-or-lazy USB device used for bulk and control I/O.
@@ -91,7 +89,7 @@ public:
 
 	/// Maximum payload bytes a single batch frame can carry.  Larger batches
 	/// must be split by the caller (see NrfDriver::flush()).
-	std::size_t batchMaxPayload() const override
+	[[nodiscard]] std::size_t batchMaxPayload() const override
 	{
 		return 256;
 	}
@@ -104,12 +102,12 @@ public:
 	int read(const QByteArray &data) override;
 
 	/// Device state (ready/fail/off).  See DeviceInterface::Status.
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
 	/// Returns the latest published telemetry snapshot, or the initial empty
-	/// snapshot if no frame has arrived yet.  Thread-safe and non-blocking:
+	/// snapshot if no frame has arrived yet. Thread-safe:
 	/// safe to call from any thread while frames are being published.
-	SnapshotPtr latest() const;
+	[[nodiscard]] SnapshotPtr latest() const;
 
 private:
 	/// Wraps @p data in a CommHeader frame with the given reqId and writes it
@@ -120,20 +118,23 @@ private:
 	/// C trampoline forwarding the USB data callback into handleData().
 	static void onUsbData(const QByteArray &data, void *userData);
 
-	/// Parses a bulk IN buffer into CommHeader frames and publishes any
-	/// telemetry frames found in it.  Runs on the USB callback thread.
+	/// Decodes one complete telemetry frame on the USB callback thread.
 	void handleData(const QByteArray &data);
+	/// Logs malformed frames with a rate limit. Runs on the USB callback thread.
+	void logDroppedTelemetry(const char *reason);
 
-	/// Builds a new immutable snapshot and atomically publishes it as the
-	/// latest one.  Runs on the USB callback thread.
-	void publishSnapshot(uint64_t timestampUs,
-		const std::array<int32_t, nrfUsbProtocol::kTelemetryPortCount> &values);
+	/// Publishes a complete decoded snapshot. Runs on the USB callback thread.
+	void publishSnapshot(TelemetrySnapshot snapshot);
 
 	/// Underlying USB device, owned by this communicator.
 	std::unique_ptr<trikHal::UsbDeviceInterface> mUsb;
 
 	/// Telemetry period requested from the module on connect(), in microseconds.
 	uint32_t mTelemetryPeriodUs;
+	// Publish the schema before the receive thread decodes its first frame.
+	nrfUsbProtocol::PortFormats mPortFormats {};
+	std::atomic<bool> mSchemaReady {false};
+	QElapsedTimer mTelemetryWarningTimer;
 
 	/// Latest published telemetry snapshot, atomically replaced on every frame.
 	SnapshotPtr mLatestSnapshot {std::make_shared<TelemetrySnapshot>()};
