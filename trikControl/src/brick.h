@@ -226,5 +226,3 @@ private:
 
 	trikKernel::Configurer mConfigurer;
 };
-
-};
