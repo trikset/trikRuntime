@@ -226,3 +226,5 @@ private:
 
 	trikKernel::Configurer mConfigurer;
 };
+
+} // namespace trikControl
