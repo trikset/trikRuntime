@@ -14,6 +14,7 @@
 TEMPLATE = lib
 
 include(../global.pri)
+include(periphery.pri)
 DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x050F00
 
 PUBLIC_HEADERS += \
@@ -103,17 +104,7 @@ HEADERS += \
 	$$PWD/src/keys.h \
 	$$PWD/src/led.h \
 	$$PWD/src/moduleLoader.h \
-	$$PWD/src/i2cCommunicator.h \
-	$$PWD/src/nrfUsbCommunicator.h \
-	$$PWD/src/nrfUsbProtocol.h \
-	$$PWD/src/nrfDriver.h \
-	$$PWD/src/peripheryCommunicatorInterface.h \
-	$$PWD/src/peripheryDriverInterface.h \
-	$$PWD/src/communicatorCommand.h \
-	$$PWD/src/communicatorProvider.h \
 	$$PWD/src/transports/transportType.h \
-	$$PWD/src/mspBusAutoDetector.h \
-	$$PWD/src/mspUsbCommunicator.h \
 	$$PWD/src/port/hardwarePort.h \
 	$$PWD/src/port/peripheryPort.h \
 	$$PWD/src/port/port.h \
@@ -159,7 +150,6 @@ HEADERS += \
 	$$PWD/src/lidarWorker.h \
 	$$PWD/src/irCamera.h \
 	$$PWD/src/irCameraWorker.h \
-	$$PWD/src/i2cCommunicatorInterface.h \
 
 SOURCES += \
 	$$PWD/src/abstractVirtualSensorWorker.cpp \
@@ -201,12 +191,6 @@ SOURCES += \
 	$$PWD/src/keys.cpp \
 	$$PWD/src/led.cpp \
 	$$PWD/src/moduleLoader.cpp \
-	$$PWD/src/i2cCommunicator.cpp \
-	$$PWD/src/nrfUsbCommunicator.cpp \
-	$$PWD/src/nrfDriver.cpp \
-	$$PWD/src/communicatorProvider.cpp \
-	$$PWD/src/mspBusAutoDetector.cpp \
-	$$PWD/src/mspUsbCommunicator.cpp \
 	$$PWD/src/port/hardwarePort.cpp \
 	$$PWD/src/port/peripheryPort.cpp \
 	$$PWD/src/port/portLease.cpp \

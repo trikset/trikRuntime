@@ -29,21 +29,27 @@ using namespace trikControl;
 
 CommunicatorProvider::CommunicatorProvider(const trikKernel::Configurer &configurer,
 	trikHal::HardwareAbstractionInterface &hardwareAbstraction)
-	: mConfigurer(&configurer)
-	, mHardwareAbstraction(&hardwareAbstraction)
 {
-	createUsbCommunicator();
-	createI2cCommunicator();
+#ifdef TRIK_PERIPHERY_NRF
+	createUsbCommunicator(configurer, hardwareAbstraction);
+	createI2cCommunicator(configurer, hardwareAbstraction);
+	mDriver.reset(new NrfDriver(mUsb.data(), mI2c.data(), nullptr));
+#else
+	Q_UNUSED(configurer)
+	Q_UNUSED(hardwareAbstraction)
+	QLOG_ERROR() << "CommunicatorProvider: periphery driver is not implemented for this module";
+#endif
 }
 
 CommunicatorProvider::~CommunicatorProvider() = default;
 
-void CommunicatorProvider::createUsbCommunicator()
-{
 #ifdef TRIK_PERIPHERY_NRF
+void CommunicatorProvider::createUsbCommunicator(const trikKernel::Configurer &configurer,
+	trikHal::HardwareAbstractionInterface &hardwareAbstraction)
+{
 	try {
-		const auto telemetryPeriodStr = mConfigurer->attributeByDevice("nrfUsb", "telemetryPeriodUs");
-		const auto isoPacketsPerUrbStr = mConfigurer->attributeByDevice("nrfUsb", "isoPacketsPerUrb");
+		const auto telemetryPeriodStr =
+			configurer.attributeByDevice(QStringLiteral("nrfUsb"), QStringLiteral("telemetryPeriodUs"));
 
 		bool ok = false;
 		const auto telemetryPeriodUs = telemetryPeriodStr.toUInt(&ok, 10);
@@ -52,73 +58,37 @@ void CommunicatorProvider::createUsbCommunicator()
 			return;
 		}
 
-		const auto isoPacketsPerUrb = isoPacketsPerUrbStr.toUInt(&ok, 10);
-		if (!ok) {
-			QLOG_ERROR() << "CommunicatorProvider: invalid nrfUsb isoPacketsPerUrb:" << isoPacketsPerUrbStr;
-			return;
-		}
-
-		std::unique_ptr<trikHal::UsbDeviceInterface> usb(mHardwareAbstraction->createUsbDevice());
+		std::unique_ptr<trikHal::UsbDeviceInterface> usb(hardwareAbstraction.createUsbDevice());
 		if (!usb) {
 			QLOG_ERROR() << "CommunicatorProvider: createUsbDevice() failed, is /dev/nrf0 present?";
 			return;
 		}
 
-		usb->setTelemetryPeriodUs(telemetryPeriodUs, isoPacketsPerUrb);
-
-		auto *nrf = new NrfUsbCommunicator(std::move(usb), telemetryPeriodUs);
+		auto nrf = std::make_unique<NrfUsbCommunicator>(std::move(usb), telemetryPeriodUs);
 		if (!nrf->connect()) {
-			QLOG_ERROR() << "CommunicatorProvider: NrfUsbCommunicator connect failed";
-			delete nrf;
 			return;
 		}
 
-		mUsb.reset(nrf);
+		mUsb.reset(nrf.release());
 		QLOG_INFO() << "CommunicatorProvider: using USB nRF communicator";
 	} catch (const trikKernel::MalformedConfigException &e) {
 		QLOG_INFO() << "CommunicatorProvider: nrfUsb is not configured, skipping:" << e.errorMessage();
 	}
-#else
-	QLOG_INFO() << "CommunicatorProvider: USB periphery communicator is not available for this module";
-#endif
 }
 
-void CommunicatorProvider::createI2cCommunicator()
+void CommunicatorProvider::createI2cCommunicator(const trikKernel::Configurer &configurer,
+	trikHal::HardwareAbstractionInterface &hardwareAbstraction)
 {
 	try {
-		mI2c.reset(new I2cCommunicator(*mConfigurer, mHardwareAbstraction->peripheryI2c()));
+		mI2c.reset(new I2cCommunicator(configurer, hardwareAbstraction.peripheryI2c()));
 	} catch (const trikKernel::MalformedConfigException &e) {
 		QLOG_INFO() << "CommunicatorProvider: I2C periphery communicator is not configured:"
 			    << e.errorMessage();
 	}
 }
-
-PeripheryDriverInterface *CommunicatorProvider::communicator()
-{
-	if (!mDriver) {
-#ifdef TRIK_PERIPHERY_NRF
-		mDriver.reset(new NrfDriver(mUsb.data(), mI2c.data(), nullptr));
-#else
-		QLOG_ERROR() << "CommunicatorProvider: periphery driver is not implemented for this module";
-		return nullptr;
 #endif
-	}
 
+PeripheryDriverInterface *CommunicatorProvider::driver() const
+{
 	return mDriver.data();
-}
-
-PeripheryCommunicatorInterface *CommunicatorProvider::peripheryCommunicator()
-{
-	communicator();
-
-	if (mI2c) {
-		return mI2c.data();
-	}
-
-	return mUsb.data();
-}
-
-trikHal::HardwareAbstractionInterface &CommunicatorProvider::hw()
-{
-	return *mHardwareAbstraction;
 }

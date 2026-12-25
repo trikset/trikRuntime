@@ -22,35 +22,21 @@ using namespace trikControl;
 
 I2cCommunicator::I2cCommunicator(const trikKernel::Configurer &configurer, trikHal::PeripheryI2cInterface &i2c)
 	: mI2c(&i2c)
-	, mState("I2C Communicator")
+	, mState(QStringLiteral("I2C Communicator"))
 {
-	const QString devicePath = configurer.attributeByDevice("i2c", "path");
-
-	bool ok = false;
-	const int deviceId = configurer.attributeByDevice("i2c", "deviceId").toInt(&ok, 0);
-	if (!ok) {
-		QLOG_ERROR() << "Incorrect I2C device id" << configurer.attributeByDevice("i2c", "deviceId");
-		mState.fail();
-		return;
-	}
-
-	if (mI2c->connect(devicePath, deviceId)) {
-		mState.ready();
-	} else {
-		mState.fail();
-	}
+	connectConfigured(configurer);
 }
 
 I2cCommunicator::I2cCommunicator(const trikKernel::Configurer &configurer, trikHal::PeripheryI2cInterface &i2c,
 	uint8_t bus, uint8_t deviceId)
 	: mI2c(&i2c)
-	, mState("I2C Communicator")
+	, mState(QStringLiteral("I2C Communicator"))
 {
 	QString devicePath;
 	if (bus == 2) {
-		devicePath = configurer.attributeByDevice("i2cBus2", "path");
+		devicePath = configurer.attributeByDevice(QStringLiteral("i2cBus2"), QStringLiteral("path"));
 	} else if (bus == 3) {
-		devicePath = configurer.attributeByDevice("i2cBus3", "path");
+		devicePath = configurer.attributeByDevice(QStringLiteral("i2cBus3"), QStringLiteral("path"));
 	} else {
 		QLOG_ERROR() << "Incorrect I2C bus" << bus;
 		mState.fail();
@@ -66,7 +52,7 @@ I2cCommunicator::I2cCommunicator(const trikKernel::Configurer &configurer, trikH
 
 I2cCommunicator::I2cCommunicator(trikHal::PeripheryI2cInterface &i2c, const QString &devicePath, uint8_t deviceId)
 	: mI2c(&i2c)
-	, mState("I2C Communicator")
+	, mState(QStringLiteral("I2C Communicator"))
 {
 	if (mI2c->connect(devicePath, deviceId)) {
 		mState.ready();
@@ -79,14 +65,20 @@ I2cCommunicator::I2cCommunicator(const trikKernel::Configurer &configurer,
 	std::unique_ptr<trikHal::PeripheryI2cInterface> ownedI2c)
 	: mI2c(ownedI2c.get())
 	, mOwnedI2c(std::move(ownedI2c))
-	, mState("I2C Communicator")
+	, mState(QStringLiteral("I2C Communicator"))
 {
-	const QString devicePath = configurer.attributeByDevice("i2c", "path");
+	connectConfigured(configurer);
+}
+
+void I2cCommunicator::connectConfigured(const trikKernel::Configurer &configurer)
+{
+	const auto devicePath = configurer.attributeByDevice(QStringLiteral("i2c"), QStringLiteral("path"));
+	const auto deviceIdString = configurer.attributeByDevice(QStringLiteral("i2c"), QStringLiteral("deviceId"));
 
 	bool ok = false;
-	const int deviceId = configurer.attributeByDevice("i2c", "deviceId").toInt(&ok, 0);
+	const int deviceId = deviceIdString.toInt(&ok, 0);
 	if (!ok) {
-		QLOG_ERROR() << "Incorrect I2C device id" << configurer.attributeByDevice("i2c", "deviceId");
+		QLOG_ERROR() << "Incorrect I2C device id" << deviceIdString;
 		mState.fail();
 		return;
 	}

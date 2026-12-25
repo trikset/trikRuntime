@@ -16,14 +16,10 @@
 
 #include <memory>
 
-#include <QtCore/QString>
 #include <QtCore/QMutex>
 
+#include "deviceState.h"
 #include "peripheryCommunicatorInterface.h"
-
-namespace trikKernel {
-class Configurer;
-}
 
 namespace trikHal {
 class UsbDeviceInterface;
@@ -31,12 +27,12 @@ class UsbDeviceInterface;
 
 namespace trikControl {
 
-/// Provides direct interaction with the periphery module over USB.
+/// Sends and reads MSP commands through an owned MSP USB transport.
 class MspUsbCommunicator : public PeripheryCommunicatorInterface
 {
 public:
-	/// Constructor.
-	/// @param usb - USB transport, takes ownership.
+	/// Opens the MSP USB connection immediately and records its status.
+	/// @param usb Non-null MSP USB transport; ownership is transferred.
 	explicit MspUsbCommunicator(std::unique_ptr<trikHal::UsbDeviceInterface> usb);
 
 	~MspUsbCommunicator() override;
@@ -44,10 +40,10 @@ public:
 	/// Send data to current device, if it is connected.
 	int send(const QByteArray &data) override;
 
-	/// Reads data by given I2C command number and returns the result.
+	/// Reads the result for a raw MSP command over USB.
 	int read(const QByteArray &data) override;
 
-	Status status() const override;
+	[[nodiscard]] Status status() const override;
 
 private:
 	void disconnect();

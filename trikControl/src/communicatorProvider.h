@@ -16,9 +16,6 @@
 
 #include <QtCore/QScopedPointer>
 
-#include "peripheryCommunicatorInterface.h"
-#include "peripheryDriverInterface.h"
-
 namespace trikHal {
 class HardwareAbstractionInterface;
 }
@@ -29,42 +26,33 @@ class Configurer;
 
 namespace trikControl {
 
-/// Holds the shared periphery driver and provides access to the hardware abstraction.
-///
-/// Device factory functions receive a CommunicatorProvider as their third
-/// parameter and select the right resource based on the policy tag:
-///
-///   CommunicatorPolicy  →  provider.communicator()  (PeripheryDriverInterface)
-///   InternalPolicy      →  provider.hw()
+class PeripheryCommunicatorInterface;
+class PeripheryDriverInterface;
+
+/// Owns the shared periphery driver and its transports. The HAL must outlive the provider.
 class CommunicatorProvider
 {
 public:
-	CommunicatorProvider() = default;
-
 	CommunicatorProvider(const trikKernel::Configurer &configurer,
 		trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 
 	~CommunicatorProvider();
 
-	/// Returns the shared periphery driver.
-	PeripheryDriverInterface *communicator();
-
-	/// Returns the communicator used by legacy device classes that still send
-	/// raw commands. Prefers I2C when both transports are available.
-	PeripheryCommunicatorInterface *peripheryCommunicator();
-
-	/// Returns the hardware abstraction (for InternalPolicy).
-	trikHal::HardwareAbstractionInterface &hw();
+	/// Returns a borrowed driver, or nullptr if the build has no periphery driver.
+	[[nodiscard]] PeripheryDriverInterface *driver() const;
 
 private:
-	void createUsbCommunicator();
-	void createI2cCommunicator();
+	/// Connects the nRF USB transport when configured and available.
+	void createUsbCommunicator(const trikKernel::Configurer &configurer,
+		trikHal::HardwareAbstractionInterface &hardwareAbstraction);
+	/// Opens the configured periphery I2C transport.
+	void createI2cCommunicator(const trikKernel::Configurer &configurer,
+		trikHal::HardwareAbstractionInterface &hardwareAbstraction);
 
-	const trikKernel::Configurer *mConfigurer = nullptr;
-	trikHal::HardwareAbstractionInterface *mHardwareAbstraction = nullptr;
-	QScopedPointer<PeripheryDriverInterface> mDriver;
 	QScopedPointer<PeripheryCommunicatorInterface> mUsb;
 	QScopedPointer<PeripheryCommunicatorInterface> mI2c;
+	// The driver flushes pending commands on destruction and still needs its transports.
+	QScopedPointer<PeripheryDriverInterface> mDriver;
 };
 
 } // namespace trikControl
