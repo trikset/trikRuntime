@@ -14,6 +14,8 @@
 
 include(../common.pri)
 
+trik_noqscript: DEFINES += TRIK_NOQSCRIPT
+
 QT += network
 
 HEADERS += \
