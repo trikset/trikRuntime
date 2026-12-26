@@ -197,7 +197,7 @@ private:
 	/// True if a script was running at the time of the last stopScript() call.
 	bool mWasScriptRunning = false;
 	/// True if the last direct-script stop was an interruption, not a real error.
-	bool mScriptWasInterrupted{false};
+	bool mScriptWasInterrupted {false};
 	/// External functions registered via ScriptFunctionSignature adapter.
 	/// shared_ptr keeps the object alive even if QHash rehashes;
 	/// raw pointer is stored in the QScriptEngine function's data().

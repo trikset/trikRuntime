@@ -50,10 +50,10 @@ T *qjsOwned(First &&first, Rest &&...rest)
 
 #	include <QtQml/QQmlEngine>
 
-#if defined(__clang__)
-#	pragma GCC diagnostic push
-#	pragma GCC diagnostic ignored "-Wtemplate-body"
-#endif
+#	if defined(__clang__)
+#		pragma GCC diagnostic push
+#		pragma GCC diagnostic ignored "-Wtemplate-body"
+#	endif
 
 template<typename T>
 T *qjsOwned(T *ptr)
@@ -72,9 +72,9 @@ T *qjsOwned(First &&first, Rest &&...rest)
 	return obj;
 }
 
-#if defined(__clang__)
-#	pragma GCC diagnostic pop
-#endif
+#	if defined(__clang__)
+#		pragma GCC diagnostic pop
+#	endif
 
 #endif
 

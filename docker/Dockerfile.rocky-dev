@@ -1,0 +1,64 @@
+FROM quay.io/rockylinux/rockylinux:9
+
+LABEL maintainer="TRIK Runtime Team"
+
+# BASH_ENV makes bash source /etc/profile even in non-interactive shells.
+# Needed because podman exec doesn't source profile by default.
+ENV BASH_ENV /etc/profile
+
+# Layer 1: yum packages, GCC 13 SCL, Python 3.9
+# --allowerasing: EPEL libusbx-devel may conflict with base libusb package.
+#                 Without this flag, yum errors on the conflict and halts.
+# gcc-toolset-13-{gcc-c++,libasan-devel,libubsan-devel}: Rocky 9 ships GCC 11
+#   by default, but CI requires GCC 13. The SCL (Software Collection) installs
+#   GCC 13 alongside the system GCC without replacing it.
+# echo "source scl_source enable gcc-toolset-13" >> /etc/profile: Activates
+#   GCC 13 for every shell session. Without this, bash -l from podman exec
+#   would still see system GCC 11 because SCL requires explicit sourcing.
+RUN yum install -y epel-release \
+    && yum install -y --allowerasing \
+        libusbx-devel \
+        curl \
+        wget \
+        make \
+        gcc-toolset-13-{gcc-c++,libasan-devel,libubsan-devel} \
+        git-core \
+        ccache \
+        rsync \
+        python3-{devel,pip,urllib3} \
+        mesa-libGL-devel \
+        systemd-devel \
+        fontconfig \
+        which \
+        pulseaudio-libs-glib2 \
+    && echo "source scl_source enable gcc-toolset-13" >> /etc/profile \
+    && yum clean all \
+    && rm -rf /var/cache/yum/*
+
+# Layer 2: Qt 5.15 via aqtinstall (with cache mount for downloads)
+# 5.15.2 gcc_64: Matches CI matrix in rockylinux.yml. Must stay in sync.
+# --UNSAFE-ignore-hash: Qt archive SHA hashes change on archive rotation.
+#   aqtinstall defaults to verifying hashes against a known-good list;
+#   this flag skips that check because the archives are served from
+#   download.qt.io which rotates checksums periodically.
+# --mount=type=cache persists /root/.cache/aqt across image rebuilds,
+# so aqtinstall re-downloads only when the cache misses.
+# Podman supports this natively; Docker requires DOCKER_BUILDKIT=1.
+RUN --mount=type=cache,target=/root/.cache/aqt \
+    python3 -m pip install -U pip \
+    && python3 -m pip install aqtinstall \
+    && aqt install-qt linux desktop 5.15.2 gcc_64 -O /Qt \
+        --archives qtbase qtmultimedia qtsvg qttools qtserialport \
+                   qtimageformats icu qtwayland qtdeclarative qtquickcontrols2 \
+        -m qtscript \
+        --UNSAFE-ignore-hash \
+    && QT_ROOT_DIR=$(ls -1d /Qt/5*/* | head -n 1) \
+    && echo "PATH=\${PATH}:${QT_ROOT_DIR}/bin" >> /etc/profile \
+    && rm -rf /Qt/Docs /Qt/Examples \
+    && pip3 cache purge
+
+ENTRYPOINT ["/bin/bash", "-c"]
+CMD ["bash"]
+# ENTRYPOINT + CMD: Define the default command when running without arguments.
+#   The image starts a bash shell by default, but rocky-exec overrides the
+#   entrypoint with /bin/sleep infinity to keep the container alive.

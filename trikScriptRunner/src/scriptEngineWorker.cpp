@@ -415,14 +415,15 @@ void ScriptEngineWorker::runDirect(const QString &command, int scriptId)
 void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 {
 	if (!mScriptControl->isInEventDrivenMode()) {
-		mDirectScriptsEngine.reset();
-		startScriptEvaluation(scriptId);
-		mDirectScriptsEngine.reset(createScriptEngine(false));
-		mScriptControl->run();
-		mState = running;
-		mScriptTimer.start();
-		QLOG_INFO() << "[ScriptRunner] Script started: type=JS/direct"
-			    << " length=" << command.length();
+		if (!mDirectScriptsEngine) {
+			startScriptEvaluation(scriptId);
+			mDirectScriptsEngine.reset(createScriptEngine(false));
+			mScriptControl->run();
+			mState = running;
+			mScriptTimer.start();
+			QLOG_INFO() << "[ScriptRunner] Script started: type=JS/direct"
+				    << " length=" << command.length();
+		}
 	}
 
 	if (mDirectScriptsEngine) {
@@ -524,7 +525,6 @@ void ScriptEngineWorker::onScriptRequestingToQuit()
 		mScriptWasInterrupted = true;
 		mDirectScriptsEngine->setInterrupted(true);
 #endif
-		mScriptControl->reset();
 		return;
 	}
 
@@ -581,9 +581,8 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 	QQmlEngine::setObjectOwnership(mScriptControl, QQmlEngine::CppOwnership);
 #endif
 
-	// newQObject(nullptr) on QJSEngine throws TypeError on property access.
-	// Use an empty QObject fallback when brick is null — both engines handle this.
-	engine->globalObject().setProperty("brick", engine->newQObject(mBrick ? mBrick : new QObject()));
+	// Use ScriptValue() (undefined on both engines) when mBrick is null.
+	engine->globalObject().setProperty("brick", mBrick ? engine->newQObject(mBrick) : ScriptValue());
 	engine->globalObject().setProperty("script", engine->newQObject(mScriptControl));
 	engine->globalObject().setProperty(scriptEngineWorkerName, engine->newQObject(this));
 	engine->globalObject().setProperty("__trikW", engine->newQObject(this));

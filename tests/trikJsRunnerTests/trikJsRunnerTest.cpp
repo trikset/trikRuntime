@@ -310,6 +310,15 @@ TEST_F(TrikJsRunnerTest, directCommandTest)
 	runDirectCommandAndWaitForQuit("script.quit();");
 }
 
+TEST_F(TrikJsRunnerTest, directCommandStatePreservation)
+{
+	auto err = runDirectCommandAndWaitForQuit("var x = 42;");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+
+	err = runDirectCommandAndWaitForQuit("assert(x === 42);");
+	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
 TEST_F(TrikJsRunnerTest, directCommandThatQuitsImmediatelyTest)
 {
 	auto testFileName = "test" + QString::number(QRandomGenerator::global()->generate(), 16);
