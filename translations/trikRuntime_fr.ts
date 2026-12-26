@@ -5,140 +5,140 @@
     <name>Accelerometer</name>
     <message>
         <source>Accelerometer:</source>
-        <translation type="vanished">Accéléromètre :</translation>
+        <translation>Accéléromètre :</translation>
     </message>
 </context>
 <context>
     <name>Camera</name>
     <message>
         <source>Camera is not available</source>
-        <translation type="vanished">La caméra n&apos;est pas disponible</translation>
+        <translation>La caméra n&apos;est pas disponible</translation>
     </message>
 </context>
 <context>
     <name>CommunicationSettings</name>
     <message>
         <source>Comm settings</source>
-        <translation type="vanished">Paramètres de communication</translation>
+        <translation>Paramètres de communication</translation>
     </message>
     <message>
         <source>(Press &apos;Enter&apos; to edit)</source>
-        <translation type="vanished">(Appuyez sur &apos;Entrée&apos; pour modifier)</translation>
+        <translation>(Appuyez sur &apos;Entrée&apos; pour modifier)</translation>
     </message>
     <message>
         <source>Hull number:</source>
-        <translation type="vanished">Numéro de bord :</translation>
+        <translation>Numéro de bord :</translation>
     </message>
     <message>
         <source>Leader IP:</source>
-        <translation type="vanished">IP du leader :</translation>
+        <translation>IP du leader :</translation>
     </message>
     <message>
         <source>(last two numbers)</source>
-        <translation type="vanished">(deux derniers nombres)</translation>
+        <translation>(deux derniers nombres)</translation>
     </message>
     <message>
         <source>Invalid IP</source>
-        <translation type="vanished">IP invalide</translation>
+        <translation>IP invalide</translation>
     </message>
     <message>
         <source>Connect</source>
-        <translation type="vanished">Connecter</translation>
+        <translation>Connecter</translation>
     </message>
 </context>
 <context>
     <name>ConfirmAction</name>
     <message>
         <source>No</source>
-        <translation type="vanished">Non</translation>
+        <translation>Non</translation>
     </message>
     <message>
         <source>Yes</source>
-        <translation type="vanished">Oui</translation>
+        <translation>Oui</translation>
     </message>
 </context>
 <context>
     <name>FileManager</name>
     <message>
         <source>Confirm deletion</source>
-        <translation type="vanished">Confirmer la suppression</translation>
+        <translation>Confirmer la suppression</translation>
     </message>
     <message>
         <source>Are you sure you want to delete all the files?</source>
-        <translation type="vanished">Êtes-vous sûr de vouloir supprimer tous les fichiers ?</translation>
+        <translation>Êtes-vous sûr de vouloir supprimer tous les fichiers ?</translation>
     </message>
     <message>
         <source>Are you sure you want to delete file?</source>
-        <translation type="vanished">Êtes-vous sûr de vouloir supprimer le fichier ?</translation>
+        <translation>Êtes-vous sûr de vouloir supprimer le fichier ?</translation>
     </message>
     <message>
         <source>Delete all ...</source>
-        <translation type="vanished">Tout supprimer ...</translation>
+        <translation>Tout supprimer ...</translation>
     </message>
 </context>
 <context>
     <name>Gyroscope</name>
     <message>
         <source>Gyroscope:</source>
-        <translation type="vanished">Gyroscope :</translation>
+        <translation>Gyroscope :</translation>
     </message>
 </context>
 <context>
     <name>Information</name>
     <message>
         <source>OS version:</source>
-        <translation type="vanished">Version de l&apos;OS :</translation>
+        <translation>Version de l&apos;OS :</translation>
     </message>
     <message>
         <source>Unknown</source>
-        <translation type="vanished">Inconnu</translation>
+        <translation>Inconnu</translation>
     </message>
     <message>
         <source>MAC address:</source>
-        <translation type="vanished">Adresse MAC :</translation>
+        <translation>Adresse MAC :</translation>
     </message>
     <message>
         <source>Not found</source>
-        <translation type="vanished">Non trouvé</translation>
+        <translation>Non trouvé</translation>
     </message>
     <message>
         <source>Wi-Fi adapter:</source>
-        <translation type="vanished">Adaptateur Wi-Fi :</translation>
+        <translation>Adaptateur Wi-Fi :</translation>
     </message>
     <message>
         <source>Serial mode:</source>
-        <translation type="vanished">Mode série :</translation>
+        <translation>Mode série :</translation>
     </message>
     <message>
         <source>Icons by</source>
-        <translation type="vanished">Icônes par</translation>
+        <translation>Icônes par</translation>
     </message>
     <message>
         <source>Icons8,</source>
-        <translation type="vanished">Icons8,</translation>
+        <translation>Icons8,</translation>
     </message>
     <message>
         <source>Flaticon,</source>
-        <translation type="vanished">Flaticon,</translation>
+        <translation>Flaticon,</translation>
     </message>
     <message>
         <source>Svgrepo</source>
-        <translation type="vanished">Svgrepo</translation>
+        <translation>Svgrepo</translation>
     </message>
 </context>
 <context>
     <name>Language</name>
     <message>
         <source>Confirm the change</source>
-        <translation type="vanished">Confirmer le changement</translation>
+        <translation>Confirmer le changement</translation>
     </message>
     <message>
         <source>Are you sure you want to change the language?</source>
-        <translation type="vanished">Êtes-vous sûr de vouloir changer la langue ?</translation>
+        <translation>Êtes-vous sûr de vouloir changer la langue ?</translation>
     </message>
     <message>
         <source>Select language:</source>
-        <translation type="vanished">Sélectionnez la langue :</translation>
+        <translation>Sélectionnez la langue :</translation>
     </message>
 </context>
 <context>
@@ -176,62 +176,62 @@
     <name>MainMenu</name>
     <message>
         <source>Running direct command</source>
-        <translation type="vanished">Commande directe en cours</translation>
+        <translation>Commande directe en cours</translation>
     </message>
     <message>
         <source>Running </source>
-        <translation type="vanished">En cours </translation>
+        <translation>En cours </translation>
     </message>
     <message>
         <source>Keep holding to turn off the controller.</source>
-        <translation type="vanished">Maintenez pour éteindre le contrôleur.</translation>
+        <translation>Maintenez pour éteindre le contrôleur.</translation>
     </message>
     <message>
         <source>Files</source>
-        <translation type="vanished">Fichiers</translation>
+        <translation>Fichiers</translation>
     </message>
     <message>
         <source>Testing</source>
-        <translation type="vanished">Tests</translation>
+        <translation>Tests</translation>
     </message>
     <message>
         <source>Network</source>
-        <translation type="vanished">Réseau</translation>
+        <translation>Réseau</translation>
     </message>
     <message>
         <source>Settings</source>
-        <translation type="vanished">Paramètres</translation>
+        <translation>Paramètres</translation>
     </message>
     <message>
         <source>Name: </source>
-        <translation type="vanished">Nom : </translation>
+        <translation>Nom : </translation>
     </message>
     <message>
         <source>IP: </source>
-        <translation type="vanished">IP : </translation>
+        <translation>IP : </translation>
     </message>
     <message>
         <source>no connection</source>
-        <translation type="vanished">pas de connexion</translation>
+        <translation>pas de connexion</translation>
     </message>
     <message>
         <source>Hull number: </source>
-        <translation type="vanished">Numéro de bord : </translation>
+        <translation>Numéro de bord : </translation>
     </message>
 </context>
 <context>
     <name>Mode</name>
     <message>
         <source>Select mode:</source>
-        <translation type="vanished">Sélectionnez le mode :</translation>
+        <translation>Sélectionnez le mode :</translation>
     </message>
     <message>
         <source>Light</source>
-        <translation type="vanished">Clair</translation>
+        <translation>Clair</translation>
     </message>
     <message>
         <source>Dark</source>
-        <translation type="vanished">Sombre</translation>
+        <translation>Sombre</translation>
     </message>
 </context>
 <context>
@@ -262,67 +262,67 @@
     </message>
     <message>
         <source>Print this help text.</source>
-        <translation type="vanished">Afficher ce texte d&apos;aide.</translation>
+        <translation>Afficher ce texte d&apos;aide.</translation>
     </message>
     <message>
         <source>Ignore all locale options and use English language</source>
-        <translation type="vanished">Ignorer toutes les options de locale et utiliser la langue anglaise</translation>
+        <translation>Ignorer toutes les options de locale et utiliser la langue anglaise</translation>
     </message>
     <message>
         <source>Path to a directory where all configs for TRIK runtime are stored. Config files are
 	system-config.xml (system-wide configuration of robot hardware for trikControl library) and
 	model-config.xml (configuration of current model).</source>
-        <translation type="vanished">Chemin vers un répertoire où toutes les configurations pour TRIK runtime sont stockées. Les fichiers de configuration sont
+        <translation>Chemin vers un répertoire où toutes les configurations pour TRIK runtime sont stockées. Les fichiers de configuration sont
 	system-config.xml (configuration système du matériel du robot pour la bibliothèque trikControl) et
 	model-config.xml (configuration du modèle actuel).</translation>
     </message>
     <message>
         <source>Path to a directory where core dump will be saved in case of creation.</source>
-        <translation type="vanished">Chemin vers un répertoire où le vidage mémoire sera sauvegardé en cas de création.</translation>
+        <translation>Chemin vers un répertoire où le vidage mémoire sera sauvegardé en cas de création.</translation>
     </message>
     <message>
         <source>Positional arguments:</source>
-        <translation type="vanished">Arguments positionnels :</translation>
+        <translation>Arguments positionnels :</translation>
     </message>
     <message>
         <source>Options</source>
-        <translation type="vanished">Options</translation>
+        <translation>Options</translation>
     </message>
     <message>
         <source>Flags</source>
-        <translation type="vanished">Drapeaux</translation>
+        <translation>Drapeaux</translation>
     </message>
     <message>
         <source>Graphical user interface, TRIK Studio runtime environment and script runner of a robot</source>
-        <translation type="vanished">Interface graphique, environnement d&apos;exécution de TRIK Studio et exécuteur de scripts d&apos;un robot</translation>
+        <translation>Interface graphique, environnement d&apos;exécution de TRIK Studio et exécuteur de scripts d&apos;un robot</translation>
     </message>
     <message>
         <source>File with script to execute</source>
-        <translation type="vanished">Fichier avec script à exécuter</translation>
+        <translation>Fichier avec script à exécuter</translation>
     </message>
     <message>
         <source>(optional of -js or -py option is specified)</source>
-        <translation type="vanished">(optionnel si l&apos;option -js ou -py est spécifiée)</translation>
+        <translation>(optionnel si l&apos;option -js ou -py est spécifiée)</translation>
     </message>
     <message>
         <source>JavaScript script to be executed directly from command line.</source>
-        <translation type="vanished">Script JavaScript à exécuter directement depuis la ligne de commande.</translation>
+        <translation>Script JavaScript à exécuter directement depuis la ligne de commande.</translation>
     </message>
     <message>
         <source>Example:</source>
-        <translation type="vanished">Exemple :</translation>
+        <translation>Exemple :</translation>
     </message>
     <message>
         <source>Python script to be executed directly from command line.</source>
-        <translation type="vanished">Script Python à exécuter directement depuis la ligne de commande.</translation>
+        <translation>Script Python à exécuter directement depuis la ligne de commande.</translation>
     </message>
     <message>
         <source>Disable display support. When this flag is active, trikRun can work without QWS or even physical display</source>
-        <translation type="vanished">Désactiver le support d&apos;affichage. Quand ce drapeau est actif, trikRun peut fonctionner sans QWS ou même sans écran physique</translation>
+        <translation>Désactiver le support d&apos;affichage. Quand ce drapeau est actif, trikRun peut fonctionner sans QWS ou même sans écran physique</translation>
     </message>
     <message>
         <source>Runner of JavaScript and Python files.</source>
-        <translation type="vanished">Exécuteur de fichiers JavaScript et Python.</translation>
+        <translation>Exécuteur de fichiers JavaScript et Python.</translation>
     </message>
 </context>
 <context>
@@ -363,197 +363,197 @@
     <name>RunningCodeComponent</name>
     <message>
         <source>Press Power to abort</source>
-        <translation type="vanished">Appuyez sur Power pour annuler</translation>
+        <translation>Appuyez sur Power pour annuler</translation>
     </message>
 </context>
 <context>
     <name>Settings</name>
     <message>
         <source>Comm settings</source>
-        <translation type="vanished">Paramètres de communication</translation>
+        <translation>Paramètres de communication</translation>
     </message>
     <message>
         <source>Language</source>
-        <translation type="vanished">Langue</translation>
+        <translation>Langue</translation>
     </message>
     <message>
         <source>System settings</source>
-        <translation type="vanished">Paramètres système</translation>
+        <translation>Paramètres système</translation>
     </message>
     <message>
         <source>Appearance</source>
-        <translation type="vanished">Apparence</translation>
+        <translation>Apparence</translation>
     </message>
     <message>
         <source>About</source>
-        <translation type="vanished">À propos</translation>
+        <translation>À propos</translation>
     </message>
 </context>
 <context>
     <name>SystemSettings</name>
     <message>
         <source>Directory &apos;Files&apos; is ...</source>
-        <translation type="vanished">Le répertoire &apos;Fichiers&apos; est ...</translation>
+        <translation>Le répertoire &apos;Fichiers&apos; est ...</translation>
     </message>
     <message>
         <source>only &apos;scripts&apos; directory</source>
-        <translation type="vanished">seulement le répertoire &apos;scripts&apos;</translation>
+        <translation>seulement le répertoire &apos;scripts&apos;</translation>
     </message>
     <message>
         <source>full the system</source>
-        <translation type="vanished">tout le système</translation>
+        <translation>tout le système</translation>
     </message>
 </context>
 <context>
     <name>Testing</name>
     <message>
         <source>Sensors</source>
-        <translation type="vanished">Capteurs</translation>
+        <translation>Capteurs</translation>
     </message>
     <message>
         <source>Servo motors</source>
-        <translation type="vanished">Servomoteurs</translation>
+        <translation>Servomoteurs</translation>
     </message>
     <message>
         <source>Power motors</source>
-        <translation type="vanished">Moteurs de puissance</translation>
+        <translation>Moteurs de puissance</translation>
     </message>
     <message>
         <source>Encoders</source>
-        <translation type="vanished">Codeurs</translation>
+        <translation>Codeurs</translation>
     </message>
     <message>
         <source>Accelerometer</source>
-        <translation type="vanished">Accéléromètre</translation>
+        <translation>Accéléromètre</translation>
     </message>
     <message>
         <source>Gyroscope</source>
-        <translation type="vanished">Gyroscope</translation>
+        <translation>Gyroscope</translation>
     </message>
     <message>
         <source>Camera</source>
-        <translation type="vanished">Caméra</translation>
+        <translation>Caméra</translation>
     </message>
 </context>
 <context>
     <name>WiFiAP</name>
     <message>
         <source>Search Wi-Fi</source>
-        <translation type="vanished">Rechercher Wi-Fi</translation>
+        <translation>Rechercher Wi-Fi</translation>
     </message>
     <message>
         <source>Network parameters:</source>
-        <translation type="vanished">Paramètres réseau :</translation>
+        <translation>Paramètres réseau :</translation>
     </message>
     <message>
         <source>Name: </source>
-        <translation type="vanished">Nom : </translation>
+        <translation>Nom : </translation>
     </message>
     <message>
         <source>not found</source>
-        <translation type="vanished">non trouvé</translation>
+        <translation>non trouvé</translation>
     </message>
     <message>
         <source>Password: </source>
-        <translation type="vanished">Mot de passe : </translation>
+        <translation>Mot de passe : </translation>
     </message>
     <message>
         <source>IP address: </source>
-        <translation type="vanished">Adresse IP : </translation>
+        <translation>Adresse IP : </translation>
     </message>
 </context>
 <context>
     <name>WiFiClient</name>
     <message>
         <source>Confirm connection</source>
-        <translation type="vanished">Confirmer la connexion</translation>
+        <translation>Confirmer la connexion</translation>
     </message>
     <message>
         <source>Are you sure you want to connect to open Wi-Fi network?</source>
-        <translation type="vanished">Êtes-vous sûr de vouloir vous connecter à un réseau Wi-Fi ouvert ?</translation>
+        <translation>Êtes-vous sûr de vouloir vous connecter à un réseau Wi-Fi ouvert ?</translation>
     </message>
     <message>
         <source>connecting...</source>
-        <translation type="vanished">connexion...</translation>
+        <translation>connexion...</translation>
     </message>
     <message>
         <source>no connection</source>
-        <translation type="vanished">pas de connexion</translation>
+        <translation>pas de connexion</translation>
     </message>
     <message>
         <source>error</source>
-        <translation type="vanished">erreur</translation>
+        <translation>erreur</translation>
     </message>
     <message>
         <source>Enable access point</source>
-        <translation type="vanished">Activer le point d&apos;accès</translation>
+        <translation>Activer le point d&apos;accès</translation>
     </message>
     <message>
         <source>IP: </source>
-        <translation type="vanished">IP : </translation>
+        <translation>IP : </translation>
     </message>
     <message>
         <source>Available networks:</source>
-        <translation type="vanished">Réseaux disponibles :</translation>
+        <translation>Réseaux disponibles :</translation>
     </message>
     <message>
         <source>Scanning...</source>
-        <translation type="vanished">Recherche...</translation>
+        <translation>Recherche...</translation>
     </message>
 </context>
 <context>
     <name>WiFiInit</name>
     <message>
         <source>Restoring previous network mode</source>
-        <translation type="vanished">Restauration du mode réseau précédent</translation>
+        <translation>Restauration du mode réseau précédent</translation>
     </message>
     <message>
         <source>Network initialization in process</source>
-        <translation type="vanished">Initialisation du réseau en cours</translation>
+        <translation>Initialisation du réseau en cours</translation>
     </message>
     <message>
         <source>Please wait</source>
-        <translation type="vanished">Veuillez patienter</translation>
+        <translation>Veuillez patienter</translation>
     </message>
     <message>
         <source>Press Escape for break</source>
-        <translation type="vanished">Appuyez sur Échap pour annuler</translation>
+        <translation>Appuyez sur Échap pour annuler</translation>
     </message>
 </context>
 <context>
     <name>WiFiModeSelection</name>
     <message>
         <source>Wi-Fi client</source>
-        <translation type="vanished">Client Wi-Fi</translation>
+        <translation>Client Wi-Fi</translation>
     </message>
     <message>
         <source>Wi-Fi access point</source>
-        <translation type="vanished">Point d&apos;accès Wi-Fi</translation>
+        <translation>Point d&apos;accès Wi-Fi</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
         <source>TRIK</source>
-        <translation type="vanished">TRIK</translation>
+        <translation>TRIK</translation>
     </message>
 </context>
 <context>
     <name>trikGui::Controller</name>
     <message>
         <source>direct command</source>
-        <translation type="vanished">commande directe</translation>
+        <translation>commande directe</translation>
     </message>
 </context>
 <context>
     <name>trikGui::Information</name>
     <message>
         <source>USB</source>
-        <translation type="vanished">USB</translation>
+        <translation>USB</translation>
     </message>
     <message>
         <source>Built-in</source>
-        <translation type="vanished">Intégré</translation>
+        <translation>Intégré</translation>
     </message>
 </context>
 <context>
