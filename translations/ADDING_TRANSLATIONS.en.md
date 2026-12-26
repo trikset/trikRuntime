@@ -43,10 +43,12 @@
 ```shell
         $$PWD/translations/trikRuntime_<language_code>.ts \
 ```
-  5. Run lupdate in **Qt Creator**: go to *Tools -> External -> Linguist -> Update Translations (lupdate)*. Now your created file contains the source strings for translation.
+  5. Open the root `trikRuntime.pro` in **Qt Creator** and run *Tools -> External -> Linguist -> Update Translations (lupdate)*. Now your created file contains the source strings for translation.
   6. Add translations for the language using Qt Linguist. Open your file through **Qt Linguist** and add translations to the strings.
   7. Rebuild the project in **Qt Creator** (*Build -> Build Project trikRuntime*) to generate new translation files.
 
 ## Editing Existing Translation Files
   1. It is recommended to use **Qt Linguist**. Open your file through it and add translations to the strings.
   2. Rebuild the project in **Qt Creator** (*Build -> Build Project trikRuntime*) to generate new translation files.
+
+When refreshing shared `.ts` catalogs with `lupdate`, use the whole runtime project, including the GUI's QML resources. Running it on a single subproject can mark strings from other subprojects `vanished`; `lrelease` then silently omits those translations from the `.qm` files. Review newly vanished entries and check that the built catalogs still contain a live menu translation such as `MainMenu` → `Files` (`lconvert -i <build>/bin/translations/trikRuntime_ru.qm -of ts -o -`).
