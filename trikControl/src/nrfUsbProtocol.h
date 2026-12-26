@@ -21,7 +21,7 @@
 namespace trikControl {
 
 /// Protocol constants for nRF52833 periphery module USB communication.
-/// Mirror of trik-nrf52833/nrfUsbProtocol.h.
+/// See trik-nrf52833/docs/telemetry.md for the wire format.
 namespace nrfUsbProtocol {
 
 /// CommHeader wire format (LE, packed).
@@ -47,22 +47,37 @@ constexpr uint8_t kReqIdBatch = 0xFD;
 
 /// usb vendor control requests
 constexpr uint8_t kUsbRawReqSetTelemetry = 0x02;
+constexpr uint8_t kUsbRawReqGetPortSchema = 0x06;
 constexpr std::size_t kTelemetryControlDataSize = 5;
 
 /// payload constants
 constexpr std::size_t kHeaderSize = 6;
-constexpr std::size_t kTelemetryFixed = 1 + 8; // control byte + ts_us u64
 constexpr std::size_t kTelemetryPortCount = 14;
-constexpr std::size_t kTelemetryPayloadSize = 1 + 8 + kTelemetryPortCount * 4; // 65
-constexpr std::size_t kTelemetryFrameSize = kHeaderSize + kTelemetryPayloadSize; // 71
+constexpr uint8_t kTelemetryType = 0x09;
+constexpr uint8_t kPortI16 = 0x01;
+constexpr uint8_t kPortI32 = 0x02;
+constexpr uint8_t kPortSchemaVersion = 1;
+constexpr std::size_t kPortSchemaHeaderSize = 2;
+constexpr std::size_t kPortSchemaEntrySize = 3;
+constexpr std::size_t kPortSchemaMaxSize = kPortSchemaHeaderSize + kTelemetryPortCount * kPortSchemaEntrySize;
+/// Port metadata from the USB schema. A zero encoding denotes an unregistered port.
+struct PortFormat {
+	uint8_t kind = 0;
+	uint8_t encoding = 0;
+};
 
-/// Port table indices (mirror nRF52833 firmware port table).
+using PortFormats = std::array<PortFormat, kTelemetryPortCount>;
+constexpr std::size_t kTelemetryTimestampOffset = 1;
+constexpr std::size_t kTelemetrySequenceOffset = kTelemetryTimestampOffset + sizeof(uint64_t);
+constexpr std::size_t kTelemetryPrefixSize = kTelemetrySequenceOffset + sizeof(uint32_t);
 
 } // namespace nrfUsbProtocol
 
-/// Lock-free telemetry snapshot.
+/// Immutable after publication. Unreported scalar ports have value zero.
 struct TelemetrySnapshot {
 	uint64_t timestampUs = 0;
+	/// Capture counter on the nRF; wraps at 32 bits and restarts on reboot.
+	uint32_t sequence = 0;
 	std::array<int32_t, nrfUsbProtocol::kTelemetryPortCount> values {};
 	uint32_t generation = 0;
 };
