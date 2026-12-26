@@ -16,24 +16,19 @@
 
 namespace trikRos2 {
 
-GyroscopePublisher::GyroscopePublisher(
-	rclcpp::Node * node,
-	trikControl::BrickInterface * brick,
-	const std::string & topic)
+GyroscopePublisher::GyroscopePublisher(rclcpp::Node *node, trikControl::BrickInterface *brick, const std::string &topic)
 	: topic_(topic)
 	, device_(brick->gyroscope())
 {
 	if (!device_) {
-		RCLCPP_ERROR(node->get_logger(),
-			"GyroscopePublisher: gyroscope not available in Brick");
+		RCLCPP_ERROR(node->get_logger(), "GyroscopePublisher: gyroscope not available in Brick");
 		throw std::runtime_error("GyroscopePublisher: no gyroscope");
 	}
 
-	RCLCPP_INFO(node->get_logger(),
-		"GyroscopePublisher: -> topic '%s'", topic.c_str());
+	RCLCPP_INFO(node->get_logger(), "GyroscopePublisher: -> topic '%s'", topic.c_str());
 
 	publisher_ = node->create_publisher<geometry_msgs::msg::Vector3Stamped>(topic, 10);
-	clock_     = node->get_clock();
+	clock_ = node->get_clock();
 }
 
 void GyroscopePublisher::publish()
@@ -45,9 +40,9 @@ void GyroscopePublisher::publish()
 
 	auto msg = std::make_unique<geometry_msgs::msg::Vector3Stamped>();
 	msg->header.stamp = clock_->now();
-	msg->vector.x     = static_cast<double>(data[0]);
-	msg->vector.y     = static_cast<double>(data[1]);
-	msg->vector.z     = static_cast<double>(data[2]);
+	msg->vector.x = static_cast<double>(data[0]);
+	msg->vector.y = static_cast<double>(data[1]);
+	msg->vector.z = static_cast<double>(data[2]);
 
 	publisher_->publish(std::move(msg));
 }

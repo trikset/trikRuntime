@@ -82,8 +82,6 @@ ServoMotor::ServoMotor(const QString &port, const trikKernel::Configurer &config
 
 ServoMotor::~ServoMotor() = default;
 
-
-
 ServoMotor::Status ServoMotor::status() const
 {
 	return mState.status();

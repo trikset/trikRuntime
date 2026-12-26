@@ -60,21 +60,21 @@ Ros2Config Ros2Config::defaults()
 	};
 
 	cfg.imu.accelerometerEnabled = true;
-	cfg.imu.accelerometerTopic   = "imu/accelerometer";
-	cfg.imu.gyroscopeEnabled     = true;
-	cfg.imu.gyroscopeTopic       = "imu/gyroscope";
+	cfg.imu.accelerometerTopic = "imu/accelerometer";
+	cfg.imu.gyroscopeEnabled = true;
+	cfg.imu.gyroscopeTopic = "imu/gyroscope";
 
 	cfg.rateHz = 20.0;
 
 	return cfg;
 }
 
-Ros2Config Ros2Config::loadFromFile(const std::string & path)
+Ros2Config Ros2Config::loadFromFile(const std::string &path)
 {
 	QFile file(QString::fromStdString(path));
 	if (!file.open(QIODevice::ReadOnly)) {
 		QLOG_WARN() << "trikRos2: cannot open config" << QString::fromStdString(path)
-		            << "— using defaults (all ports enabled)";
+			    << "— using defaults (all ports enabled)";
 		return defaults();
 	}
 
@@ -82,15 +82,15 @@ Ros2Config Ros2Config::loadFromFile(const std::string & path)
 	QString parseError;
 	int parseErrorLine = 0;
 	if (!doc.setContent(&file, &parseError, &parseErrorLine)) {
-		QLOG_ERROR() << "trikRos2: XML parse error at line" << parseErrorLine
-		             << ":" << parseError << "— using defaults";
+		QLOG_ERROR() << "trikRos2: XML parse error at line" << parseErrorLine << ":" << parseError
+			     << "— using defaults";
 		return defaults();
 	}
 
 	const QDomElement root = doc.documentElement();
 	if (root.tagName() != "ros2config") {
-		QLOG_ERROR() << "trikRos2: expected root element <ros2config>, got <"
-		             << root.tagName() << "> — using defaults";
+		QLOG_ERROR() << "trikRos2: expected root element <ros2config>, got <" << root.tagName()
+			     << "> — using defaults";
 		return defaults();
 	}
 
@@ -104,47 +104,27 @@ Ros2Config Ros2Config::loadFromFile(const std::string & path)
 	}
 
 	// <sensors> <sensor port="A1" topic="sensors/a1"/> ...
-	for (QDomElement el = root.firstChildElement("sensors").firstChildElement("sensor");
-	     !el.isNull();
-	     el = el.nextSiblingElement("sensor"))
-	{
-		cfg.sensors.push_back({
-			el.attribute("port").toStdString(),
-			el.attribute("topic").toStdString()
-		});
+	for (QDomElement el = root.firstChildElement("sensors").firstChildElement("sensor"); !el.isNull();
+		el = el.nextSiblingElement("sensor")) {
+		cfg.sensors.push_back({el.attribute("port").toStdString(), el.attribute("topic").toStdString()});
 	}
 
 	// <encoders> <encoder port="E1" topic="encoders/e1"/> ...
-	for (QDomElement el = root.firstChildElement("encoders").firstChildElement("encoder");
-	     !el.isNull();
-	     el = el.nextSiblingElement("encoder"))
-	{
-		cfg.encoders.push_back({
-			el.attribute("port").toStdString(),
-			el.attribute("topic").toStdString()
-		});
+	for (QDomElement el = root.firstChildElement("encoders").firstChildElement("encoder"); !el.isNull();
+		el = el.nextSiblingElement("encoder")) {
+		cfg.encoders.push_back({el.attribute("port").toStdString(), el.attribute("topic").toStdString()});
 	}
 
 	// <motors> <motor port="M1" topic="motors/m1"/> ...
-	for (QDomElement el = root.firstChildElement("motors").firstChildElement("motor");
-	     !el.isNull();
-	     el = el.nextSiblingElement("motor"))
-	{
-		cfg.motors.push_back({
-			el.attribute("port").toStdString(),
-			el.attribute("topic").toStdString()
-		});
+	for (QDomElement el = root.firstChildElement("motors").firstChildElement("motor"); !el.isNull();
+		el = el.nextSiblingElement("motor")) {
+		cfg.motors.push_back({el.attribute("port").toStdString(), el.attribute("topic").toStdString()});
 	}
 
 	// <servos> <servo port="S1" topic="servos/s1"/> ...
-	for (QDomElement el = root.firstChildElement("servos").firstChildElement("servo");
-	     !el.isNull();
-	     el = el.nextSiblingElement("servo"))
-	{
-		cfg.servos.push_back({
-			el.attribute("port").toStdString(),
-			el.attribute("topic").toStdString()
-		});
+	for (QDomElement el = root.firstChildElement("servos").firstChildElement("servo"); !el.isNull();
+		el = el.nextSiblingElement("servo")) {
+		cfg.servos.push_back({el.attribute("port").toStdString(), el.attribute("topic").toStdString()});
 	}
 
 	// <imu>
@@ -164,15 +144,13 @@ Ros2Config Ros2Config::loadFromFile(const std::string & path)
 			cfg.imu.gyroscopeTopic = gyro.attribute("topic").toStdString();
 	} else {
 		cfg.imu.accelerometerEnabled = false;
-		cfg.imu.gyroscopeEnabled     = false;
+		cfg.imu.gyroscopeEnabled = false;
 	}
 
 	QLOG_INFO() << "trikRos2: loaded config from" << QString::fromStdString(path)
-	            << "— sensors:" << cfg.sensors.size()
-	            << "encoders:" << cfg.encoders.size()
-	            << "motors:" << cfg.motors.size()
-	            << "servos:" << cfg.servos.size()
-	            << "rate:" << cfg.rateHz << "Hz";
+		    << "— sensors:" << cfg.sensors.size() << "encoders:" << cfg.encoders.size()
+		    << "motors:" << cfg.motors.size() << "servos:" << cfg.servos.size() << "rate:" << cfg.rateHz
+		    << "Hz";
 	return cfg;
 }
 

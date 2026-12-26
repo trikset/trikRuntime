@@ -101,7 +101,7 @@ void ScriptExecutionControl::reset()
 	mInEventDrivenMode = false;
 	Q_EMIT stopWaiting();
 
-	QHash<QThread*, QList<QTimer*>> timers;
+	QHash<QThread *, QList<QTimer *>> timers;
 	{
 		QMutexLocker locker(&mTimersMutex);
 		timers = std::move(mTimers);
@@ -119,7 +119,7 @@ void ScriptExecutionControl::reset()
 
 void ScriptExecutionControl::cleanupTimers()
 {
-	QList<QTimer*> timers;
+	QList<QTimer *> timers;
 	{
 		QMutexLocker locker(&mTimersMutex);
 		timers = mTimers.take(QThread::currentThread());

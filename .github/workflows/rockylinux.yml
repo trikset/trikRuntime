@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         nopython: ['nopython', '']
-        qjsengine: [''] # add 'qjsengine' for CONFIG+=trik_use_qjsengine
+        noqscript: ['noqscript', ''] # add 'noqscript' for CONFIG+=trik_noqscript
         qt-version: ['5.15']
         gcc-version: ['13']
 
@@ -64,7 +64,7 @@ jobs:
             python3 -m pip install -U pip
             python3 -m pip install aqtinstall==3.2.0
             aqt install-qt linux desktop ${{ matrix.qt-version }} -O /Qt \
-            --archives qtbase qtmultimedia qtsvg qttools qtserialport qtimageformats icu qtwayland qtdeclarative qtquickcontrols2 ${{ matrix.qjsengine == 'qjsengine' && 'qtdeclarative' || '-m qtscript' }}
+            --archives qtbase qtmultimedia qtsvg qttools qtserialport qtimageformats icu qtwayland qtdeclarative qtquickcontrols2 ${{ matrix.noqscript == 'noqscript' && 'qtdeclarative' || '-m qtscript' }}
             QT_ROOT_DIR=$(ls -1d /Qt/5*/* | head -n 1)
             echo "QT_ROOT_DIR=${QT_ROOT_DIR}" >> $GITHUB_ENV
             echo "${QT_ROOT_DIR}/bin" >> $GITHUB_PATH
@@ -89,7 +89,7 @@ jobs:
         run: |
             qmake CONFIG+=release CONFIG+=trik_not_brick CONFIG+=${{ matrix.nopython == 'nopython' && 'trik_nopython' || '' }} \
                   CONFIG+=tests CONFIG+=ccache CONFIG+=sanitizer \
-                  CONFIG+=sanitize_undefined CONFIG+=sanitize_address CONFIG+=${{ matrix.qjsengine == 'qjsengine' && 'trik_use_qjsengine' || '' }} \
+                  CONFIG+=sanitize_undefined CONFIG+=sanitize_address CONFIG+=${{ matrix.noqscript == 'noqscript' && 'trik_noqscript' || '' }} \
                   PYTHON_VERSION=$(python3 --version | grep -o '3\.[^.]\+') PYTHON_DIR=/usr \
                   "$GITHUB_WORKSPACE/"
 

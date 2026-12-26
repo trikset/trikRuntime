@@ -19,14 +19,28 @@
 #include <QtCore/QObject>
 #include <QtCore/QScopedPointer>
 #include <QtCore/QThread>
-#include <QtScript/QScriptEngine>
+
+#ifdef Q_MOC_RUN
+// Trick moc: make it see the real type name (QScriptValue/QJSValue) instead of the
+// using alias (ScriptValue) so QScriptEngine/QJSEngine natively recognize the types
+// in Q_INVOKABLE dispatch. The C++ compiler never sees these defines — only moc does.
+// Using aliases is better than oldschool defines for modern C++; this Q_MOC_RUN-scoped
+// define is purely to trick moc's preprocessor, not a general style choice.
+#	ifndef TRIK_NOQSCRIPT
+#		define ScriptValue QScriptValue
+#		define ScriptEngine QScriptEngine
+#	else
+#		define ScriptValue QJSValue
+#		define ScriptEngine QJSEngine
+#	endif
+#endif
 
 #ifndef TRIK_NOQSCRIPT
-#include <QtScript/QScriptEngine>
+#	include <QtScript/QScriptEngine>
 using ScriptEngine = QScriptEngine;
 using ScriptValue = QScriptValue;
 #else
-#include <QtQml/QJSEngine>
+#	include <QtQml/QJSEngine>
 using ScriptEngine = QJSEngine;
 using ScriptValue = QJSValue;
 #endif
@@ -67,7 +81,9 @@ using ScriptFunctionSignature = std::function<ScriptValue(ScriptValue, const QVe
 #	define OPTIONAL_DEVICES(TEMPLATE)
 #endif
 
-#define REGISTER_METATYPE(TYPE) qRegisterMetaType<TYPE *>(TYPE::staticMetaObject.className());
+#define REGISTER_METATYPE(TYPE) \
+	qRegisterMetaType<TYPE *>(QByteArray(TYPE::staticMetaObject.className()) + '*'); \
+	qRegisterMetaType<TYPE *>(#TYPE "*");
 
 /// Here we define a convenient template that registers all devices used in trik.
 /// When creating a new device(interface), you should append it to this list.

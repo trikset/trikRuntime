@@ -45,9 +45,6 @@ PowerMotor::PowerMotor(const QString &port, const trikKernel::Configurer &config
 }
 PowerMotor::~PowerMotor() = default;
 
-
-
-
 PowerMotor::Status PowerMotor::status() const
 {
 	return combine(mCommunicator, mState.status());

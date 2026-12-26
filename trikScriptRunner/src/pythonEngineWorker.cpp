@@ -534,7 +534,7 @@ void PythonEngineWorker::doRun(const QString &script, const QFileInfo &scriptFil
 void PythonEngineWorker::runDirect(const QString &command)
 {
 	QMutexLocker locker(&mScriptStateMutex);
-	QMetaObject::invokeMethod(this, [this, &command]() { doRunDirect(command); });
+	QMetaObject::invokeMethod(this, [this, command]() { doRunDirect(command); });
 }
 
 void PythonEngineWorker::doRunDirect(const QString &command)

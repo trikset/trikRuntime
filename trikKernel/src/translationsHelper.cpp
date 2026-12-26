@@ -46,11 +46,11 @@ void TranslationsHelper::loadTranslators(const QString &locale)
 			QLOG_INFO() << "Loading translations from" << translatorFile.absoluteFilePath();
 			auto *translator = new QTranslator(qApp);
 			if (translator->load(translatorFile.absoluteFilePath())) {
-			QCoreApplication::installTranslator(translator);
-			gInstalledTranslators.append(translator);
-		} else {
-			QLOG_WARN() << "Failed to load" << translatorFile.absoluteFilePath();
-		}
+				QCoreApplication::installTranslator(translator);
+				gInstalledTranslators.append(translator);
+			} else {
+				QLOG_WARN() << "Failed to load" << translatorFile.absoluteFilePath();
+			}
 		}
 	}
 }

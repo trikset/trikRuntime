@@ -28,18 +28,15 @@ namespace trikRos2 {
 class SensorPublisher
 {
 public:
-	SensorPublisher(
-		rclcpp::Node * node,
-		trikControl::BrickInterface * brick,
-		const std::string & port,
-		const std::string & topic);
+	SensorPublisher(rclcpp::Node *node, trikControl::BrickInterface *brick, const std::string &port,
+		const std::string &topic);
 
 	void publish();
 
 private:
 	const std::string port_;
 	const std::string topic_;
-	trikControl::SensorInterface * const device_;
+	trikControl::SensorInterface *const device_;
 	rclcpp::Publisher<sensor_msgs::msg::Range>::SharedPtr publisher_;
 	rclcpp::Clock::SharedPtr clock_;
 	float minRange_;

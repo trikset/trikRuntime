@@ -23,8 +23,7 @@
 
 using namespace trikGui;
 
-PwmCaptureIndicator::PwmCaptureIndicator(QString port, trikControl::PwmCaptureInterface &pwmCapture,
-	QObject *parent)
+PwmCaptureIndicator::PwmCaptureIndicator(QString port, trikControl::PwmCaptureInterface &pwmCapture, QObject *parent)
 	: AbstractIndicator(parent)
 	, mPwmCapture(pwmCapture)
 	, mMinValue(pwmCapture.minValue())

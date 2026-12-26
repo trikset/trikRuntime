@@ -16,7 +16,6 @@
 
 #include <QtCore/QEventLoop>
 #include <QtCore/QElapsedTimer>
-#include <QtScript/QScriptValueIterator>
 #include <QJsonObject>
 
 #include "scriptEngineWorker.h"
@@ -53,8 +52,9 @@ void Threading::startMainThread(const QString &script)
 	startThread(mMainThreadName, e, needCallMain ? script + "\nmain();" : script);
 }
 
-void Threading::startThread(const QScriptValue &threadId, const QScriptValue &function)
+void Threading::startThread(const ScriptValue &threadId, const ScriptValue &function)
 {
+#ifndef TRIK_NOQSCRIPT
 	// Check if the calling engine is a Python engine — Python threading is not supported.
 	// PythonQt's interpreter is not re-entrant and not thread-safe for concurrent evaluation.
 	auto *engine = function.engine();
@@ -77,6 +77,32 @@ void Threading::startThread(const QScriptValue &threadId, const QScriptValue &fu
 		return;
 	}
 	startThread(threadId.toString(), clonedEngine, fnScript);
+#else
+	// QJSEngine path: function may arrive as a string (converted by JS wrapper)
+	// or as a callable QJSValue (user passed a function expression directly).
+	auto *callingEngine = mScriptWorker->engineForThread();
+	if (!callingEngine) {
+		QLOG_ERROR() << "[ScriptRunner] No calling engine for thread" << threadId.toString();
+		return;
+	}
+
+	if (function.isCallable()) {
+		// Qt 5 QV4 cannot serialize function expressions to source code.
+		// User should pass a string literal instead.
+		QLOG_WARN() << "[ScriptRunner] Non-literal function passed to startThread in QJSEngine."
+			    << "Qt 5 QV4 cannot serialize function expressions."
+			    << "Use a string: Threading.startThread(id, \"function() { ... }\")";
+	}
+
+	const QString fnRaw = function.toString();
+	const QString fnScript = "(" + fnRaw + ")()";
+	auto *newEngine = mScriptWorker->copyScriptEngine(callingEngine);
+	if (!newEngine) {
+		QLOG_ERROR() << "[ScriptRunner] Failed to copy engine for thread" << threadId.toString();
+		return;
+	}
+	startThread(threadId.toString(), newEngine, fnScript);
+#endif
 }
 
 void Threading::startThread(const QString &threadId, ScriptEngine *engine, const QString &script)
@@ -93,7 +119,8 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 	QMutexLocker threadsMutexLocker(&mThreadsMutex);
 	if (mThreads.contains(threadId)) {
 		if (mThreads[threadId]->isRunning()) {
-			QLOG_ERROR() << "[ScriptRunner] Attempt to create a thread with an already occupied id" << threadId;
+			QLOG_ERROR() << "[ScriptRunner] Attempt to create a thread with an already occupied id"
+				     << threadId;
 			mErrorMessage = tr("Attempt to create a thread with an already occupied id %1").arg(threadId);
 			mThreads[threadId]->abort();
 			return;
@@ -116,7 +143,7 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 	engine->moveToThread(thread);
 
 	connect(&mScriptControl, &TrikScriptControlInterface::quitSignal, thread, &ScriptThread::stopRunning,
-	    Qt::QueuedConnection);
+		Qt::QueuedConnection);
 	if (threadId == mMainThreadName) {
 		connect(this, &Threading::getVariables, thread, &ScriptThread::onGetVariables);
 		connect(thread, &ScriptThread::variablesReady, this, &Threading::variablesReady);
@@ -203,7 +230,8 @@ void Threading::reset()
 		for (auto &&t : mThreads) {
 			if (t.data() == QThread::currentThread()) {
 				mResetMutex.unlock();
-				QLOG_INFO() << "[ScriptRunner] Thread state: main -> reset (re-queued from ScriptThread)";
+				QLOG_INFO()
+					<< "[ScriptRunner] Thread state: main -> reset (re-queued from ScriptThread)";
 				QMetaObject::invokeMethod(this, &Threading::reset, Qt::QueuedConnection);
 				return;
 			}
@@ -249,7 +277,8 @@ void Threading::reset()
 	for (auto &&thread : mThreads) {
 		if (thread->isRunning()) {
 			if (!thread->wait(5000)) {
-				QLOG_WARN() << "[ScriptRunner] Thread" << thread->id() << "did not finish within 5000ms";
+				QLOG_WARN()
+					<< "[ScriptRunner] Thread" << thread->id() << "did not finish within 5000ms";
 			}
 		}
 	}
@@ -309,7 +338,7 @@ void Threading::threadFinished(const QString &id)
 	}
 }
 
-void Threading::sendMessage(const QString &threadId, const QScriptValue &message)
+void Threading::sendMessage(const QString &threadId, const ScriptValue &message)
 {
 	if (!tryLockReset()) {
 		QLOG_WARN() << "[ScriptRunner] sendMessage skipped for thread" << threadId << "due to reset";
@@ -332,7 +361,7 @@ void Threading::sendMessage(const QString &threadId, const QScriptValue &message
 	mResetMutex.unlock();
 }
 
-QScriptValue Threading::receiveMessage(bool waitForMessage)
+ScriptValue Threading::receiveMessage(bool waitForMessage)
 {
 	if (!tryLockReset()) {
 		QLOG_WARN() << "[ScriptRunner] receiveMessage skipped due to reset";

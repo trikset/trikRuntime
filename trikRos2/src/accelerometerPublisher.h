@@ -29,16 +29,13 @@ namespace trikRos2 {
 class AccelerometerPublisher
 {
 public:
-	AccelerometerPublisher(
-		rclcpp::Node * node,
-		trikControl::BrickInterface * brick,
-		const std::string & topic);
+	AccelerometerPublisher(rclcpp::Node *node, trikControl::BrickInterface *brick, const std::string &topic);
 
 	void publish();
 
 private:
 	const std::string topic_;
-	trikControl::VectorSensorInterface * const device_;
+	trikControl::VectorSensorInterface *const device_;
 	rclcpp::Publisher<geometry_msgs::msg::Vector3Stamped>::SharedPtr publisher_;
 	rclcpp::Clock::SharedPtr clock_;
 };
