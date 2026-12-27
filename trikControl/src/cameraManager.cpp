@@ -31,11 +31,6 @@
 #include <memory>
 #include <utility>
 
-#ifdef Q_OS_LINUX
-#	include <execinfo.h>
-#	include <unistd.h>
-#endif
-
 #include "configurerHelper.h"
 #include "deviceState.h"
 
@@ -84,15 +79,11 @@ CameraManager::CameraManager(const trikKernel::Configurer &configurer, const tri
 			    << entry.h << "ready=" << entry.ready << "region=" << region;
 	}
 
-#ifdef Q_OS_LINUX
 	// Map the capture region up front (before the DSP's INIT response): the
 	// manager hands the per-port virtual addresses to V4L2 as USERPTR targets.
 	if (mapInputRegion()) {
 		QLOG_INFO() << "CameraManager: capture region mapped, zero-copy streaming available";
-	} else {
-		QLOG_WARN() << "CameraManager: capture region unavailable, USERPTR disabled (MMAP fallback)";
 	}
-#endif
 
 	// Run the manager (and its V4L2 devices / QSocketNotifiers) on a dedicated
 	// thread, so the slow sensor initialization and device I/O never block the
@@ -167,14 +158,11 @@ CameraManager::Entry CameraManager::makeEntry(const trikKernel::Configurer &conf
 	return entry;
 }
 
-#ifdef Q_OS_LINUX
 bool CameraManager::mapInputRegion()
 {
 	const auto regionLen = trikKernel::dspInputBufferTotal * trikKernel::dspInputFrameSize;
-	mInputMap = trikHal::mapPhysicalMemory(trikKernel::dspInputPhysAddress, regionLen);
+	mInputMap = mHal.mapPhysicalMemory(trikKernel::dspInputPhysAddress, regionLen);
 	if (!mInputMap) {
-		QLOG_WARN() << "CameraManager: failed to map capture region at 0x" << Qt::hex
-			    << trikKernel::dspInputPhysAddress;
 		return false;
 	}
 
@@ -182,7 +170,6 @@ bool CameraManager::mapInputRegion()
 		    << regionLen;
 	return true;
 }
-#endif // Q_OS_LINUX
 
 bool CameraManager::openDeviceLocked(int id, Entry &entry)
 {
@@ -202,7 +189,6 @@ bool CameraManager::openDeviceLocked(int id, Entry &entry)
 		mHal.createVideoDeviceFile(entry.devFile, entry.w, entry.h, entry.fmt, !isVideoPort));
 
 	// Zero-copy: capture straight into the port's DSP input region (USERPTR).
-#ifdef Q_OS_LINUX
 	if (mInputMap) {
 		const auto base = entry.inputRegion * trikKernel::dspInputBuffersPerRegion;
 		QVector<void *> buffers;
@@ -213,7 +199,6 @@ bool CameraManager::openDeviceLocked(int id, Entry &entry)
 		dev->setUserPtrBuffers(buffers, trikKernel::dspInputFrameSize);
 		QLOG_INFO() << "CameraManager: port" << entry.portName << "capturing into region" << entry.inputRegion;
 	}
-#endif
 
 	if (!dev->open()) {
 		QLOG_ERROR() << "CameraManager: failed to open" << entry.devFile;

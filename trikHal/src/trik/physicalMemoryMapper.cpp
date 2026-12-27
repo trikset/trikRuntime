@@ -28,45 +28,6 @@ namespace {
 constexpr int PAGE_SIZE = 4096;
 }
 
-MappedMemory::~MappedMemory()
-{
-	reset();
-}
-
-void MappedMemory::reset()
-{
-	if (mBase) {
-		::munmap(mBase, mLength);
-	}
-	mBase = nullptr;
-	mLength = 0;
-	mData = nullptr;
-}
-
-MappedMemory::MappedMemory(MappedMemory &&other) noexcept
-	: mBase(other.mBase)
-	, mLength(other.mLength)
-	, mData(other.mData)
-{
-	other.mBase = nullptr;
-	other.mLength = 0;
-	other.mData = nullptr;
-}
-
-MappedMemory &MappedMemory::operator=(MappedMemory &&other) noexcept
-{
-	if (this != &other) {
-		reset();
-		mBase = other.mBase;
-		mLength = other.mLength;
-		mData = other.mData;
-		other.mBase = nullptr;
-		other.mLength = 0;
-		other.mData = nullptr;
-	}
-	return *this;
-}
-
 MappedMemory mapPhysicalMemory(uintptr_t physAddr, size_t length)
 {
 	const auto pageBase = physAddr / PAGE_SIZE * PAGE_SIZE;

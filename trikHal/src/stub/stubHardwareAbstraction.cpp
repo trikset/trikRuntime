@@ -25,6 +25,7 @@
 #include "stubVideoDeviceFile.h"
 #include "stubFbOutput.h"
 #include "stubCommonI2c.h"
+#include <trikHal/physicalMemoryMapper.h>
 #include "QsLog.h"
 
 using namespace trikHal;
@@ -113,4 +114,9 @@ bool StubHardwareAbstraction::initVideoSensor(const QString &deviceFile, int i2c
 FbOutputInterface *StubHardwareAbstraction::createFbOutput() const
 {
 	return new stub::StubFbOutput();
+}
+
+MappedMemory StubHardwareAbstraction::mapPhysicalMemory(uintptr_t, size_t) const
+{
+	return {};
 }
