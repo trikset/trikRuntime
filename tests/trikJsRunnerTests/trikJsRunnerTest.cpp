@@ -33,6 +33,9 @@
 #include <QJsonObject>
 
 using namespace tests;
+
+QScopedPointer<trikControl::BrickInterface> TrikJsRunnerTest::sBrick;
+
 constexpr auto SCRIPT_EXECUTION_TIMEOUT = 5000;
 constexpr auto EXIT_TIMEOUT = -93;
 constexpr auto EXIT_SCRIPT_ERROR = 113;
@@ -59,13 +62,22 @@ private:
 	QString &mCapture;
 };
 
+void TrikJsRunnerTest::SetUpTestSuite()
+{
+	sBrick.reset(
+		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media"));
+}
+
+void TrikJsRunnerTest::TearDownTestSuite()
+{
+	sBrick.reset();
+}
+
 void TrikJsRunnerTest::SetUp()
 {
 	mStdOut.clear();
 	mLogCapture.clear();
-	mBrick.reset(
-		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media"));
-	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*mBrick, nullptr));
+	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*sBrick, nullptr));
 	mScriptRunner->setDefaultRunner(trikScriptRunner::ScriptType::JAVASCRIPT);
 	auto wrappedAssert = [](ScriptValue /*thisObj*/, const QVector<ScriptValue> &args) -> ScriptValue {
 		if (args.size() != 1) {
@@ -91,9 +103,6 @@ void TrikJsRunnerTest::TearDown()
 {
 	// Drain stale completed signals before reset
 	mScriptRunner.reset();
-	// Destroy brick first — this stops all background hardware threads
-	// (RangeSensorWorker, etc.) that may still be writing to the log capture.
-	mBrick.reset();
 	// Now safe to remove log capture — no more background threads alive.
 	if (mLogCaptureDest) {
 		QsLogging::Logger::instance().removeDestination(mLogCaptureDest);
