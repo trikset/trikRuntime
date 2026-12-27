@@ -444,7 +444,15 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 					msg = result.toString();
 				}
 				mScriptWasInterrupted = false;
-				mDirectScriptsEngine.reset();
+				// Only destroy engine on real error, not on clean quit via script.quit()
+				if (!msg.isEmpty()) {
+					mDirectScriptsEngine.reset();
+				}
+				// Clear interrupted flag so next evaluate() doesn't immediately
+				// return "Error: Interrupted" without running the script.
+				if (mDirectScriptsEngine) {
+					mDirectScriptsEngine->setInterrupted(false);
+				}
 			}
 		}
 #endif
@@ -454,6 +462,9 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 			const bool success = msg.isEmpty();
 			QLOG_INFO() << "[ScriptRunner] Script completed: success=" << success
 				    << " duration=" << durationMs << "ms";
+			// Flush pending events from script evaluation (e.g., queued textInStdOut)
+			// before signaling completion, so signal receivers see all side effects.
+			QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
 			Q_EMIT completed(msg, mScriptId);
 		}
 	}

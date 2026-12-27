@@ -43,7 +43,6 @@ CONFIG *= qt
 CONFIG -= app_bundle
 
 !win32:CONFIG *= use_gold_linker
-#CONFIG *= fat-lto
 
 #deal with mixed configurations
 CONFIG -= debug_and_release debug_and_release_target

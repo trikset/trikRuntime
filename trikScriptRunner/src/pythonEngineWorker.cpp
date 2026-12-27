@@ -442,6 +442,10 @@ void PythonEngineWorker::stopScript()
 
 	mState = stopping;
 
+	// Stop timers BEFORE freeing Python objects, so no timer callback fires
+	// into a partially-freed Python function code object.
+	mScriptExecutionControl->reset();
+
 	if (QThread::currentThread() != thread()) {
 		abortPythonInterpreter();
 	} else {
@@ -451,8 +455,6 @@ void PythonEngineWorker::stopScript()
 	if (mMailbox) {
 		mMailbox->stopWaiting();
 	}
-
-	mScriptExecutionControl->reset();
 
 	mState = ready;
 
