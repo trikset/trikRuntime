@@ -20,6 +20,7 @@
 #else
 #	include <QtQml/QJSEngine>
 #	include <QtQml/QJSValueIterator>
+using ScriptValueIterator = QJSValueIterator;
 #	include <QtQml/QQmlEngine>
 #endif
 
@@ -236,7 +237,6 @@ void ScriptEngineWorker::stopScript()
 	}
 
 	if (mState == ready) {
-		QLOG_WARN() << "ScriptEngineWorker: stopScript called while state is ready (nothing to stop)";
 		return;
 	}
 
@@ -443,6 +443,9 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 			const bool success = msg.isEmpty();
 			QLOG_INFO() << "[ScriptRunner] Script completed: success=" << success
 				    << " duration=" << durationMs << "ms";
+			// Flush pending events from script evaluation (e.g., queued textInStdOut)
+			// before signaling completion, so signal receivers see all side effects.
+			QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
 			Q_EMIT completed(msg, mScriptId);
 		}
 	}
@@ -554,8 +557,12 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 	qScriptRegisterSequenceMetaType<QStringList>(engine);
 	qScriptRegisterSequenceMetaType<QVector<uint8_t>>(engine);
 #else
-	mScriptEngines[QThread::currentThreadId()] = engine;
-	sEngineForThread = engine;
+#endif
+	{
+		QMutexLocker locker(&mScriptEnginesMutex);
+		mScriptEngines[QThread::currentThreadId()] = engine;
+	}
+#ifdef TRIK_NOQSCRIPT
 	// Prevent QJSEngine from deleting the worker during engine destruction.
 	// QJSEngine::newQObject() takes JS ownership by default.
 	QQmlEngine::setObjectOwnership(this, QQmlEngine::CppOwnership);

@@ -84,8 +84,8 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 	QMutexLocker resetMutexLocker(&mResetMutex);
 
 	if (mResetStarted) {
-		QLOG_ERROR() << "[ScriptRunner] Can't start new thread" << threadId << "with engine" << engine
-			     << "due to reset";
+		QLOG_WARN() << "[ScriptRunner] Can't start new thread" << threadId << "with engine" << engine
+			    << "due to reset";
 		delete engine;
 		return;
 	}

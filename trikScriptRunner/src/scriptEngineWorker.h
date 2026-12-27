@@ -71,8 +71,12 @@ public:
 
 	/// Per-thread engine storage for QJSEngine path (QJSValue has no engine() accessor).
 	static thread_local ScriptEngine *sEngineForThread;
-	QHash<Qt::HANDLE, QPointer<ScriptEngine>> mScriptEngines;
 #endif
+
+	/// Guards mScriptEngines (accessed from worker threads).
+	mutable QMutex mScriptEnginesMutex;
+	/// Thread-ID → ScriptEngine map, used to locate engines for dispatch.
+	QHash<Qt::HANDLE, QPointer<ScriptEngine>> mScriptEngines;
 
 	/// Registers given C++ function as callable from script, with given name.
 	/// Can be safely called from other threads (but it shall not be called simultaneously with engine creation).

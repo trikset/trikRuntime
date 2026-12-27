@@ -97,7 +97,8 @@ void ScriptThread::abort()
 {
 	mAborted.storeRelaxed(1);
 	if (mEvaluationFinished.loadRelaxed()) {
-		QLOG_WARN() << "ScriptThread::abort() called but evaluation already finished for thread" << mId;
+		// Demoted to DEBUG — fires on every normal abort/restart cycle.
+		QLOG_DEBUG() << "ScriptThread::abort() called but evaluation already finished for thread" << mId;
 	} else if (isEvaluating()) {
 		mEngine->abortEvaluation();
 	} else {

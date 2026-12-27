@@ -626,54 +626,48 @@ TEST_F(TrikJsRunnerTest, destructorDoesNotDeadlockAfterScriptStop)
 
 TEST_F(TrikJsRunnerTest, variableServerQuery)
 {
-	// Set variables via direct command first (synchronous, engine state preserved).
-	auto err = runDirectCommandAndWaitForQuit(
-		"var web = {};"
-		"web.myNum = 42;"
-		"web.myStr = 'hello';"
-		"web.myBool = true;"
-		"web.myNull = null;");
-	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
-
-	// Now start an event-driven script that keeps the engine alive while we query.
+	// Start an event-driven script that sets variables and keeps the engine alive.
 	QEventLoop started;
 	QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::startedScript, &started,
 		[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
-	scriptRunner().run("script.run();", "_.js");
+	scriptRunner().run("var web = {};"
+			   "web.myNum = 42;"
+			   "web.myStr = 'hello';"
+			   "web.myBool = true;"
+			   "web.myNull = null;"
+			   "script.run();",
+		"_.js");
 	started.exec();
 
+	// Poll the variables server until values appear (timing-independent).
 	QTcpSocket socket;
-	QEventLoop connected;
-	QTimer connectTimeout;
-	connectTimeout.setSingleShot(true);
-	QObject::connect(&socket, &QTcpSocket::connected, &connected, &QEventLoop::quit);
-	QObject::connect(&connectTimeout, &QTimer::timeout, &connected, &QEventLoop::quit);
-	socket.connectToHost(QHostAddress::LocalHost, 10000);
-	connectTimeout.start(1000);
-	connected.exec();
-	connectTimeout.stop();
-
-	if (socket.state() != QAbstractSocket::ConnectedState) {
-		scriptRunner().abort();
-		GTEST_SKIP() << "Variables server port 10000 not available";
-	}
-
-	// Send request and wait for response via event loop (async, macOS-safe).
+	QTimer pollTimeout;
+	pollTimeout.setSingleShot(true);
 	QByteArray response;
-	QEventLoop responseLoop;
-	QTimer responseTimeout;
-	responseTimeout.setSingleShot(true);
-	QObject::connect(&socket, &QTcpSocket::readyRead, &responseLoop, [&]() {
-		response += socket.readAll();
-		if (response.contains("\r\n\r\n")) {
-			responseLoop.quit();
+	QEventLoop pollLoop;
+	QObject::connect(&pollTimeout, &QTimer::timeout, &pollLoop, &QEventLoop::quit);
+
+	auto tryQuery = [&]() -> bool {
+		if (socket.state() != QAbstractSocket::ConnectedState) {
+			socket.connectToHost(QHostAddress::LocalHost, 10000);
+			return false;
 		}
-	});
-	QObject::connect(&responseTimeout, &QTimer::timeout, &responseLoop, &QEventLoop::quit);
-	socket.write("GET /web/ HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
-	responseTimeout.start(5000);
-	responseLoop.exec();
-	responseTimeout.stop();
+		socket.write("GET /web/ HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
+		if (!socket.waitForBytesWritten(1000)) return false;
+		if (!socket.waitForReadyRead(2000)) return false;
+		response = socket.readAll();
+		socket.disconnectFromHost();
+		return response.contains("\"myNum\"");
+	};
+
+	pollTimeout.start(10000);
+	while (pollTimeout.isActive()) {
+		QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+		if (tryQuery()) break;
+		socket.waitForDisconnected(100);
+		QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+	}
+	pollTimeout.stop();
 
 	scriptRunner().abort();
 
