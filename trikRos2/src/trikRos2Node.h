@@ -36,27 +36,27 @@ class TrikRos2Node : public rclcpp::Node
 {
 public:
 	// brick must stay alive for the whole lifetime of this node.
-	TrikRos2Node(trikControl::BrickInterface * brick, const Ros2Config & config);
+	TrikRos2Node(trikControl::BrickInterface *brick, const Ros2Config &config);
 	~TrikRos2Node() override = default;
 
 private:
-	void initSensors(trikControl::BrickInterface * brick, const Ros2Config & config);
-	void initEncoders(trikControl::BrickInterface * brick, const Ros2Config & config);
+	void initSensors(trikControl::BrickInterface *brick, const Ros2Config &config);
+	void initEncoders(trikControl::BrickInterface *brick, const Ros2Config &config);
 	// Motors (M1-M4) and servos (S1-S6) share the same MotorSubscriber,
 	// since both implement MotorInterface::setPower(int).
-	void initMotors(trikControl::BrickInterface * brick, const Ros2Config & config);
-	void initServos(trikControl::BrickInterface * brick, const Ros2Config & config);
-	void initImu(trikControl::BrickInterface * brick, const Ros2Config & config);
+	void initMotors(trikControl::BrickInterface *brick, const Ros2Config &config);
+	void initServos(trikControl::BrickInterface *brick, const Ros2Config &config);
+	void initImu(trikControl::BrickInterface *brick, const Ros2Config &config);
 
 	// Called on a timer — publishes all sensors and encoders
 	void publishAll();
 
-	std::vector<std::unique_ptr<SensorPublisher>>  sensors_;
+	std::vector<std::unique_ptr<SensorPublisher>> sensors_;
 	std::vector<std::unique_ptr<EncoderPublisher>> encoders_;
-	std::vector<std::unique_ptr<MotorSubscriber>>  motors_;   // M1-M4
-	std::vector<std::unique_ptr<MotorSubscriber>>  servos_;   // S1-S6
-	std::unique_ptr<AccelerometerPublisher>        accelerometer_;
-	std::unique_ptr<GyroscopePublisher>            gyroscope_;
+	std::vector<std::unique_ptr<MotorSubscriber>> motors_; // M1-M4
+	std::vector<std::unique_ptr<MotorSubscriber>> servos_; // S1-S6
+	std::unique_ptr<AccelerometerPublisher> accelerometer_;
+	std::unique_ptr<GyroscopePublisher> gyroscope_;
 
 	rclcpp::TimerBase::SharedPtr timer_;
 };
