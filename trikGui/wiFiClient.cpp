@@ -31,7 +31,7 @@
 using namespace trikGui;
 using namespace trikWiFi;
 
-static constexpr auto connectionTimeoutMs = 20000;
+static constexpr auto connectionTimeoutMs = 10000;
 
 WiFiClient::WiFiClient(TrikWiFi &trikWiFi, QObject *parent)
 	: QAbstractListModel(parent)
