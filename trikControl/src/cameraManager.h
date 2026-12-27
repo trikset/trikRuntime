@@ -31,9 +31,7 @@
 
 #include <trikKernel/videoUtils.h>
 
-#ifdef Q_OS_LINUX
-#	include <trikHal/physicalMemoryMapper.h>
-#endif
+#include <trikHal/physicalMemoryMapper.h>
 
 #ifdef TRIK_DEBUG_FPS
 #	include <trikKernel/fpsCounter.h>
@@ -394,12 +392,10 @@ private:
 	/// thread (with mFrameLock).
 	void dropLatest(Entry &entry);
 
-#ifdef Q_OS_LINUX
 	/// Map the capture region (fixed physical address) into host virtual memory
 	/// via /dev/mem, so the VPIF DMA engine can capture straight into it.
 	/// Runs in the constructor. Returns true on success.
 	bool mapInputRegion();
-#endif
 
 	/// Stop, close and destroy the open device of a single port, reset its
 	/// refcount/streaming/latch. Runs in the manager's thread.
@@ -451,11 +447,9 @@ private:
 	mutable std::mutex mFrameLock;
 	std::condition_variable mFrameCond;
 
-#ifdef Q_OS_LINUX
 	/// RAII-mapped capture region (mmap'd /dev/mem). Written once in the
 	/// constructor; munmaps itself on destruction.
 	trikHal::MappedMemory mInputMap;
-#endif
 
 #ifdef TRIK_DEBUG_FPS
 	/// TEMP DEBUG: total DQBUF rate across ports (logged every few seconds).

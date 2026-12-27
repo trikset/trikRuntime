@@ -26,6 +26,7 @@
 #include "QsLog.h"
 #include "commonI2c.h"
 #include "trikFbOutput.h"
+#include <trikHal/physicalMemoryMapper.h>
 #include <trikKernel/videoUtils.h>
 
 #include <QtCore/QScopedPointer>
@@ -222,4 +223,9 @@ bool TrikHardwareAbstraction::initVideoSensor(const QString &deviceFile, int i2c
 FbOutputInterface *TrikHardwareAbstraction::createFbOutput() const
 {
 	return new trik::TrikFbOutput();
+}
+
+MappedMemory TrikHardwareAbstraction::mapPhysicalMemory(uintptr_t physAddr, size_t length) const
+{
+	return trikHal::mapPhysicalMemory(physAddr, length);
 }

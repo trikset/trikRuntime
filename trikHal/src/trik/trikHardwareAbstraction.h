@@ -44,6 +44,7 @@ public:
 		bool isWebcam = false) const override;
 	bool initVideoSensor(const QString &deviceFile, int i2cBus, int i2cAddress, int gpioNumber) const override;
 	FbOutputInterface *createFbOutput() const override;
+	trikHal::MappedMemory mapPhysicalMemory(uintptr_t physAddr, size_t length) const override;
 
 private:
 	/// I2C bus communicator.

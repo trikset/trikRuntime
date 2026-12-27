@@ -25,10 +25,9 @@ namespace trikHal {
 /// so callers never have to pair mmap/munmap manually.
 class TRIKHAL_EXPORT MappedMemory
 {
+	Q_DISABLE_COPY(MappedMemory)
 public:
 	MappedMemory() = default;
-	MappedMemory(const MappedMemory &) = delete;
-	MappedMemory &operator=(const MappedMemory &) = delete;
 	MappedMemory(MappedMemory &&) noexcept;
 	MappedMemory &operator=(MappedMemory &&) noexcept;
 	~MappedMemory();

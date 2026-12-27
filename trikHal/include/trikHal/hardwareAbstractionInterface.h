@@ -25,6 +25,7 @@
 #include "systemConsoleInterface.h"
 #include "VideoDeviceFileInterface.h"
 #include "fbOutputInterface.h"
+#include "physicalMemoryMapper.h"
 
 #include <trikHal/trikHalDeclSpec.h>
 #include <QtCore/QDir>
@@ -91,6 +92,9 @@ public:
 	virtual bool initVideoSensor(const QString &deviceFile, int i2cBus, int i2cAddress, int gpioNumber) const = 0;
 
 	virtual FbOutputInterface *createFbOutput() const = 0;
+
+	/// Map physical memory via /dev/mem (real) or return empty (stub).
+	virtual trikHal::MappedMemory mapPhysicalMemory(uintptr_t physAddr, size_t length) const = 0;
 };
 
 }
