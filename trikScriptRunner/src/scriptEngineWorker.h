@@ -64,15 +64,16 @@ public:
 	/// Can be safely called from other threads (to some extent. Original engine shall not simultaneously evaluate).
 	ScriptEngine *copyScriptEngine(const ScriptEngine *original);
 
-#ifndef TRIK_NOQSCRIPT
-#else
-	/// Returns the QJSEngine for the current thread, or nullptr if none.
-	static ScriptEngine *currentEngineForThread();
-
-	/// Per-thread engine storage for QJSEngine path (QJSValue has no engine() accessor).
-	static thread_local ScriptEngine *sEngineForThread;
+	QMutex mScriptEnginesMutex;
 	QHash<Qt::HANDLE, QPointer<ScriptEngine>> mScriptEngines;
-#endif
+
+	/// Returns the script engine for the current thread, or nullptr if none.
+	/// QJSEngine path only — QJSValue has no engine() accessor.
+	ScriptEngine *engineForThread();
+
+	/// Re-registers an existing engine under the current thread's ID.
+	/// Needed after engine->moveToThread() changes thread affinity.
+	void registerEngineForCurrentThread(ScriptEngine *engine);
 
 	/// Registers given C++ function as callable from script, with given name.
 	/// Can be safely called from other threads (but it shall not be called simultaneously with engine creation).
@@ -91,7 +92,10 @@ public:
 	void stopScript();
 
 	/// Returns true if a script was running before the last stopScript() call.
-	bool wasScriptRunning() const { return mWasScriptRunning; }
+	bool wasScriptRunning() const
+	{
+		return mWasScriptRunning;
+	}
 
 	/// Gets all method names from executive objects (brick, script, etc.) from ScriptEngineWorker
 	/// (useful when used from outside of the TrikRuntime).
@@ -126,11 +130,7 @@ public Q_SLOTS:
 	void run(const QString &script, int scriptId);
 
 	/// Bridge for script callbacks: dispatches registered ScriptFunctionSignature by name.
-#ifndef TRIK_NOQSCRIPT
-	QScriptValue __trikDispatch(const QString &name, const QScriptValue &args);
-#else
-	QJSValue __trikDispatch(const QString &name, const QJSValue &args);
-#endif
+	ScriptValue __trikDispatch(const QString &name, const ScriptValue &args);
 
 	/// Runs a command in a `current` context. Permits to run a script line by line.
 	/// The command will be executed asynchronously.
@@ -196,6 +196,8 @@ private:
 	volatile State mState = State::ready;
 	/// True if a script was running at the time of the last stopScript() call.
 	bool mWasScriptRunning = false;
+	/// True if the last direct-script stop was an interruption, not a real error.
+	bool mScriptWasInterrupted {false};
 	/// External functions registered via ScriptFunctionSignature adapter.
 	/// shared_ptr keeps the object alive even if QHash rehashes;
 	/// raw pointer is stored in the QScriptEngine function's data().

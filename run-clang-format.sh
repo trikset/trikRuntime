@@ -1,22 +1,44 @@
 #!/bin/bash
-set -xeuo pipefail
-which -a clang-format-15 > /dev/null \
-	||  (echo -e "15.0.0\n$(clang-format${1+-$1} --version | grep -Eo '([0-9]+\.[0-9]+\.[0-9]+)')" | sort -CV ) \
-		|| { echo "use '${0} <clang-format-version-not-less-than-15>' to call exact proper version" ; exit 1 ; }
+set -euo pipefail
 
-IGNORED_DIRS=(
+# 1. Select clang-format binary
+if [[ -n "${1:-}" ]]; then
+    CF_BIN="clang-format-$1"
+elif command -v clang-format-15 >/dev/null 2>&1; then
+    CF_BIN="clang-format-15"
+else
+    CF_BIN="clang-format"
+fi
+
+# 2. Verify binary exists and version >= 15.0.0
+if ! command -v "$CF_BIN" >/dev/null 2>&1; then
+    echo "Error: '$CF_BIN' not found. Usage: $0 <clang-format-version-not-less-than-15>" >&2
+    exit 1
+fi
+
+CF_VERSION=$("$CF_BIN" --version | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
+if ! printf "15.0.0\n%s\n" "$CF_VERSION" | sort -CV; then
+    echo "Error: $CF_BIN is version $CF_VERSION (requires >= 15.0.0)" >&2
+    exit 1
+fi
+
+# 3. Git-tracked directories to skip from formatting
+TRACKED_IGNORED_DIRS=(
     "./trikScriptRunner/generated_cpp/pytrikcontrol"
     "./trikScriptRunner/generated_cpp/pytrikcontrolinternal"
     "./trikHal/src/trik/usbMsp"
+    "./tmp"
 )
 
-IGNORE_CMD=""
-
-for DIR in "${IGNORED_DIRS[@]}"; do
-    IGNORE_CMD+=" -path $DIR -o"
+# Convert directories into Git negative pathspecs (e.g., ":!tmp/**")
+EXCLUDE_SPECS=()
+for DIR in "${TRACKED_IGNORED_DIRS[@]}"; do
+    DIR="${DIR#./}" # Strip leading ./
+    DIR="${DIR%/}"  # Strip trailing /
+    EXCLUDE_SPECS+=(":!${DIR}/**")
 done
 
-IGNORE_CMD=${IGNORE_CMD% -o}
-
-find . \( $IGNORE_CMD \) -prune -o -name '*.cpp' -print0 -o -name '*.h' -print0 | xargs -0 clang-format${1+-$1} --style=file -i
-
+# 4. Format all non-gitignored .cpp and .h files, excluding TRACKED_IGNORED_DIRS
+#    (Run from repo root or ensure paths match git root via :(top))
+git ls-files -z --cached --others --exclude-standard -- '*.cpp' '*.h' "${EXCLUDE_SPECS[@]}" \
+    | xargs -0 -r -n 20 -P "$(nproc)" "$CF_BIN" --verbose --style=file -i

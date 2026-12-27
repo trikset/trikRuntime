@@ -18,10 +18,17 @@
 #include <QtCore/QDateTime>
 #include <QtCore/QRandomGenerator>
 #include <QtCore/QTimer>
-#include <QScriptValueIterator>
+#ifndef TRIK_NOQSCRIPT
+#	include <QScriptValueIterator>
+using ScriptValueIterator = QScriptValueIterator;
+#else
+#	include <QJSValueIterator>
+using ScriptValueIterator = QJSValueIterator;
+#endif
 #include <QJsonObject>
 
 #include "threading.h"
+#include "scriptEngineWorker.h"
 #include <QsLog.h>
 
 using namespace trikScriptRunner;
@@ -55,13 +62,33 @@ void ScriptThread::run()
 	// was never called on the engine. Check preemptively so the engine
 	// starts in the aborted state and the infinite loop terminates.
 	if (mAborted.loadRelaxed()) {
+#ifndef TRIK_NOQSCRIPT
 		mEngine->abortEvaluation();
+#else
+		mEngine->setInterrupted(true);
+#endif
 	}
 
-	mEngine->evaluate(mScript);
+#ifdef TRIK_NOQSCRIPT
+	// Re-register the engine under this thread's ID. createScriptEngine() registered
+	// it under the worker thread's ID, but moveToThread() changed thread affinity.
+	mThreading.scriptWorker()->registerEngineForCurrentThread(mEngine.data());
 
-	if (mEngine->hasUncaughtException()) {
+	QJSValue evalResult = mEngine->evaluate(QStringLiteral("\"use strict\";\n") + mScript);
+	const bool hasUncaught = evalResult.isError();
+#else
+	mEngine->evaluate(mScript);
+	const bool hasUncaught = mEngine->hasUncaughtException();
+#endif
+
+	if (hasUncaught) {
 		if (!mAborted.loadRelaxed()) {
+#ifdef TRIK_NOQSCRIPT
+			const auto line = evalResult.property("lineNumber").toInt();
+			const auto &message = evalResult.toString();
+			mError = tr("Line %1: %2").arg(QString::number(line), message);
+			QLOG_ERROR() << "[ScriptRunner] Script error:" << message << "at line" << line;
+#else
 			const auto line = mEngine->uncaughtExceptionLineNumber();
 			const auto &message = mEngine->uncaughtException().toString();
 			const auto &backtrace = mEngine->uncaughtExceptionBacktrace();
@@ -70,6 +97,7 @@ void ScriptThread::run()
 				mError += "\n" + backtrace.join('\n');
 			}
 			QLOG_ERROR() << "[ScriptRunner] Script error:" << message << "at line" << line;
+#endif
 		}
 	} else if (mThreading.inEventDrivenMode()) {
 		// Poll inEventDrivenMode so the loop exits promptly when stopScript()
@@ -99,7 +127,11 @@ void ScriptThread::abort()
 	if (mEvaluationFinished.loadRelaxed()) {
 		QLOG_WARN() << "ScriptThread::abort() called but evaluation already finished for thread" << mId;
 	} else if (isEvaluating()) {
+#ifndef TRIK_NOQSCRIPT
 		mEngine->abortEvaluation();
+#else
+		mEngine->setInterrupted(true);
+#endif
 	} else {
 		QLOG_WARN() << "ScriptThread::abort() called but engine is not evaluating for thread" << mId;
 	}
@@ -118,13 +150,18 @@ QString ScriptThread::error() const
 
 bool ScriptThread::isEvaluating() const
 {
+#ifndef TRIK_NOQSCRIPT
 	return mEngine && mEngine->isEvaluating();
+#else
+	// QJSEngine has no isEvaluating() API; assume evaluating if engine exists.
+	return mEngine != nullptr;
+#endif
 }
 
 void ScriptThread::onGetVariables(const QString &propertyName)
 {
 	if (mEngine != nullptr) {
-		QScriptValueIterator it(mEngine->globalObject().property(propertyName));
+		ScriptValueIterator it(mEngine->globalObject().property(propertyName));
 		QJsonObject json;
 		while (it.hasNext()) {
 			it.next();

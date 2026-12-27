@@ -19,9 +19,9 @@
 #include <QtCore/QObject>
 #include <QtCore/QTimer>
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-#include <QtMultimedia/QAudioOutput>
+#	include <QtMultimedia/QAudioOutput>
 #else
-#include <QtMultimedia/QMediaPlayer>
+#	include <QtMultimedia/QMediaPlayer>
 #endif
 
 namespace trikControl {

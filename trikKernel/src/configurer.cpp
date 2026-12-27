@@ -114,7 +114,7 @@ QString Configurer::attribute(const QString &port, const QString &deviceType, co
 		} else {
 			return getDefaultOrException(defaultValue,
 				QString("Device type '%1' has device class '%2' which is not listed in 'deviceClasses' "
-			                "section.")
+					"section.")
 					.arg(deviceType, deviceClass));
 		}
 	}

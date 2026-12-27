@@ -163,7 +163,7 @@ void Connection::processBuffer()
 					mExpectedBytes = length.toInt(&ok);
 					if (!ok) {
 						QLOG_ERROR() << "Malformed message, can not determine message length "
-						                "from this:"
+								"from this:"
 							     << length;
 						mExpectedBytes = 0;
 					}

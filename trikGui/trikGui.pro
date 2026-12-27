@@ -22,6 +22,7 @@ QML_IMPORT_MAJOR_VERSION = 1
 CONFIG += qmltypes
 
 include(../global.pri)
+DEFINES += TRIK_NOQSCRIPT
 DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x050F00
 include(Qt-QrCodeGenerator/Qt-QrCodeGenerator.pri)
 

@@ -18,28 +18,21 @@
 
 namespace trikRos2 {
 
-MotorSubscriber::MotorSubscriber(
-	rclcpp::Node * node,
-	trikControl::BrickInterface * brick,
-	const std::string & port,
-	const std::string & topic)
+MotorSubscriber::MotorSubscriber(rclcpp::Node *node, trikControl::BrickInterface *brick, const std::string &port,
+	const std::string &topic)
 	: port_(port)
 	, topic_(topic)
 	, device_(brick->motor(QString::fromStdString(port)))
 {
 	if (!device_) {
-		RCLCPP_ERROR(node->get_logger(),
-			"MotorSubscriber: motor on port %s not found in Brick", port.c_str());
+		RCLCPP_ERROR(node->get_logger(), "MotorSubscriber: motor on port %s not found in Brick", port.c_str());
 		throw std::runtime_error("MotorSubscriber: no motor on port " + port);
 	}
 
-	RCLCPP_INFO(node->get_logger(),
-		"MotorSubscriber: port=%s subscribing to topic '%s'",
-		port.c_str(), topic.c_str());
+	RCLCPP_INFO(node->get_logger(), "MotorSubscriber: port=%s subscribing to topic '%s'", port.c_str(),
+		topic.c_str());
 
-	subscription_ = node->create_subscription<std_msgs::msg::Int32>(
-		topic,
-		1,
+	subscription_ = node->create_subscription<std_msgs::msg::Int32>(topic, 1,
 		std::bind(&MotorSubscriber::onPower, this, std::placeholders::_1));
 }
 

@@ -16,7 +16,7 @@
 
 #ifndef TRIK_NOQSCRIPT
 
-#include <QtScript/QScriptEngine>
+#	include <QtScript/QScriptEngine>
 
 namespace trikScriptRunner {
 

@@ -15,7 +15,11 @@
 #pragma once
 
 #include <QtCore/QThread>
-#include <QtScript/QScriptEngine>
+#ifndef TRIK_NOQSCRIPT
+#	include <QtScript/QScriptEngine>
+#else
+#	include <QtQml/QJSEngine>
+#endif
 #include "trikScriptRunnerDeclSpec.h"
 #include "trikScriptRunnerInterface.h"
 
