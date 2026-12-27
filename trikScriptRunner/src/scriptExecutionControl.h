@@ -104,7 +104,7 @@ private:
 	bool redirectLegacyMjpgStreaming(const QString &command);
 
 	mutable QMutex mTimersMutex; // Protects mTimers from concurrent access across threads.
-	QHash<QThread*, QList<QTimer*>> mTimers; // Has ownership, keyed by owning thread.
+	QHash<QThread *, QList<QTimer *>> mTimers; // Has ownership, keyed by owning thread.
 	trikControl::BrickInterface *mBrick {}; //Does not have ownership
 
 	/// True, if a system is in event-driven running mode, so it shall wait for events when script is executed.

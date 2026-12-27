@@ -85,9 +85,8 @@ int TrikPyRunnerTest::runExpectingError(const QString &script)
 	QEventLoop l;
 	QTimer::singleShot(SCRIPT_EXECUTION_TIMEOUT, &l, std::bind(&QEventLoop::exit, &l, EXIT_TIMEOUT));
 	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::completed, &l,
-		[&l](const QString &e) {
-		l.exit(e.isEmpty() ? EXIT_SCRIPT_SUCCESS : EXIT_SCRIPT_ERROR);
-	}, Qt::QueuedConnection);
+		[&l](const QString &e) { l.exit(e.isEmpty() ? EXIT_SCRIPT_SUCCESS : EXIT_SCRIPT_ERROR); },
+		Qt::QueuedConnection);
 	mStdOut.clear();
 	mScriptRunner->run(script, "_.py");
 	auto code = l.exec();
@@ -104,11 +103,11 @@ int TrikPyRunnerTest::runDirectCommandAndWaitForQuit(const QString &command)
 	QEventLoop wait;
 	int result = EXIT_TIMEOUT;
 
-	auto connection = QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunner::completed,
-		&wait, [&wait, &result](const QString &error, int) {
-			result = error.isEmpty() ? EXIT_SCRIPT_SUCCESS : EXIT_SCRIPT_ERROR;
-			wait.quit();
-		}, Qt::QueuedConnection);
+	auto connection = QObject::connect(mScriptRunner.data(), &trikScriptRunner::TrikScriptRunner::completed, &wait,
+		[&wait, &result](const QString &error, int) {
+		result = error.isEmpty() ? EXIT_SCRIPT_SUCCESS : EXIT_SCRIPT_ERROR;
+		wait.quit();
+	}, Qt::QueuedConnection);
 
 	QTimer::singleShot(SCRIPT_EXECUTION_TIMEOUT, &wait, [&wait, &result]() {
 		result = EXIT_TIMEOUT;
@@ -323,9 +322,8 @@ TEST_F(TrikPyRunnerTest, directCommandDuringEventDriven)
 		[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
 	// script.wait() keeps the event-driven loop alive until a direct command calls script.quit().
 	// This avoids a fixed Wait::wait() that may be too short on slow CI (QEMU).
-	scriptRunner().run(
-		"script.repeat(100, lambda: None)\n"
-		"script.wait(30000)",
+	scriptRunner().run("script.repeat(100, lambda: None)\n"
+			   "script.wait(30000)",
 		"_.py");
 	started.exec();
 	// No fixed wait needed -- script.wait() guarantees the timer is registered.
@@ -372,10 +370,10 @@ script.wait(50)
 TEST_F(TrikPyRunnerTest, includeFromScriptThread)
 {
 	// Python: call script.writeToFile from timer callback
-	const auto script = QStringLiteral(
-		"script.repeat(50, lambda: script.writeToFile(\"%1/trik-test-ping.txt\", \"ping\"))\n"
-		"script.wait(300)\n"
-	).arg(QDir::tempPath());
+	const auto script =
+		QStringLiteral("script.repeat(50, lambda: script.writeToFile(\"%1/trik-test-ping.txt\", \"ping\"))\n"
+			       "script.wait(300)\n")
+			.arg(QDir::tempPath());
 	const auto err = run(script);
 	EXPECT_EQ(err, EXIT_SCRIPT_SUCCESS);
 }
@@ -385,7 +383,8 @@ TEST_F(TrikPyRunnerTest, destructorDoesNotDeadlockAfterScriptStop)
 	// Regression test: the Python runner's destructor must complete promptly
 	// after abort, even if the worker was inside a script wait.
 	scriptRunner().run("brick.thread(\"worker\", lambda: None)\n"
-		"script.wait(1000)\n", "_.py");
+			   "script.wait(1000)\n",
+		"_.py");
 	tests::utils::Wait::wait(200);
 	scriptRunner().abort();
 	auto const start = QDateTime::currentMSecsSinceEpoch();

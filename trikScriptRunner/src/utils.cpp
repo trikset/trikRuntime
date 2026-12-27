@@ -16,9 +16,9 @@
 
 #ifndef TRIK_NOQSCRIPT
 
-#include <QtCore/QDateTime>
-#include <QtCore/QRegExp>
-#include <QtScript/QScriptValueIterator>
+#	include <QtCore/QDateTime>
+#	include <QtCore/QRegExp>
+#	include <QtScript/QScriptValueIterator>
 
 using namespace trikScriptRunner;
 

@@ -28,16 +28,13 @@ namespace trikRos2 {
 class MotorSubscriber
 {
 public:
-	MotorSubscriber(
-		rclcpp::Node * node,
-		trikControl::BrickInterface * brick,
-		const std::string & port,
-		const std::string & topic);
+	MotorSubscriber(rclcpp::Node *node, trikControl::BrickInterface *brick, const std::string &port,
+		const std::string &topic);
 
 private:
 	const std::string port_;
 	const std::string topic_;
-	trikControl::MotorInterface * const device_;
+	trikControl::MotorInterface *const device_;
 	// queue=1: only the latest command matters
 	rclcpp::Subscription<std_msgs::msg::Int32>::SharedPtr subscription_;
 

@@ -29,18 +29,15 @@ namespace trikRos2 {
 class EncoderPublisher
 {
 public:
-	EncoderPublisher(
-		rclcpp::Node * node,
-		trikControl::BrickInterface * brick,
-		const std::string & port,
-		const std::string & topic);
+	EncoderPublisher(rclcpp::Node *node, trikControl::BrickInterface *brick, const std::string &port,
+		const std::string &topic);
 
 	void publish();
 
 private:
 	const std::string port_;
 	const std::string topic_;
-	trikControl::EncoderInterface * const device_;
+	trikControl::EncoderInterface *const device_;
 	rclcpp::Publisher<sensor_msgs::msg::Range>::SharedPtr publisher_;
 	rclcpp::Clock::SharedPtr clock_;
 };
