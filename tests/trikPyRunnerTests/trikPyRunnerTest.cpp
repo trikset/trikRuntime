@@ -26,6 +26,9 @@
 #include <QDateTime>
 
 using namespace tests;
+
+QScopedPointer<trikControl::BrickInterface> TrikPyRunnerTest::sBrick;
+
 // Python scripts may take longer than JS under emulation/slow CI.
 // Keep at 10s to match worst-case QEMU ARM behavior.
 constexpr auto SCRIPT_EXECUTION_TIMEOUT = 10000;
@@ -33,11 +36,20 @@ constexpr auto EXIT_TIMEOUT = -93;
 constexpr auto EXIT_SCRIPT_ERROR = 113;
 constexpr auto EXIT_SCRIPT_SUCCESS = EXIT_SUCCESS;
 
+void TrikPyRunnerTest::SetUpTestSuite()
+{
+	sBrick.reset(
+		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media/"));
+}
+
+void TrikPyRunnerTest::TearDownTestSuite()
+{
+	sBrick.reset();
+}
+
 void TrikPyRunnerTest::SetUp()
 {
-	mBrick.reset(
-		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media/"));
-	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*mBrick, nullptr));
+	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*sBrick, nullptr));
 	mScriptRunner->setDefaultRunner(trikScriptRunner::ScriptType::PYTHON);
 	QObject::connect(&*mScriptRunner, &trikScriptRunner::TrikScriptRunnerInterface::textInStdOut, &*mScriptRunner,
 		[this](const QString &m) {
@@ -56,7 +68,6 @@ void TrikPyRunnerTest::TearDown()
 		QCoreApplication::processEvents();
 	}
 	mScriptRunner.reset();
-	mBrick.reset();
 }
 
 int TrikPyRunnerTest::run(const QString &script)

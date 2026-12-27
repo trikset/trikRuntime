@@ -15,8 +15,8 @@
 TEMPLATE = lib
 
 include(../global.pri)
-# Postponed: trikScriptRunner uses QScriptEngine (removed in Qt 6) and QRegExp/QSet
-DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x000000
+# Postponed: trikScriptRunner uses QScriptEngine (removed in Qt 6)
+!trik_noqscript:DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x000000
 
 DEBUG_EXT=$${CONFIGURATION_SUFFIX}
 
@@ -27,10 +27,8 @@ QT += widgets
 
 !trik_noqscript {
 	QT += script
-	DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x000000
 } else {
 	QT += qml
-	DEFINES += TRIK_NOQSCRIPT
 }
 
 !contains(CONFIG, exclude_init_internal_types) {

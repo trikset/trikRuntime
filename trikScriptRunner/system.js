@@ -120,15 +120,25 @@ if (!String.prototype.format) {
 /* global script */
 var getPhoto = script.getPhoto;
 
+try {
 script.repeat = function(mscs, f) {
+        if (typeof f !== 'function') { return; }
     var timer = script.timer(mscs);
+        if (!timer) { return; }
     timer.timeout.connect(f);
 }
+} catch (e) {}
 
+try {
 brick.smile = function() {
-    brick.display().showImage('media/trik_smile_normal.png');
+        var d = brick.display();
+        if (d) { d.showImage('media/trik_smile_normal.png'); }
 }
+} catch (e) {}
 
+try {
 brick.sadSmile = function() {
-    brick.display().showImage('media/trik_smile_sad.png');
+        var d = brick.display();
+        if (d) { d.showImage('media/trik_smile_sad.png'); }
 }
+} catch (e) {}

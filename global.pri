@@ -51,6 +51,7 @@ CONFIG(debug, debug | release): CONFIG -= release
 else:!debug:CONFIG *= release
 release:CONFIG -= debug
 no-sanitizers: CONFIG *= nosanitizers
+trik_noqscript:DEFINES += TRIK_NOQSCRIPT
 CONFIG = $$unique(CONFIG)
 
 # Debug FPS counters in the camera pipeline (CameraManager / DspFramePipeline /
