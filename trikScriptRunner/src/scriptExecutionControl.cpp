@@ -110,7 +110,6 @@ void ScriptExecutionControl::reset()
 	for (auto &list : timers) {
 		for (auto *timer : list) {
 			if (timer) {
-				QMetaObject::invokeMethod(timer, &QTimer::stop, Qt::QueuedConnection);
 				timer->deleteLater();
 			}
 		}

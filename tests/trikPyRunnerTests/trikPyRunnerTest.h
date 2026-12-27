@@ -29,6 +29,9 @@ protected:
 	void SetUp() override;
 	void TearDown() override;
 
+	static void SetUpTestSuite();
+	static void TearDownTestSuite();
+
 	int run(const QString &script);
 	int runExpectingError(const QString &script);
 	int runDirectCommandAndWaitForQuit(const QString &script);
@@ -43,7 +46,7 @@ private:
 	/// deleteLater()-related memleaks.
 	trikKernel::DeinitializationHelper mHelper;
 
-	QScopedPointer<trikControl::BrickInterface> mBrick;
+	static QScopedPointer<trikControl::BrickInterface> sBrick;
 	QScopedPointer<trikScriptRunner::TrikScriptRunner> mScriptRunner;
 };
 
