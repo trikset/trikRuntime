@@ -442,6 +442,10 @@ void PythonEngineWorker::stopScript()
 
 	mState = stopping;
 
+	// Stop timers BEFORE freeing Python objects, so no timer callback fires
+	// into a partially-freed Python function code object.
+	mScriptExecutionControl->reset();
+
 	if (QThread::currentThread() != thread()) {
 		abortPythonInterpreter();
 	} else {
@@ -451,8 +455,6 @@ void PythonEngineWorker::stopScript()
 	if (mMailbox) {
 		mMailbox->stopWaiting();
 	}
-
-	mScriptExecutionControl->reset();
 
 	mState = ready;
 
@@ -534,7 +536,7 @@ void PythonEngineWorker::doRun(const QString &script, const QFileInfo &scriptFil
 void PythonEngineWorker::runDirect(const QString &command)
 {
 	QMutexLocker locker(&mScriptStateMutex);
-	QMetaObject::invokeMethod(this, [this, &command]() { doRunDirect(command); });
+	QMetaObject::invokeMethod(this, [this, command]() { doRunDirect(command); });
 }
 
 void PythonEngineWorker::doRunDirect(const QString &command)
