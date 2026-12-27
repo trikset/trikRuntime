@@ -24,6 +24,11 @@ SUBDIRS = \
 	trikNetworkTests \
 	testUtils \
 
+linux {
+	SUBDIRS += trikWiFiTests
+	trikWiFiTests.depends = thirdparty testUtils
+}
+
 #	minimalCppApp
 !trik_nopython {
   SUBDIRS += trikPyRunnerTests

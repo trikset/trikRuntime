@@ -15,6 +15,7 @@
 #include "trikWiFiWorker.h"
 
 #include <QtCore/QStringList>
+#include <QtCore/QRegularExpression>
 #include <QtCore/QProcess>
 
 #include <QsLog.h>
@@ -22,6 +23,19 @@
 #include "wpaSupplicantCommunicator.h"
 
 using namespace trikWiFi;
+
+namespace {
+/// Reads the network ID from a WRONG_KEY retry event; the reason must be outside the quoted SSID.
+int wrongKeyNetworkId(const QString &message)
+{
+	const auto pattern = QRegularExpression(QStringLiteral(
+		R"(^<\d+>CTRL-EVENT-SSID-TEMP-DISABLED id=(\d+) ssid=".*" auth_failures=\d+ duration=\d+ reason=WRONG_KEY\s*$)"));
+	const auto match = pattern.match(message);
+	bool valid = false;
+	const auto id = match.captured(1).toInt(&valid);
+	return valid ? id : -1;
+}
+}
 
 TrikWiFiWorker::TrikWiFiWorker(QString interfaceFilePrefix, QString daemonFile)
 	: mInterfaceFile(std::move(interfaceFilePrefix))
@@ -32,26 +46,15 @@ TrikWiFiWorker::TrikWiFiWorker(QString interfaceFilePrefix, QString daemonFile)
 
 TrikWiFiWorker::~TrikWiFiWorker()
 {
-	mMonitorInterface->detach();
+	dispose();
 }
 
 void TrikWiFiWorker::reinit()
 {
 	QLOG_INFO() << "Reinitializing WiFi";
 
-	if (!mMonitorInterface.isNull()) {
-		mMonitorInterface->detach();
-	}
-
-	// destroy old communicators first so their destructors unlink the socket files
-	// before new communicators bind to the same paths
-	mMonitorFileSocketNotifier.reset();
-	mControlInterface.reset();
-	mMonitorInterface.reset();
-
-	// Pointers must be null here. WpaSupplicantCommunicator binds a UNIX socket file on construction
-	// and unlinks it on destruction. reset(new T) destroys the old object AFTER the new one binds,
-	// so the old destructor would unlink the new socket file — breaking network restoration.
+	// Release the old socket paths before binding new communicators to them.
+	dispose();
 	mControlInterface.reset(new WpaSupplicantCommunicator(mInterfaceFile + "ctrl", mDaemonFile));
 	mMonitorInterface.reset(new WpaSupplicantCommunicator(mInterfaceFile + "mon", mDaemonFile));
 
@@ -60,14 +63,14 @@ void TrikWiFiWorker::reinit()
 	mStatus.reset();
 	mScanResult.reset();
 
-	mMonitorInterface->attach();
-	const int monitorFileDesc = mMonitorInterface->fileDescriptor();
-	if (monitorFileDesc >= 0) {
+	if (mMonitorInterface->attach() == 0) {
+		const auto monitorFileDesc = mMonitorInterface->fileDescriptor();
 		mMonitorFileSocketNotifier.reset(new QSocketNotifier(monitorFileDesc, QSocketNotifier::Read));
 		QObject::connect(mMonitorFileSocketNotifier.data(), &QSocketNotifier::activated, this,
 			&TrikWiFiWorker::receiveMessages);
 	} else {
-		QLOG_ERROR() << "Can not get monitor file descriptor";
+		QLOG_ERROR() << "Cannot subscribe to wpa_supplicant events";
+		Q_EMIT error(QStringLiteral("wpaSupplicantMonitor"));
 	}
 
 	listKnownNetworks();
@@ -78,17 +81,26 @@ void TrikWiFiWorker::reinit()
 
 void TrikWiFiWorker::dispose()
 {
+	mMonitorFileSocketNotifier.reset();
 	if (!mMonitorInterface.isNull()) {
 		mMonitorInterface->detach();
 	}
 
-	mMonitorFileSocketNotifier.reset();
 	mControlInterface.reset();
 	mMonitorInterface.reset();
 }
 
+int TrikWiFiWorker::request(const QString &command, QString &reply) const
+{
+	return mControlInterface ? mControlInterface->request(command, reply) : -1;
+}
+
 void TrikWiFiWorker::connect(const QString &ssid)
 {
+	if (!mMonitorFileSocketNotifier) {
+		Q_EMIT error(QStringLiteral("wpaSupplicantMonitor"));
+		return;
+	}
 	mPlannedDisconnect = true;
 
 	// At first checking if we have this network in configuration.
@@ -106,17 +118,18 @@ void TrikWiFiWorker::connect(const QString &ssid)
 	}
 
 	QString reply;
-	int result = mControlInterface->request("DISCONNECT", reply);
-	if (result < 0 || reply != "OK\n") {
+	auto result = request(QStringLiteral("DISCONNECT"), reply);
+	if (result < 0 || reply != WpaSupplicantCommunicator::successReply) {
 		Q_EMIT error("connect");
 		return;
 	}
 
-	result = mControlInterface->request("SELECT_NETWORK " + QString::number(networkId), reply);
-	if (result < 0 || reply != "OK\n") {
+	result = request("SELECT_NETWORK " + QString::number(networkId), reply);
+	if (result < 0 || reply != WpaSupplicantCommunicator::successReply) {
 		Q_EMIT error("connect");
 		return;
 	}
+	Q_EMIT connectionStarted(ssid);
 }
 
 void TrikWiFiWorker::disconnect()
@@ -124,8 +137,8 @@ void TrikWiFiWorker::disconnect()
 	mPlannedDisconnect = true;
 
 	QString reply;
-	const int result = mControlInterface->request("DISCONNECT", reply);
-	if (result != 0 || reply != "OK\n") {
+	const auto result = request(QStringLiteral("DISCONNECT"), reply);
+	if (result != 0 || reply != WpaSupplicantCommunicator::successReply) {
 		Q_EMIT error("disconnect");
 	}
 }
@@ -135,8 +148,8 @@ void TrikWiFiWorker::scanRequest()
 	QString reply;
 
 	mIgnoreScanResults = false;
-	const int result = mControlInterface->request("SCAN", reply);
-	if (result != 0 || reply != "OK\n") {
+	const auto result = request(QStringLiteral("SCAN"), reply);
+	if (result != 0 || reply != WpaSupplicantCommunicator::successReply) {
 		Q_EMIT error("scanRequest");
 	}
 }
@@ -146,14 +159,14 @@ void TrikWiFiWorker::statusRequest()
 	const QString command = "STATUS";
 	QString reply;
 
-	if (mControlInterface->request(command, reply) < 0) {
+	const auto result = request(command, reply);
+	const auto parsedReply = parseReply(reply);
+	if (result < 0 || !parsedReply.contains(QStringLiteral("wpa_state"))) {
 		Q_EMIT error("statusRequest");
 		return;
 	}
 
-	const QHash<QString, QString> parsedReply = parseReply(reply);
-
-	mStatus->connected = parsedReply.contains("ssid") && !parsedReply["ssid"].isEmpty();
+	mStatus->connected = parsedReply.value(QStringLiteral("wpa_state")) == QLatin1String("COMPLETED");
 	if (mStatus->connected) {
 		mStatus->ipAddress = parsedReply["ip_address"];
 		mStatus->ssid = parsedReply["ssid"];
@@ -182,7 +195,7 @@ void TrikWiFiWorker::processScanResults()
 		const QString command = "BSS " + QString::number(index++);
 		QString reply;
 
-		if (mControlInterface->request(command, reply) < 0) {
+		if (request(command, reply) < 0) {
 			break;
 		}
 
@@ -229,7 +242,7 @@ QList<ScanResult> TrikWiFiWorker::scanResult()
 void TrikWiFiWorker::listKnownNetworks()
 {
 	QString reply;
-	const int result = mControlInterface->request("LIST_NETWORKS", reply);
+	const auto result = request(QStringLiteral("LIST_NETWORKS"), reply);
 	if (result < 0 || reply.isEmpty() || reply.startsWith("FAIL")) {
 		Q_EMIT error("listNetworksRequest");
 		return;
@@ -258,9 +271,24 @@ void TrikWiFiWorker::listKnownNetworks()
 
 void TrikWiFiWorker::processMessage(const QString &message)
 {
-	if (message.contains("CTRL-EVENT-SCAN-RESULTS") && !mIgnoreScanResults) {
+	const auto event = message.mid(message.indexOf('>') + 1).section(' ', 0, 0).trimmed();
+	if (event == QLatin1String("CTRL-EVENT-SSID-TEMP-DISABLED")) {
+		const auto id = wrongKeyNetworkId(message);
+		if (id >= 0) {
+			for (auto it = mNetworkConfiguration.cbegin(); it != mNetworkConfiguration.cend(); ++it) {
+				if (it.value().id == id) {
+					Q_EMIT wrongKeyReported(it.key());
+					break;
+				}
+			}
+		}
+	} else if (event == QLatin1String("CTRL-EVENT-TERMINATING")) {
+		dispose();
+		mStatus.reset();
+		Q_EMIT error(QStringLiteral("wpaSupplicantMonitor"));
+	} else if (event == QLatin1String("CTRL-EVENT-SCAN-RESULTS") && !mIgnoreScanResults) {
 		processScanResults();
-	} else if (message.contains("CTRL-EVENT-CONNECTED")) {
+	} else if (event == QLatin1String("CTRL-EVENT-CONNECTED")) {
 		// Refresh connection status.
 		statusRequest();
 		mPlannedDisconnect = false;
@@ -270,18 +298,17 @@ void TrikWiFiWorker::processMessage(const QString &message)
 		dhcpProcess.waitForFinished(3000);
 		statusRequest();
 		Q_EMIT connected();
-	} else if (message.contains("CTRL-EVENT-DISCONNECTED")) {
+	} else if (event == QLatin1String("CTRL-EVENT-DISCONNECTED")) {
+		mStatus.reset();
 		Q_EMIT disconnected(mPlannedDisconnect ? DisconnectReason::planned : DisconnectReason::unplanned);
 	}
 }
 
 void TrikWiFiWorker::receiveMessages()
 {
-	while (mMonitorInterface->isPending()) {
-		QString message;
-		if (mMonitorInterface->receive(message) == 0) {
-			processMessage(message);
-		}
+	QString message;
+	while (mMonitorInterface && mMonitorInterface->receive(message)) {
+		processMessage(message);
 	}
 }
 
@@ -314,32 +341,31 @@ int TrikWiFiWorker::addOpenNetwork(const QString &ssid)
 {
 	QString reply;
 
-	mControlInterface->request("ADD_NETWORK", reply);
-	if (reply.startsWith("FAIL")) {
+	if (request(QStringLiteral("ADD_NETWORK"), reply) < 0 || reply.startsWith(QLatin1String("FAIL"))) {
 		return -1;
 	}
 
 	bool ok = false;
 	const int id = reply.toInt(&ok);
 	if (ok) {
-		mControlInterface->request(QString("SET_NETWORK %1 ssid \"%2\"").arg(id).arg(ssid), reply);
-		if (reply != "OK\n") {
+		if (request(QStringLiteral("SET_NETWORK %1 ssid \"%2\"").arg(id).arg(ssid), reply) < 0
+			|| reply != WpaSupplicantCommunicator::successReply) {
 			return -1;
 		}
 
-		mControlInterface->request(QString("SET_NETWORK %1 key_mgmt NONE").arg(id), reply);
-		if (reply != "OK\n") {
+		if (request(QStringLiteral("SET_NETWORK %1 key_mgmt NONE").arg(id), reply) < 0
+			|| reply != WpaSupplicantCommunicator::successReply) {
 			return -1;
 		}
 
 		// Enable all networks before saving config, to avoid accidentally turning off known networks.
-		mControlInterface->request("ENABLE_NETWORK all", reply);
-		if (reply != "OK\n") {
+		if (request(QStringLiteral("ENABLE_NETWORK all"), reply) < 0
+			|| reply != WpaSupplicantCommunicator::successReply) {
 			return -1;
 		}
 
-		mControlInterface->request("SAVE_CONFIG", reply);
-		if (reply != "OK\n") {
+		if (request(QStringLiteral("SAVE_CONFIG"), reply) < 0
+			|| reply != WpaSupplicantCommunicator::successReply) {
 			return -1;
 		}
 

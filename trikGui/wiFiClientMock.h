@@ -92,6 +92,7 @@ class WiFiClientMock : public QAbstractListModel
 	Q_PROPERTY(ConnectionState connectionState READ connectionState NOTIFY connectionStateChanged)
 	Q_PROPERTY(QString currentSsid READ currentSsid NOTIFY currentSsidChanged)
 	Q_PROPERTY(QString ipValue READ ipValue NOTIFY ipValueChanged)
+	Q_PROPERTY(QString connectionError READ connectionError CONSTANT)
 
 public:
 	/// Constructor.
@@ -137,6 +138,10 @@ private:
 	ConnectionState connectionState();
 	QString currentSsid();
 	QString ipValue();
+	QString connectionError() const
+	{
+		return {};
+	}
 	QVector<trikGui::NetworkInfoMock> availableNetworks();
 
 Q_SIGNALS:

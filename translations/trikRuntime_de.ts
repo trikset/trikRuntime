@@ -470,6 +470,29 @@
     </message>
 </context>
 <context>
+    <name>trikGui::WiFiClient</name>
+    <message>
+        <source>The Wi-Fi service is unavailable.</source>
+        <translation>Der WLAN-Dienst ist nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>The Wi-Fi service could not start the connection.</source>
+        <translation>Der WLAN-Dienst konnte den Verbindungsaufbau nicht starten.</translation>
+    </message>
+    <message>
+        <source>Connected to Wi-Fi, but no IP address was obtained in time.</source>
+        <translation>Mit dem WLAN verbunden, aber nicht rechtzeitig eine IP-Adresse erhalten.</translation>
+    </message>
+    <message>
+        <source>Wi-Fi authentication failed. Check the network password.</source>
+        <translation>Die WLAN-Authentifizierung ist fehlgeschlagen. Prüfen Sie das Netzwerkpasswort.</translation>
+    </message>
+    <message>
+        <source>The Wi-Fi connection did not complete in time.</source>
+        <translation>Die WLAN-Verbindung konnte nicht rechtzeitig hergestellt werden.</translation>
+    </message>
+</context>
+<context>
     <name>WiFiClient</name>
     <message>
         <source>Confirm connection</source>

@@ -22,7 +22,7 @@
 
 #include <trikKernel/synchronizedVar.h>
 
-#include "networkStructs.h"
+#include <trikWiFi/networkStructs.h>
 
 namespace trikWiFi {
 
@@ -70,6 +70,10 @@ public:
 	QList<ScanResult> scanResult();
 
 Q_SIGNALS:
+	/// The daemon accepted SELECT_NETWORK; association may still be in progress.
+	void connectionStarted(const QString &ssid);
+	/// A retry reported a wrong key for this configured network; not a terminal error.
+	void wrongKeyReported(const QString &ssid);
 	/// Emitted when scanning for available networks initiated by scan() is finished and results are available
 	/// and ready to be obtained by scanResults method.
 	void scanFinished();
@@ -92,6 +96,9 @@ private Q_SLOTS:
 	void receiveMessages();
 
 private:
+	/// Sends a control request, or returns -1 when the client session is closed.
+	int request(const QString &command, QString &reply) const;
+
 	/// Contains configuration entry from wpa-supplicant config.
 	struct NetworkConfiguration {
 		/// Some unique id of a network.

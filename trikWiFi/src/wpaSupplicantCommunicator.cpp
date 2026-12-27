@@ -12,18 +12,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-#include "src/wpaSupplicantCommunicator.h"
+#include "wpaSupplicantCommunicator.h"
 
-#include <iostream>
 #include <cstdio>
 #include <cstring>
 #include <cerrno>
-#include <fcntl.h>
+#include <poll.h>
 #include <unistd.h>
 
 #include <sys/socket.h>
 #include <sys/un.h>
 
+#include <QtCore/QDeadlineTimer>
 #include <QtCore/QString>
 
 #include "QsLog.h"
@@ -85,105 +85,65 @@ int WpaSupplicantCommunicator::fileDescriptor() const
 
 int WpaSupplicantCommunicator::attach() const
 {
-	if (mSocket < 0) {
-		QLOG_ERROR() << __PRETTY_FUNCTION__ << "Cannot attach, because socket doesn't exist.";
-		return -1;
-	}
-
-	const QString command = "ATTACH";
 	QString reply;
-	const int result = request(command, reply);
-	if (result == 0 && reply == "OK\n") {
-		return 0;
-	} else {
-		return -1;
-	}
+	return request(QStringLiteral("ATTACH"), reply) == 0 && reply == successReply ? 0 : -1;
 }
 
-int WpaSupplicantCommunicator::detach() const
+void WpaSupplicantCommunicator::detach() const
+{
+	sendCommand(QStringLiteral("DETACH"));
+}
+
+bool WpaSupplicantCommunicator::sendCommand(const QString &command) const
 {
 	if (mSocket < 0) {
-		QLOG_ERROR() << __PRETTY_FUNCTION__ << "Cannot detach, because socket doesn't exist.";
-		return -1;
+		return false;
 	}
-
-	QString command = "DETACH";
-	QString reply;
-	const int result = request(command, reply);
-	if (result == 0 && reply == "OK\n") {
-		return 0;
-	} else {
-		return -1;
+	const auto bytes = command.toUtf8();
+	if (send(mSocket, bytes.constData(), size_t(bytes.size()), 0) < 0) {
+		QLOG_ERROR() << "Cannot send to wpa_supplicant:" << strerror(errno);
+		return false;
 	}
+	return true;
 }
 
 int WpaSupplicantCommunicator::request(const QString &command, QString &reply) const
 {
-	if (mSocket < 0) {
-		QLOG_ERROR() << __PRETTY_FUNCTION__ << "Cannot request, because socket doesn't exist.";
+	reply.clear();
+	if (!sendCommand(command)) {
 		return -1;
 	}
-
-	auto const &commandAscii = command.toStdString();
-	if (send(mSocket, commandAscii.c_str(), commandAscii.size() + 1, 0) < 0) {
-		QLOG_ERROR() << __PRETTY_FUNCTION__ << "Cannot send a message to the daemon:" << strerror(errno);
-		return -1;
-	}
-
-	forever
-	{
-		fd_set rfds;
-		FD_ZERO(&rfds);
-		FD_SET(mSocket, &rfds);
-		struct timeval tv {};
-		tv.tv_sec = 10;
-		tv.tv_usec = 0;
-		select(mSocket + 1, &rfds, nullptr, nullptr, &tv);
-		if (FD_ISSET(mSocket, &rfds)) {
-			const int bufferSize = 2048;
-			char buffer[bufferSize];
-			auto replyLen = recv(mSocket, buffer, bufferSize - 1, 0);
-			if (replyLen < 0) {
-				QLOG_ERROR() << "Cannot receive a reply from the daemon:" << strerror(errno);
-				return -1;
-			} else if (buffer[0] == '<') { //unsolicited message
-				continue;
-			} else {
-				buffer[replyLen] = '\0';
-				reply = buffer;
-				return 0;
-			}
-		} else {
-			QLOG_ERROR() << "No reply from the daemon";
-			return -1;
+	constexpr auto replyTimeoutMs = 10000;
+	const auto deadline = QDeadlineTimer(replyTimeoutMs, Qt::PreciseTimer);
+	pollfd descriptor {mSocket, POLLIN, 0};
+	while (!deadline.hasExpired()) {
+		const auto ready = poll(&descriptor, 1, int(deadline.remainingTime()));
+		if (ready < 0 && errno == EINTR) {
+			continue;
+		}
+		if (ready <= 0 || !(descriptor.revents & POLLIN) || !receive(reply)) {
+			break;
+		}
+		if (!reply.startsWith('<') && !reply.startsWith(QLatin1String("IFNAME="))) {
+			return 0;
 		}
 	}
+	reply.clear();
+	QLOG_ERROR() << "No reply from wpa_supplicant for" << command.section(' ', 0, 0);
+	return -1;
 }
 
-bool WpaSupplicantCommunicator::isPending() const
+bool WpaSupplicantCommunicator::receive(QString &message) const
 {
-	struct timeval tv {};
-	fd_set rfds;
-	tv.tv_sec = 0;
-	tv.tv_usec = 0;
-	FD_ZERO(&rfds);
-	FD_SET(mSocket, &rfds);
-	select(mSocket + 1, &rfds, nullptr, nullptr, &tv);
-	return FD_ISSET(mSocket, &rfds);
-}
-
-int WpaSupplicantCommunicator::receive(QString &message) const
-{
-	const int bufferSize = 256;
+	constexpr auto bufferSize = 4096; // Reply buffer in the supplicant control interface.
 	char buffer[bufferSize];
-	const ssize_t messageLen = recv(mSocket, buffer, bufferSize - 1, 0);
-	if (messageLen < 0) {
-		QLOG_ERROR() << "Cannot receive a message from the daemon:" << strerror(errno);
-		return -1;
+	const auto length = recv(mSocket, buffer, sizeof(buffer), MSG_TRUNC);
+	if (length < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
+		QLOG_ERROR() << "Cannot receive from wpa_supplicant:" << strerror(errno);
 	}
-
-	buffer[messageLen] = '\0';
-	message = buffer;
-
-	return 0;
+	if (length < 0 || length > bufferSize) {
+		return false;
+	}
+	message = QString::fromUtf8(buffer, int(length));
+	return true;
 }

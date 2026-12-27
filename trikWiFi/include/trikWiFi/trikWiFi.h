@@ -74,6 +74,10 @@ public:
 	SignalStrength signalStrength();
 
 Q_SIGNALS:
+	/// The daemon accepted the request to select this network.
+	void connectionStarted(const QString &ssid);
+	/// The daemon reported a wrong key while retrying this network.
+	void wrongKeyReported(const QString &ssid);
 	/// Emitted when scanning for available networks initiated by scan() is finished and results are available
 	/// and ready to be obtained by scanResults() method.
 	void scanFinished();
