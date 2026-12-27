@@ -93,7 +93,8 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 	QMutexLocker threadsMutexLocker(&mThreadsMutex);
 	if (mThreads.contains(threadId)) {
 		if (mThreads[threadId]->isRunning()) {
-			QLOG_ERROR() << "[ScriptRunner] Attempt to create a thread with an already occupied id" << threadId;
+			QLOG_ERROR() << "[ScriptRunner] Attempt to create a thread with an already occupied id"
+				     << threadId;
 			mErrorMessage = tr("Attempt to create a thread with an already occupied id %1").arg(threadId);
 			mThreads[threadId]->abort();
 			return;
@@ -116,7 +117,7 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 	engine->moveToThread(thread);
 
 	connect(&mScriptControl, &TrikScriptControlInterface::quitSignal, thread, &ScriptThread::stopRunning,
-	    Qt::QueuedConnection);
+		Qt::QueuedConnection);
 	if (threadId == mMainThreadName) {
 		connect(this, &Threading::getVariables, thread, &ScriptThread::onGetVariables);
 		connect(thread, &ScriptThread::variablesReady, this, &Threading::variablesReady);
@@ -203,7 +204,8 @@ void Threading::reset()
 		for (auto &&t : mThreads) {
 			if (t.data() == QThread::currentThread()) {
 				mResetMutex.unlock();
-				QLOG_INFO() << "[ScriptRunner] Thread state: main -> reset (re-queued from ScriptThread)";
+				QLOG_INFO()
+					<< "[ScriptRunner] Thread state: main -> reset (re-queued from ScriptThread)";
 				QMetaObject::invokeMethod(this, &Threading::reset, Qt::QueuedConnection);
 				return;
 			}
@@ -249,7 +251,8 @@ void Threading::reset()
 	for (auto &&thread : mThreads) {
 		if (thread->isRunning()) {
 			if (!thread->wait(5000)) {
-				QLOG_WARN() << "[ScriptRunner] Thread" << thread->id() << "did not finish within 5000ms";
+				QLOG_WARN()
+					<< "[ScriptRunner] Thread" << thread->id() << "did not finish within 5000ms";
 			}
 		}
 	}

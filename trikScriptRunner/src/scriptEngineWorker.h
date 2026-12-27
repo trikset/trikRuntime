@@ -91,7 +91,10 @@ public:
 	void stopScript();
 
 	/// Returns true if a script was running before the last stopScript() call.
-	bool wasScriptRunning() const { return mWasScriptRunning; }
+	bool wasScriptRunning() const
+	{
+		return mWasScriptRunning;
+	}
 
 	/// Gets all method names from executive objects (brick, script, etc.) from ScriptEngineWorker
 	/// (useful when used from outside of the TrikRuntime).

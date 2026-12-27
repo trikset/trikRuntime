@@ -31,10 +31,9 @@ class Ros2Program : public trikScriptRunner::TrikCppProgram
 public:
 	using TrikCppProgram::TrikCppProgram;
 
-	void startProgram(const std::atomic<bool> & isTerminate) override
+	void startProgram(const std::atomic<bool> &isTerminate) override
 	{
-		const std::string configPath =
-			trikKernel::Paths::configsPath().toStdString() + "ros2_config.xml";
+		const std::string configPath = trikKernel::Paths::configsPath().toStdString() + "ros2_config.xml";
 		const trikRos2::Ros2Config config = trikRos2::Ros2Config::loadFromFile(configPath);
 
 		if (!rclcpp::ok()) {
@@ -47,9 +46,7 @@ public:
 		rclcpp::executors::SingleThreadedExecutor executor;
 		executor.add_node(node);
 
-		std::thread rosThread([&executor]() {
-			executor.spin();
-		});
+		std::thread rosThread([&executor]() { executor.spin(); });
 
 		while (!isTerminate) {
 			std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -60,10 +57,10 @@ public:
 		executor.cancel();
 
 		if (rosThread.joinable()) {
-			rosThread.join();  // wait for spin() to finish before touching the node
+			rosThread.join(); // wait for spin() to finish before touching the node
 		}
 
-		node.reset();          // now safe: the thread holds no references
+		node.reset(); // now safe: the thread holds no references
 
 		rclcpp::shutdown();
 		QLOG_INFO() << "trikRos2: stopped";

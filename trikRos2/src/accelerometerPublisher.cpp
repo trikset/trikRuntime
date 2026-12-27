@@ -16,24 +16,20 @@
 
 namespace trikRos2 {
 
-AccelerometerPublisher::AccelerometerPublisher(
-	rclcpp::Node * node,
-	trikControl::BrickInterface * brick,
-	const std::string & topic)
+AccelerometerPublisher::AccelerometerPublisher(rclcpp::Node *node, trikControl::BrickInterface *brick,
+	const std::string &topic)
 	: topic_(topic)
 	, device_(brick->accelerometer())
 {
 	if (!device_) {
-		RCLCPP_ERROR(node->get_logger(),
-			"AccelerometerPublisher: accelerometer not available in Brick");
+		RCLCPP_ERROR(node->get_logger(), "AccelerometerPublisher: accelerometer not available in Brick");
 		throw std::runtime_error("AccelerometerPublisher: no accelerometer");
 	}
 
-	RCLCPP_INFO(node->get_logger(),
-		"AccelerometerPublisher: -> topic '%s'", topic.c_str());
+	RCLCPP_INFO(node->get_logger(), "AccelerometerPublisher: -> topic '%s'", topic.c_str());
 
 	publisher_ = node->create_publisher<geometry_msgs::msg::Vector3Stamped>(topic, 10);
-	clock_     = node->get_clock();
+	clock_ = node->get_clock();
 }
 
 void AccelerometerPublisher::publish()
@@ -45,9 +41,9 @@ void AccelerometerPublisher::publish()
 
 	auto msg = std::make_unique<geometry_msgs::msg::Vector3Stamped>();
 	msg->header.stamp = clock_->now();
-	msg->vector.x     = static_cast<double>(data[0]);
-	msg->vector.y     = static_cast<double>(data[1]);
-	msg->vector.z     = static_cast<double>(data[2]);
+	msg->vector.x = static_cast<double>(data[0]);
+	msg->vector.y = static_cast<double>(data[1]);
+	msg->vector.z = static_cast<double>(data[2]);
 
 	publisher_->publish(std::move(msg));
 }

@@ -191,7 +191,7 @@ ScriptEngineWorker::ScriptEngineWorker(trikControl::BrickInterface *brick, trikN
 #endif
 
 	connect(mScriptControl, &TrikScriptControlInterface::quitSignal, this,
-	    &ScriptEngineWorker::onScriptRequestingToQuit);
+		&ScriptEngineWorker::onScriptRequestingToQuit);
 	connect(this, &ScriptEngineWorker::getVariables, &mThreading, &Threading::getVariables);
 	connect(&mThreading, &Threading::variablesReady, this, &ScriptEngineWorker::variablesReady);
 }
@@ -280,7 +280,7 @@ void ScriptEngineWorker::resetBrick()
 	// If called from wrong thread, dispatch to worker thread.
 	if (QThread::currentThread() != thread()) {
 		QLOG_INFO() << "[ScriptRunner] resetBrick dispatched from thread" << QThread::currentThread()
-					<< "to owner thread" << thread();
+			    << "to owner thread" << thread();
 		QMetaObject::invokeMethod(this, &ScriptEngineWorker::resetBrick, Qt::BlockingQueuedConnection);
 		return;
 	}
@@ -385,8 +385,7 @@ void ScriptEngineWorker::doRun(const QString &script)
 	const QString error = mThreading.errorMessage();
 	const auto durationMs = mScriptTimer.elapsed();
 	const bool success = error.isEmpty();
-	QLOG_INFO() << "[ScriptRunner] Script completed: success=" << success
-		    << " duration=" << durationMs << "ms";
+	QLOG_INFO() << "[ScriptRunner] Script completed: success=" << success << " duration=" << durationMs << "ms";
 	const QPointer<ScriptEngineWorker> guard(this);
 	if (!guard.isNull()) {
 		Q_EMIT completed(error, mScriptId);
@@ -480,8 +479,7 @@ void ScriptEngineWorker::evalExternalFile(const QString &filepath, ScriptEngine 
 			const int line = result.property("lineNumber").toInt();
 			const auto &msg = result.toString();
 			QLOG_ERROR() << "[ScriptRunner] Script error: " << msg << " at line " << line;
-			const auto &error =
-				tr("Line %1: %2").arg(QString::number(line), msg);
+			const auto &error = tr("Line %1: %2").arg(QString::number(line), msg);
 			Q_EMIT completed(error, mScriptId);
 			QLOG_ERROR() << "Uncaught exception with error" << error;
 		}
