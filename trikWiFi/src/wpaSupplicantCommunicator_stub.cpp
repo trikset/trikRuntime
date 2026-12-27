@@ -43,9 +43,8 @@ int WpaSupplicantCommunicator::attach() const
 	return -1;
 }
 
-int WpaSupplicantCommunicator::detach() const
+void WpaSupplicantCommunicator::detach() const
 {
-	return -1;
 }
 
 int WpaSupplicantCommunicator::request(const QString &command, QString &reply) const
@@ -56,14 +55,9 @@ int WpaSupplicantCommunicator::request(const QString &command, QString &reply) c
 	return -1;
 }
 
-bool WpaSupplicantCommunicator::isPending() const
-{
-	return false;
-}
-
-int WpaSupplicantCommunicator::receive(QString &message) const
+bool WpaSupplicantCommunicator::receive(QString &message) const
 {
 	Q_UNUSED(message);
 
-	return 0;
+	return false;
 }

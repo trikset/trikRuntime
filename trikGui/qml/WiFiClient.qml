@@ -123,6 +123,15 @@ Rectangle {
             }
         }
         Text {
+            Layout.fillWidth: true
+            visible: text.length > 0
+            text: wiFiClient.connectionError
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            font.pointSize: fontSizes.medium
+            color: activeTheme.textColor
+        }
+        Text {
             id: _availableNet
             text: qsTr("Available networks:")
             font.pointSize: fontSizes.medium

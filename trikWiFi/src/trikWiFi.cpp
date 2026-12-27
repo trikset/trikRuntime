@@ -32,12 +32,15 @@ TrikWiFi::TrikWiFi(const QString &interfaceFilePrefix, const QString &daemonFile
 {
 	qRegisterMetaType<trikWiFi::DisconnectReason>("trikWiFi::DisconnectReason");
 	mWorker->moveToThread(&mWorkerThread);
+	QObject::connect(&mWorkerThread, &QThread::finished, mWorker.data(), &TrikWiFiWorker::dispose);
 
 	QObject::connect(mWorker.data(), &TrikWiFiWorker::scanFinished, this, &TrikWiFi::scanFinished);
 	QObject::connect(mWorker.data(), &TrikWiFiWorker::connected, this, &TrikWiFi::connected);
 	QObject::connect(mWorker.data(), &TrikWiFiWorker::disconnected, this, &TrikWiFi::disconnected);
 	QObject::connect(mWorker.data(), &TrikWiFiWorker::statusReady, this, &TrikWiFi::statusReady);
 	QObject::connect(mWorker.data(), &TrikWiFiWorker::error, this, &TrikWiFi::error);
+	QObject::connect(mWorker.data(), &TrikWiFiWorker::connectionStarted, this, &TrikWiFi::connectionStarted);
+	QObject::connect(mWorker.data(), &TrikWiFiWorker::wrongKeyReported, this, &TrikWiFi::wrongKeyReported);
 
 	QLOG_INFO() << "Starting TrikWiFi worker thread" << &mWorkerThread;
 
