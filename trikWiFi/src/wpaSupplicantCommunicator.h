@@ -16,7 +16,6 @@
 
 #include <QtCore/QObject>
 #include <QtCore/QScopedPointer>
-#include <QtCore/QString>
 
 #include <trikWiFi/trikWifiDeclSpec.h>
 
@@ -29,11 +28,9 @@ class TRIKWIFI_EXPORT WpaSupplicantCommunicator : public QObject
 {
 	Q_OBJECT
 
-	static constexpr char successReplyText[] = "OK\n";
-
 public:
 	/// Exact acknowledgement returned by wpa_supplicant after accepting a command.
-	static constexpr QLatin1String successReply {successReplyText, sizeof(successReplyText) - 1};
+	static constexpr const char *successReply = "OK\n";
 
 	/// Constructor.
 	/// @param interfaceFile - file that is used by this library to communicate with wpa_supplicant.
