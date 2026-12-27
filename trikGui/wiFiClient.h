@@ -72,12 +72,9 @@ public:
 /// 4. On Scan response it refreshes list of available networks (and shows them instead of "Scanning..." message). It
 ///    also clears internal network info model and repopulates it with new information.
 /// 5. On selecting new network in a network list widget moves to "connecting" state and then tries to connect.
-/// 6. After "connect" request widget expects "disconnected" signal and then "connected" signal.
-///    6.1. Planned "disconnected" signal is ignored since widget is already in "connecting" state.
-///    6.2. "connected" signal moves widget to "connected" state and causes to refresh ip address and connection status
-///         indication.
-///    6.3. If widget does not receive "connected" signal in time, it will move to "errored" state (with proper
-///         indication).
+/// 6. After SELECT_NETWORK is accepted, wait for the selected SSID to have an IP address.
+///    Disconnects and authentication retries do not end this wait. A rejected request, lost monitor,
+///    or expired deadline is shown as an error; a later successful status clears it.
 /// 7. If a widget gets unplanned "disconnect" signal from WiFi controller, it will move to "notConnected" state and
 ///    initiate network scan.
 /// 8. Receiving "scanFinished" signal will cause widget to refresh available networks list.
@@ -90,6 +87,7 @@ class WiFiClient : public QAbstractListModel
 	Q_PROPERTY(ConnectionState connectionState READ connectionState NOTIFY connectionStateChanged)
 	Q_PROPERTY(QString currentSsid READ currentSsid NOTIFY currentSsidChanged)
 	Q_PROPERTY(QString ipValue READ ipValue NOTIFY ipValueChanged)
+	Q_PROPERTY(QString connectionError READ connectionError NOTIFY connectionStateChanged)
 
 public:
 	/// Constructor.
@@ -120,8 +118,10 @@ private Q_SLOTS:
 	/// controller.
 	void onNetworksInfoUpdated();
 
-	/// Called when we become connected to some network.
-	void onConnected();
+	/// Starts the waiting period after the daemon accepts the selected network.
+	void onConnectionStarted(const QString &ssid);
+	/// Records a retry diagnostic without changing the visible connection state.
+	void onWrongKeyReported(const QString &ssid);
 
 	/// Called when we become disconnected by some reason.If reason is
 	/// "planned" we were aware that we will disconnect and it is ok, if
@@ -141,11 +141,20 @@ private Q_SLOTS:
 private:
 	/// Updates widget state and shows info about connection in GUI.
 	void setConnectionStatus(ConnectionState state, const QString &ip, const QString &ssid);
+	/// Ends the UI attempt while retaining the target so a later recovery can clear the error.
+	void failConnection(const QString &reason);
+	QString connectionError() const
+	{
+		return mConnectionError;
+	}
 
 	QVector<QString> mAvailableNetworksSsids;
 	QVector<NetworkInfo> mAvailableNetworks;
 	trikWiFi::TrikWiFi &mWiFi;
 	QString mCurrentSsid;
+	QString mTargetSsid;
+	QString mConnectionError;
+	bool mWrongKeyReported = false;
 	QHash<QString, NetworkInfo> mNetworks;
 	ConnectionState mConnectionState;
 	QString mIpValue;

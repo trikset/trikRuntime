@@ -17,7 +17,7 @@
 #include <QtCore/QObject>
 #include <QtCore/QScopedPointer>
 
-#include "trikWifiDeclSpec.h"
+#include <trikWiFi/trikWifiDeclSpec.h>
 
 struct sockaddr_un;
 
@@ -29,6 +29,9 @@ class TRIKWIFI_EXPORT WpaSupplicantCommunicator : public QObject
 	Q_OBJECT
 
 public:
+	/// Exact acknowledgement returned by wpa_supplicant after accepting a command.
+	static constexpr const char *successReply = "OK\n";
+
 	/// Constructor.
 	/// @param interfaceFile - file that is used by this library to communicate with wpa_supplicant.
 	/// @param daemonFile - file that wpa_supplicant uses to communicate with clients, something like
@@ -46,7 +49,7 @@ public:
 	int attach() const;
 
 	/// Detach communicator from wpa_supplicant.
-	int detach() const;
+	void detach() const;
 
 	/// Send a request to wpa_supplicant.
 	/// @param command - command to wpa_supplicant. List of available commands is here:
@@ -54,13 +57,11 @@ public:
 	/// @param reply - reply from wpa_supplicant.
 	int request(const QString &command, QString &reply) const;
 
-	/// Returns true if there are unread incoming messages from wpa_supplicant.
-	bool isPending() const;
-
-	/// Receive next incoming message from wpa_supplicant.
-	int receive(QString &message) const;
+	/// Reads one datagram without blocking; false means the queue is empty or a read failed.
+	bool receive(QString &message) const;
 
 private:
+	bool sendCommand(const QString &command) const;
 	int mSocket;
 	QScopedPointer<sockaddr_un> mLocal;
 	QScopedPointer<sockaddr_un> mDest;

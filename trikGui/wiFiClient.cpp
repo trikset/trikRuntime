@@ -31,7 +31,7 @@
 using namespace trikGui;
 using namespace trikWiFi;
 
-static const int connectionTimeout = 5000;
+static constexpr auto connectionTimeoutMs = 10000;
 
 WiFiClient::WiFiClient(TrikWiFi &trikWiFi, QObject *parent)
 	: QAbstractListModel(parent)
@@ -40,14 +40,15 @@ WiFiClient::WiFiClient(TrikWiFi &trikWiFi, QObject *parent)
 {
 	qmlRegisterUncreatableType<WiFiClient>("WiFiClient", 1, 0, "ConnectionState", "Enum is not a type");
 	connect(&mWiFi, &TrikWiFi::scanFinished, this, &WiFiClient::onNetworksInfoUpdated);
-	connect(&mWiFi, &TrikWiFi::connected, this, &WiFiClient::onConnected);
+	connect(&mWiFi, &TrikWiFi::connectionStarted, this, &WiFiClient::onConnectionStarted);
+	connect(&mWiFi, &TrikWiFi::wrongKeyReported, this, &WiFiClient::onWrongKeyReported);
 	connect(&mWiFi, &TrikWiFi::disconnected, this, &WiFiClient::onDisconnected);
 	connect(&mWiFi, &TrikWiFi::statusReady, this, &WiFiClient::onStatusUpdated);
 	connect(&mWiFi, &TrikWiFi::error, this, &WiFiClient::onError);
 
 	const QString name = trikKernel::FileUtils::readFromFile(trikKernel::Paths::hostnameName()).trimmed();
 
-	mConnectionTimeoutTimer.setInterval(connectionTimeout);
+	mConnectionTimeoutTimer.setInterval(connectionTimeoutMs);
 	mConnectionTimeoutTimer.setSingleShot(true);
 
 	connect(&mConnectionTimeoutTimer, &QTimer::timeout, this, &WiFiClient::onConnectionTimeout);
@@ -93,11 +94,18 @@ void WiFiClient::onNetworksInfoUpdated()
 	Q_EMIT endResetModel();
 }
 
-void WiFiClient::onConnected()
+void WiFiClient::onConnectionStarted(const QString &ssid)
 {
-	mConnectionTimeoutTimer.stop();
-	const trikWiFi::Status connectionStatus = mWiFi.statusResult();
-	setConnectionStatus(ConnectionState::Connected, connectionStatus.ipAddress, connectionStatus.ssid);
+	if (mConnectionState == ConnectionState::Connecting && ssid == mTargetSsid) {
+		mConnectionTimeoutTimer.start();
+	}
+}
+
+void WiFiClient::onWrongKeyReported(const QString &ssid)
+{
+	if (mConnectionTimeoutTimer.isActive() && ssid == mTargetSsid) {
+		mWrongKeyReported = true;
+	}
 }
 
 void WiFiClient::onDisconnected(DisconnectReason reason)
@@ -110,37 +118,73 @@ void WiFiClient::onDisconnected(DisconnectReason reason)
 		mWiFi.scanRequest();
 	}
 
-	// Anyway, we are disconnected, so if we are already connecting, we will
-	// probably be connected sometime, in other cases we shall report
-	// disconnect.
-	setConnectionStatus(mConnectionState == ConnectionState::Connecting ? mConnectionState
-									    : ConnectionState::NotConnected,
-		"", "");
+	if (mConnectionState != ConnectionState::Connecting && mConnectionState != ConnectionState::Errored) {
+		setConnectionStatus(ConnectionState::NotConnected, {}, {});
+	}
 }
 
 void WiFiClient::onStatusUpdated()
 {
-	const trikWiFi::Status connectionStatus = mWiFi.statusResult();
-	setConnectionStatus(connectionStatus.connected ? ConnectionState::Connected : ConnectionState::NotConnected,
-		connectionStatus.ipAddress, connectionStatus.ssid);
+	const auto status = mWiFi.statusResult();
+	const auto hasAddress = status.connected && !status.ipAddress.isEmpty();
+	if (!mTargetSsid.isEmpty()) {
+		if (status.connected && status.ssid == mTargetSsid) {
+			mWrongKeyReported = false;
+		}
+		if (!hasAddress || status.ssid != mTargetSsid) {
+			return;
+		}
+		mTargetSsid.clear();
+		mConnectionTimeoutTimer.stop();
+	} else if (mConnectionState == ConnectionState::Errored && !hasAddress) {
+		return;
+	}
+	setConnectionStatus(hasAddress ? ConnectionState::Connected : ConnectionState::NotConnected, status.ipAddress,
+		status.ssid);
 }
 
 void WiFiClient::onError(const QString &message)
 {
 	QLOG_ERROR() << message;
-	if (message == "statusRequest") {
-		setConnectionStatus(ConnectionState::Errored, "", "");
+	if (mConnectionState != ConnectionState::Connecting) {
+		return;
+	}
+	if (message == QLatin1String("wpaSupplicantMonitor")) {
+		failConnection(tr("The Wi-Fi service is unavailable."));
+	} else if (message == QLatin1String("connect")) {
+		failConnection(tr("The Wi-Fi service could not start the connection."));
 	}
 }
 
 void WiFiClient::onConnectionTimeout()
 {
-	setConnectionStatus(ConnectionState::Errored, "", "");
+	onStatusUpdated();
+	if (mConnectionState != ConnectionState::Connecting) {
+		return;
+	}
+	const auto status = mWiFi.statusResult();
+	if (status.connected && status.ssid == mTargetSsid) {
+		failConnection(tr("Connected to Wi-Fi, but no IP address was obtained in time."));
+	} else if (mWrongKeyReported) {
+		failConnection(tr("Wi-Fi authentication failed. Check the network password."));
+	} else {
+		failConnection(tr("The Wi-Fi connection did not complete in time."));
+	}
+}
+
+void WiFiClient::failConnection(const QString &reason)
+{
+	mConnectionTimeoutTimer.stop();
+	mConnectionError = reason;
+	setConnectionStatus(ConnectionState::Errored, {}, {});
 }
 
 void WiFiClient::setConnectionStatus(ConnectionState state, const QString &ip, const QString &ssid)
 {
 	mConnectionState = state;
+	if (state != ConnectionState::Errored) {
+		mConnectionError.clear();
+	}
 	mCurrentSsid = "";
 
 	if (mConnectionState == ConnectionState::Connected) {
@@ -153,7 +197,7 @@ void WiFiClient::setConnectionStatus(ConnectionState state, const QString &ip, c
 
 void WiFiClient::connectToSelectedNetwork(QString ssid)
 {
-	if (ssid == mCurrentSsid) {
+	if (ssid == mCurrentSsid || mConnectionState == ConnectionState::Connecting) {
 		return;
 	}
 
@@ -161,9 +205,10 @@ void WiFiClient::connectToSelectedNetwork(QString ssid)
 		return;
 	}
 	const auto doConnect = [&]() {
+		mTargetSsid = ssid;
+		mWrongKeyReported = false;
 		setConnectionStatus(ConnectionState::Connecting, "", "");
 		mWiFi.connect(ssid);
-		mConnectionTimeoutTimer.start();
 	};
 
 	if (mNetworks[ssid].mIsKnown) {
