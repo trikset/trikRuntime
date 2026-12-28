@@ -15,13 +15,15 @@
 #pragma once
 
 #include <QtCore/QHash>
+#include <QtCore/QPointer>
 #include <QtCore/QScopedPointer>
 #include <set>
 #include <QtCore/QSharedPointer>
 #include <QtCore/QString>
 #include <QtCore/QThread>
+#include <mutex>
 
-#include <trikDsp/dspServer.h>
+#include <trikDsp/dspClient.h>
 
 #include "lineSensorInterface.h"
 #include "objectSensorInterface.h"
@@ -48,7 +50,7 @@ namespace trikControl {
 
 /// Controller for DSP-based video sensors across multiple camera ports.
 ///
-/// Owns one DspServer (DSP bridge), one DspFramePipeline (the pull-based frame
+/// Owns one DspClient (DSP bridge), one DspFramePipeline (the pull-based frame
 /// consumer running on the DSP thread) and per-port sensor instances. Camera
 /// lifecycle is delegated to CameraManager (pull-based, no frame signals).
 ///
@@ -116,20 +118,23 @@ private:
 	[[nodiscard]] bool checkManagerState(const QString &message) const;
 	void destroyDsp();
 
-	/// Subscribe @p sensor to the pipeline's sensorResult() for exactly
-	/// (portId, algorithm). Each sensor consumes its own results - the pipeline
-	/// never knows about sensors, and the manager does no per-frame routing.
+	/// Filter in the DSP thread, then queue only matching results to the sensor's thread.
 	template<typename Sensor>
 	void subscribeToResults(Sensor *sensor, int portId, trikDsp::Algorithm algorithm)
 	{
 		connect(mPipeline.data(), &DspFramePipeline::sensorResult, sensor,
-			[sensor, portId, algorithm](int resultPortId, trikDsp::Algorithm resultAlgorithm,
-				const trikDsp::OutArgs &result) {
-			if (resultPortId == portId && resultAlgorithm == algorithm) {
-				sensor->onResult(result);
+			[this, receiver = QPointer<Sensor>(sensor), portId, algorithm](int resultPortId,
+				trikDsp::Algorithm resultAlgorithm, const trikDsp::OutArgs &result) {
+			if (resultPortId != portId || resultAlgorithm != algorithm) {
+				return;
+			}
+			std::lock_guard<std::mutex> lock(mResultDeliveryLock);
+			if (auto *target = receiver.data()) {
+				QMetaObject::invokeMethod(target, [target, result] { target->onResult(result); },
+					Qt::QueuedConnection);
 			}
 		},
-			Qt::QueuedConnection);
+			Qt::DirectConnection);
 	}
 
 	const trikKernel::Configurer &mConfigurer;
@@ -138,9 +143,11 @@ private:
 
 	DeviceState mState;
 
-	QScopedPointer<trikDsp::DspServer> mDsp;
+	QScopedPointer<trikDsp::DspClient> mDsp;
 	QScopedPointer<DspFramePipeline> mPipeline;
 	QScopedPointer<QThread> mDspThread;
+	/// Serializes posting a DSP result against deletion of its receiver in clear().
+	std::mutex mResultDeliveryLock;
 
 	/// Port ids whose cameras this manager currently holds.
 	std::set<int> mHeldPorts;

@@ -25,7 +25,7 @@ namespace trikHal {
 /// the framebuffer mmap region, bypassing Qt rendering entirely.
 ///
 /// Threading: all methods are expected to be called from the DSP thread
-/// (the same thread that owns the DspServer), except the constructor.
+/// (the frame-processing thread), except the constructor.
 class TRIKHAL_EXPORT FbOutputInterface : public QObject
 {
 	Q_OBJECT

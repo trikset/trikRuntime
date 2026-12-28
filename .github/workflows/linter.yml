@@ -97,7 +97,8 @@ jobs:
           files-changed-only: false
           extensions: 'c,cpp,cc,cxx'
           extra-args: '-I${{ github.workspace }}/tests/testUtils/include -I${{ github.workspace }}/tests/thirdparty/googletest/googletest/include -I${{ github.workspace }}/tests/thirdparty/googletest/googlemock/include -stdlib=libstdc++'
-          ignore-tidy: 'PythonQt/**|mlx90640-library/**|**/generated_cpp/**|trikRos2/**|build/**|tests/**|trikDsp/trik-media-sensors/**|trikDsp/src/dspServer.cpp|trikDsp/src/dspServerImpl.cpp'
+          # The desktop compilation database has no entries for the ARM DSP sources.
+          ignore-tidy: 'PythonQt/**|mlx90640-library/**|**/generated_cpp/**|trikRos2/**|build/**|tests/**|trikDsp/trik-media-sensors/**|trikDsp/src/dspClientImpl.cpp|trikDsp/src/dspWorker.cpp'
    
       - name: Clang-tidy exit
         if: ${{ steps.linter.outputs.checks-failed > 0 }}

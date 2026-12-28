@@ -96,7 +96,7 @@ inline InArgs fromDspInArgs(const struct trik_cv_algorithm_in_args &src)
 	return dst;
 }
 
-inline struct trik_cv_algorithm_in_args toDspInArgs(const InArgs &src)
+inline struct trik_cv_algorithm_in_args toDspInArgs(InArgs src)
 {
 	struct trik_cv_algorithm_in_args dst = {};
 	dst.auto_detect_hsv = src.autoDetect;

@@ -33,7 +33,7 @@ namespace trikControl {
 class CameraManager;
 }
 namespace trikDsp {
-class DspServer;
+class DspClient;
 }
 
 namespace trikControl {
@@ -67,7 +67,7 @@ public:
 		bool videoOut = false;
 	};
 
-	DspFramePipeline(const QSharedPointer<CameraManager> &camera, trikDsp::DspServer *dsp);
+	DspFramePipeline(const QSharedPointer<CameraManager> &camera, trikDsp::DspClient *dsp);
 
 	/// Replace the active channel. A spec with portId < 0 deactivates the DSP.
 	void setChannel(const ChannelSpec &spec);
@@ -87,7 +87,7 @@ Q_SIGNALS:
 
 private:
 	QSharedPointer<CameraManager> mCamera;
-	trikDsp::DspServer *mDsp;
+	trikDsp::DspClient *mDsp;
 
 	/// Guards mChannel, mRunning.
 	std::mutex mChannelLock;
