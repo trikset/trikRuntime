@@ -343,9 +343,12 @@ void VideoSensorManager::clear()
 			}
 		}
 	};
-	eraseNonDetached(mLineSensors);
-	eraseNonDetached(mColorSensors);
-	eraseNonDetached(mObjectSensors);
+	{
+		std::lock_guard<std::mutex> lock(mResultDeliveryLock);
+		eraseNonDetached(mLineSensors);
+		eraseNonDetached(mColorSensors);
+		eraseNonDetached(mObjectSensors);
+	}
 	eraseNonDetached(mJpegEncoders);
 }
 
