@@ -15,7 +15,6 @@
 #pragma once
 
 #include <QtCore/QObject>
-#include <QtCore/QProcess>
 #include <QtCore/QScopedPointer>
 
 #include "dspSource.h"
@@ -24,34 +23,29 @@
 
 namespace trikHal {
 class FbOutputInterface;
+class HardwareAbstractionInterface;
 }
 
 namespace trikDsp {
 
-/// ARM <-> DSP bridge via TI IPC MessageQ over RPMsg.
+/// Runtime-side client for the DSP worker and its shared output buffer.
 ///
 /// ## Lifecycle & thread model
 ///
 /// Construction is cheap - only the Impl is heap-allocated, no IPC is started.
-/// Caller MUST call init() to bring up the IPC stack (LAD daemon -> Ipc_start ->
-/// MessageQ -> shared buffers).  init() is a **synchronous blocking** call that
-/// spins a local QEventLoop; the calling thread's event loop keeps running
-/// during the wait.  When init() returns the object has either emitted
-/// successfullyInited() (ready for use) or errorOccurred() (permanent failure).
+/// The owner thread calls init() before starting the frame-processing thread.
+/// init() opens the worker session synchronously and emits its outcome.
 ///
 /// After init() the object is used exclusively from a single worker thread
-/// (the caller's frame-processing loop): every public method below is a plain
-/// synchronous call, there are no signals in the frame path and no queued
-/// handoffs.
+/// (the caller's frame-processing loop), which must be joined before destruction.
 ///
-/// Destructor terminates the LAD daemon (terminate() -> kill() fallback).
-/// Impl::~Impl() tears down IPC (destroyMessageQueue -> Ipc_stop -> munmap).
+/// The owner stops the worker before requesting exit of a LAD instance it started.
 ///
 /// ## Frame processing
 ///
-/// processFrame() runs one blocking STEP on the DSP for @p bufferIdx (the flat
-/// DSP input buffer index) using @p channel's algorithm and parameters. On
-/// success it fills @p out: for Jpeg, out.jpegData points at the encoded bytes
+/// processFrame() runs one blocking STEP on the DSP for the given capture slot
+/// using the channel's algorithm and parameters. On success it fills @p out:
+/// for Jpeg, out.jpegData points at the encoded bytes
 /// in the shared output buffer (valid only until the next processFrame() call),
 /// so the JPEG consumer must consume them synchronously on the DSP thread right
 /// after the call. When channel.videoOut is set the 240x240 video frame is
@@ -59,33 +53,26 @@ namespace trikDsp {
 ///
 /// The algorithm is (re)registered automatically whenever the algorithm, pixel
 /// format or line length of the channel changes.
-class TRIKDSP_EXPORT DspServer : public QObject
+class TRIKDSP_EXPORT DspClient : public QObject
 {
 	Q_OBJECT
 
 public:
 	/// Constructs the object WITHOUT IPC initialisation.
-	/// @param rprocId  remoteproc ID of the DSP core (0 for OMAP-L138).
-	/// @param parent   optional QObject parent.
-	///
-	/// @post  mLadProcess default-constructed (unstarted).
-	/// @post  d->rprocId set, nothing else allocated.
-	explicit DspServer(uint16_t rprocId, QObject *parent = nullptr);
+	explicit DspClient(QObject *parent = nullptr);
 
-	/// Terminates the LAD daemon and destroys IPC resources.
-	~DspServer() override;
+	~DspClient() override;
 
 	/// Synchronously bring up the IPC stack.  BLOCKING.
 	///
-	/// Sequence: start lad_omapl138 (QProcess) -> wait up to 15s for start ->
-	/// Ipc_start() -> setupMessageQueue() -> mapSharedBuffers().
+	/// Sequence: ensure LAD is available -> start worker -> INIT -> map shared output.
 	///
 	/// Emits errorOccurred(msg) on failure, successfullyInited() on success.
 	///
 	/// @warning Caller MUST connect to errorOccurred and successfullyInited
 	///          BEFORE calling init().  These signals fire synchronously during
 	///          this call.
-	void init();
+	void init(const trikHal::HardwareAbstractionInterface &hal);
 
 	/// Process the frame captured into V4L2 buffer @p bufferIdx with the given
 	/// @p channel. Blocking: waits for the DSP's STEP response. The DSP reads
@@ -102,6 +89,9 @@ public:
 	/// @return true if the frame was processed successfully.
 	bool processFrame(const DspChannel &channel, OutArgs &out, uint32_t bufferIdx);
 
+	/// True after successful init() until shutdown or a detected loss of the worker.
+	[[nodiscard]] bool isSessionReady() const;
+
 	/// Enable/disable the video framebuffer output. Opens the fb on enable
 	/// (idempotent), closes it on disable. Must be called before the first
 	/// processFrame() with a videoOut channel; may be called any time from the
@@ -109,7 +99,7 @@ public:
 	void setVideoOutput(bool enabled);
 
 	/// Attach a HAL framebuffer output for direct video display.
-	/// Must be called before init(). DspServer takes ownership.
+	/// Must be called before init(). DspClient takes ownership.
 	void setFbOutput(trikHal::FbOutputInterface *fb);
 
 Q_SIGNALS:
@@ -127,8 +117,6 @@ Q_SIGNALS:
 private:
 	class Impl;
 	QScopedPointer<Impl> d;
-
-	QProcess mLadProcess;
 };
 
 }

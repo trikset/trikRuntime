@@ -17,13 +17,13 @@
 #include <QtCore/QThread>
 #include <QsLog.h>
 
-#include <trikDsp/dspServer.h>
+#include <trikDsp/dspClient.h>
 
 #include "cameraManager.h"
 
 using namespace trikControl;
 
-DspFramePipeline::DspFramePipeline(const QSharedPointer<CameraManager> &camera, trikDsp::DspServer *dsp)
+DspFramePipeline::DspFramePipeline(const QSharedPointer<CameraManager> &camera, trikDsp::DspClient *dsp)
 	: mCamera(camera)
 	, mDsp(dsp)
 {
@@ -128,6 +128,9 @@ void DspFramePipeline::run()
 		mProcessFps.tick();
 #endif
 
+		if (!ok && !mDsp->isSessionReady()) {
+			break;
+		}
 		if (ok) {
 			// autoDetect is one-shot: consume it after exactly one frame, like
 			// the old runtime cleared the command flag right after reading it.

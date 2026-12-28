@@ -21,7 +21,7 @@
 #include <QtCore/QString>
 #include <QtCore/QThread>
 
-#include <trikDsp/dspServer.h>
+#include <trikDsp/dspClient.h>
 
 #include "lineSensorInterface.h"
 #include "objectSensorInterface.h"
@@ -48,7 +48,7 @@ namespace trikControl {
 
 /// Controller for DSP-based video sensors across multiple camera ports.
 ///
-/// Owns one DspServer (DSP bridge), one DspFramePipeline (the pull-based frame
+/// Owns one DspClient (DSP bridge), one DspFramePipeline (the pull-based frame
 /// consumer running on the DSP thread) and per-port sensor instances. Camera
 /// lifecycle is delegated to CameraManager (pull-based, no frame signals).
 ///
@@ -138,7 +138,7 @@ private:
 
 	DeviceState mState;
 
-	QScopedPointer<trikDsp::DspServer> mDsp;
+	QScopedPointer<trikDsp::DspClient> mDsp;
 	QScopedPointer<DspFramePipeline> mPipeline;
 	QScopedPointer<QThread> mDspThread;
 

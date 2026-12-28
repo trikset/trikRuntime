@@ -28,10 +28,6 @@
 
 namespace trikControl {
 
-namespace {
-constexpr uint16_t DSP_RPROC_ID = 1;
-}
-
 // JPEG specialization: the encoded bytes (OutArgs::jpegData) are only valid
 // inside the DSP processFrame() call, so the encoder must consume the result
 // synchronously on the DSP thread - a DirectConnection runs the slot in the
@@ -58,20 +54,18 @@ VideoSensorManager::VideoSensorManager(const trikKernel::Configurer &configurer,
 	, mCameraManager(std::move(cameraManager))
 	, mState("VideoSensorManager")
 {
-	mDsp.reset(new trikDsp::DspServer(DSP_RPROC_ID));
+	mDsp.reset(new trikDsp::DspClient);
 	mDsp->setFbOutput(mHardwareAbstractionInterface.createFbOutput());
 
-	connect(mDsp.data(), &trikDsp::DspServer::errorOccurred, this, [this](const QString &message) {
+	connect(mDsp.data(), &trikDsp::DspClient::errorOccurred, this, [this](const QString &message) {
 		QLOG_ERROR() << "The VideoSensorManager constructor terminated with an error:" << message;
 		mState.fail();
 	});
-	connect(mDsp.data(), &trikDsp::DspServer::successfullyInited, this, [this]() { mState.ready(); });
+	connect(mDsp.data(), &trikDsp::DspClient::successfullyInited, this, [this]() { mState.ready(); });
 
 	// init() is intentionally synchronous here: it starts the IPC stack and
-	// mmaps the DSP output buffer, which every subsequent processFrame() depends
-	// on. It spins a local QEventLoop, so the UI stays responsive during the
-	// (worst-case 15s) wait.
-	mDsp->init();
+	// maps the DSP output buffer through HAL before the frame thread starts.
+	mDsp->init(mHardwareAbstractionInterface);
 	if (!mState.isReady()) {
 		return;
 	}
@@ -82,7 +76,7 @@ VideoSensorManager::VideoSensorManager(const trikKernel::Configurer &configurer,
 	// connection). It does not need a Qt event loop: all control goes through
 	// the pipeline's mutex-guarded spec.
 	mDspThread.reset(new QThread);
-	mDspThread->setObjectName(QStringLiteral("DspServer"));
+	mDspThread->setObjectName(QStringLiteral("DspFramePipeline"));
 	connect(mDspThread.data(), &QThread::started, mPipeline.data(), &DspFramePipeline::run, Qt::DirectConnection);
 	mDspThread->start();
 }
@@ -93,8 +87,7 @@ void VideoSensorManager::destroyDsp()
 		mPipeline->stop();
 	}
 	if (mDspThread) {
-		// The loop notices mRunning=false within one frame wait and returns;
-		// the queued quit() is then processed by the thread's exec().
+		// An in-flight STEP finishes before the loop releases its Frame.
 		mDspThread->quit();
 		mDspThread->wait();
 	}

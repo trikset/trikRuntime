@@ -31,7 +31,7 @@ class Configurer;
 namespace trikControl {
 
 /// Shared plumbing for a DSP-based video sensor: holds the device state, the
-/// DSP InArgs (the algorithm parameters forwarded to the DspServer on every
+/// DSP InArgs (the algorithm parameters forwarded to the DSP worker on every
 /// activation) and the videoOut flag. Concrete sensors own a DspSensorHelper
 /// member and only implement their protocol (detect/read/onResult).
 class DspSensorHelper final
