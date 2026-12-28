@@ -236,7 +236,6 @@ void ScriptEngineWorker::stopScript()
 	}
 
 	if (mState == ready) {
-		QLOG_WARN() << "ScriptEngineWorker: stopScript called while state is ready (nothing to stop)";
 		return;
 	}
 
@@ -554,7 +553,6 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 	qScriptRegisterSequenceMetaType<QStringList>(engine);
 	qScriptRegisterSequenceMetaType<QVector<uint8_t>>(engine);
 #else
-	mScriptEngines[QThread::currentThreadId()] = engine;
 	sEngineForThread = engine;
 	// Prevent QJSEngine from deleting the worker during engine destruction.
 	// QJSEngine::newQObject() takes JS ownership by default.
@@ -564,6 +562,10 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 		QQmlEngine::setObjectOwnership(mBrick, QQmlEngine::CppOwnership);
 	}
 #endif
+	{
+		QMutexLocker locker(&mScriptEnginesMutex);
+		mScriptEngines[QThread::currentThreadId()] = engine;
+	}
 
 	engine->globalObject().setProperty("brick", engine->newQObject(mBrick));
 	engine->globalObject().setProperty("script", engine->newQObject(mScriptControl));
