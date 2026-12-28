@@ -442,6 +442,9 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 			const bool success = msg.isEmpty();
 			QLOG_INFO() << "[ScriptRunner] Script completed: success=" << success
 				    << " duration=" << durationMs << "ms";
+			// Flush pending events from script evaluation (e.g., queued textInStdOut)
+			// before signaling completion, so signal receivers see all side effects.
+			QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
 			Q_EMIT completed(msg, mScriptId);
 		}
 	}
