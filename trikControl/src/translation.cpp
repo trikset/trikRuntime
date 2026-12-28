@@ -46,6 +46,8 @@ void runOnMainThread(const std::function<void()> &fn)
 
 } // namespace
 
+Translation::StreamerProcess::StreamerProcess() = default;
+
 Translation::StreamerProcess::~StreamerProcess()
 {
 	stop();

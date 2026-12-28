@@ -36,7 +36,7 @@ struct Translation {
 	class StreamerProcess
 	{
 	public:
-		StreamerProcess() = default;
+		StreamerProcess();
 		~StreamerProcess();
 
 		StreamerProcess(const StreamerProcess &) = delete;
