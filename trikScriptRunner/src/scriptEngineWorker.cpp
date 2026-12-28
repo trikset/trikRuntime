@@ -28,6 +28,7 @@ using ScriptValueIterator = QJSValueIterator;
 #include <QtCore/QPointer>
 #include <QtCore/QFile>
 #include <QtCore/QVector>
+#include <QtCore/QJsonObject>
 #include <QtCore/QTextStream>
 #include <QtCore/QMetaMethod>
 #include <QtCore/QStringBuilder>
@@ -193,7 +194,35 @@ ScriptEngineWorker::ScriptEngineWorker(trikControl::BrickInterface *brick, trikN
 
 	connect(mScriptControl, &TrikScriptControlInterface::quitSignal, this,
 		&ScriptEngineWorker::onScriptRequestingToQuit);
-	connect(this, &ScriptEngineWorker::getVariables, &mThreading, &Threading::getVariables);
+	// Handle getVariables directly on this thread instead of routing through
+	// Threading -> ScriptThread. The ScriptEngineWorker receives the signal
+	// on its own thread via queued connection from TrikVariablesServer (main
+	// thread). Query all known engines for the requested property; the engine
+	// that has it (from the main script's global scope) responds.
+	connect(this, &ScriptEngineWorker::getVariables, this, [this](const QString &propertyName) {
+		QLOG_INFO() << "[ScriptRunner] getVariables called for" << propertyName;
+		QMutexLocker locker(&mScriptEnginesMutex);
+		for (auto it = mScriptEngines.constBegin(); it != mScriptEngines.constEnd(); ++it) {
+			auto engine = it.value();
+			if (engine.isNull()) {
+				continue;
+			}
+			QScriptValue val = engine->globalObject().property(propertyName);
+			if (!val.isValid()) {
+				continue;
+			}
+			QScriptValueIterator vit(val);
+			QJsonObject json;
+			while (vit.hasNext()) {
+				vit.next();
+				json[vit.name()] = vit.value().toString();
+			}
+			locker.unlock();
+			Q_EMIT variablesReady(json);
+			return;
+		}
+		locker.unlock();
+	});
 	connect(&mThreading, &Threading::variablesReady, this, &ScriptEngineWorker::variablesReady);
 }
 

@@ -54,11 +54,20 @@ void ScriptThread::run()
 	// mAborted is set but isEvaluating() was false, so abortEvaluation()
 	// was never called on the engine. Check preemptively so the engine
 	// starts in the aborted state and the infinite loop terminates.
+	// Enable periodic event processing during evaluate() so queued
+	// abortEvaluation() invocations (posted via QueuedConnection from
+	// abort()) are delivered to this thread. Direct cross-thread calls
+	// would race on engine internals (timeoutChecker, currentFrame)
+	// which have no mutex protection in QScriptEngine.
+	mEngine->setProcessEventsInterval(50);
+
 	if (mAborted.loadRelaxed()) {
-		mEngine->abortEvaluation();
+		mEngine->abortEvaluation();  // Same thread — safe
 	}
 
 	mEngine->evaluate(mScript);
+
+	mEngine->setProcessEventsInterval(0);  // Reset for event-driven mode
 
 	if (mEngine->hasUncaughtException()) {
 		if (!mAborted.loadRelaxed()) {
@@ -95,15 +104,32 @@ void ScriptThread::run()
 
 void ScriptThread::abort()
 {
-	mAborted.storeRelaxed(1);
+	// testAndSetRelaxed ensures only the first call runs the abort logic.
+	// Subsequent calls (e.g. from reset() after terminate() in joinThread)
+	// are no-ops, preventing SEGV from emitting stopRunning to a destroyed
+	// stack-local QEventLoop (DirectConnection).
+	if (!mAborted.testAndSetRelaxed(0, 1)) {
+		return;
+	}
+
 	if (mEvaluationFinished.loadRelaxed()) {
 		// Demoted to DEBUG — fires on every normal abort/restart cycle.
 		QLOG_DEBUG() << "ScriptThread::abort() called but evaluation already finished for thread" << mId;
-	} else if (isEvaluating()) {
-		mEngine->abortEvaluation();
 	} else {
-		QLOG_WARN() << "ScriptThread::abort() called but engine is not evaluating for thread" << mId;
+		// Queue abortEvaluation() to run on this thread's event loop via
+		// processEvents during evaluate(). Use mEngine as target: it was
+		// moved to this ScriptThread (engine->moveToThread(thread)), so
+		// the queued event lands on this thread's event queue where
+		// QScriptEngine's processEventsInterval → processEvents can
+		// process it. Posting to 'this' (ScriptThread) would route the
+		// event to the creator thread's event loop instead.
+		QMetaObject::invokeMethod(mEngine.data(), [this]() {
+			if (mEngine->isEvaluating()) {
+				mEngine->abortEvaluation();
+			}
+		}, Qt::QueuedConnection);
 	}
+
 	Q_EMIT stopRunning();
 }
 

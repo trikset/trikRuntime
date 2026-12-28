@@ -16,6 +16,7 @@
 
 #include <QtCore/QJsonDocument>
 #include <QtCore/QRegExp>
+#include <QtCore/QTimer>
 #include <QtNetwork/QTcpSocket>
 #include <QsLog.h>
 using namespace trikScriptRunner;
@@ -51,11 +52,27 @@ void TrikVariablesServer::onNewConnection()
 	// deleted when QTcpServer is destroyed. Maybe it may sense to call "deleteLater" explicitly,
 	// to avoid wasting memory.
 	mCurrentConnection = mTcpServer->nextPendingConnection();
+	QLOG_INFO() << "[VariablesServer] New connection from" << mCurrentConnection->peerAddress().toString();
 	connect(mCurrentConnection, &QTcpSocket::readyRead, this, &TrikVariablesServer::processHTTPRequest);
+	// Data may have arrived between nextPendingConnection() and connect(readyRead).
+	// readyRead is edge-triggered — if it already fired, it won't fire again.
+	if (mCurrentConnection->bytesAvailable() > 0) {
+		processHTTPRequest();
+	} else {
+		// Poll once after the event loop runs — the data might not have arrived yet
+		// but will be there by the time the event loop processes this timer.
+		QTimer::singleShot(0, this, [this]() {
+			if (mCurrentConnection && mCurrentConnection->bytesAvailable() > 0) {
+				processHTTPRequest();
+			}
+		});
+	}
 }
 
 void TrikVariablesServer::processHTTPRequest()
 {
+	QLOG_INFO() << "[VariablesServer] processHTTPRequest called, bytes available:"
+		     << mCurrentConnection->bytesAvailable();
 	// TODO: Make sure, that different connections aren't intersected using mutex or
 	// support multiple connections simultaneously
 	QStringList list;
