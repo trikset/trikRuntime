@@ -34,9 +34,9 @@ void DspFramePipeline::setChannel(const ChannelSpec &spec)
 	{
 		std::lock_guard<std::mutex> lock(mChannelLock);
 		mChannel = spec;
+		mCamera->abortFrameWaits(&mChannelChanged);
 	}
 	mChannelCond.notify_all();
-	mCamera->abortFrameWaits(&mChannelChanged);
 }
 
 void DspFramePipeline::stop()
@@ -44,9 +44,9 @@ void DspFramePipeline::stop()
 	{
 		std::lock_guard<std::mutex> lock(mChannelLock);
 		mRunning = false;
+		mCamera->abortFrameWaits(&mChannelChanged);
 	}
 	mChannelCond.notify_all();
-	mCamera->abortFrameWaits(&mChannelChanged);
 }
 
 void DspFramePipeline::run()
@@ -61,6 +61,8 @@ void DspFramePipeline::run()
 				break;
 			}
 			portId = mChannel.portId;
+			// Reset the abort flag with the channel snapshot, before stop() can set it.
+			mChannelChanged.store(false, std::memory_order_release);
 		}
 
 		if (portId < 0) {
@@ -81,7 +83,6 @@ void DspFramePipeline::run()
 
 		// Block until a NEWER frame of this port arrives, or a channel
 		// change/stop aborts the wait (via abortFrameWaits).
-		mChannelChanged.store(false, std::memory_order_release);
 		const Frame frame = mCamera->getFrame(portId, mSeenSeq, -1, &mChannelChanged);
 		if (!frame.isValid()) {
 			continue; // aborted (channel changed / stop): re-read the channel
