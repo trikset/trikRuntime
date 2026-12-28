@@ -39,15 +39,7 @@ namespace trikControl {
 void Frame::release() noexcept
 {
 	if (mToken) {
-		if (mToken->refs.fetch_sub(1, std::memory_order_acq_rel) == 1) {
-			auto *owner = mOwner.get();
-			if (owner && mToken->entryId >= 0) {
-				QMetaObject::invokeMethod(owner,
-					[owner, id = mToken->entryId, idx = mToken->bufferIdx]() {
-					owner->returnBufferToDriverById(id, idx);
-				}, Qt::QueuedConnection);
-			}
-		}
+		mOwner->releaseFrame(*mToken);
 		mToken = nullptr;
 	}
 	mOwner.reset();
@@ -253,26 +245,41 @@ void CameraManager::onDeviceFrame(int id, uint32_t bufferIdx, const uint8_t *dat
 	}
 	if (old && old->refs.fetch_sub(1, std::memory_order_acq_rel) == 1) {
 		returnBufferToDriver(e, old->bufferIdx);
-		old->captured = false;
 	}
 }
 
 void CameraManager::returnBufferToDriver(Entry &entry, uint32_t bufferIdx)
 {
-	if (entry.dev) {
+	if (entry.dev && entry.tokens[bufferIdx].captured) {
+		entry.tokens[bufferIdx].captured = false;
 		entry.dev->release(bufferIdx);
 	}
 }
 
-void CameraManager::returnBufferToDriverById(int id, uint32_t bufferIdx)
+void CameraManager::releaseFrame(Frame::Token &token) noexcept
 {
-	if (id < 0 || static_cast<std::size_t>(id) >= mEntries.size()) {
-		return;
+	const auto id = token.entryId;
+	const auto bufferIdx = token.bufferIdx;
+	const auto seq = token.seq;
+	{
+		std::lock_guard<std::mutex> lock(mFrameLock);
+		auto &entry = mEntries[id];
+		const auto previousRefs = token.refs.fetch_sub(1, std::memory_order_acq_rel);
+		if (previousRefs == 2 && entry.latest == &token) {
+			// Only the manager's claim remains. Clear it before getFrame() can share it again.
+			entry.latest = nullptr;
+			token.refs.fetch_sub(1, std::memory_order_relaxed);
+		} else if (previousRefs != 1) {
+			return;
+		}
 	}
-	auto &e = mEntries[id];
-	if (e.dev) {
-		e.dev->release(bufferIdx);
-	}
+	runAsync([this, id, bufferIdx, seq] {
+		auto &entry = mEntries[id];
+		if (entry.tokens[bufferIdx].seq == seq) {
+			returnBufferToDriver(entry, bufferIdx);
+		}
+		finishPending(id);
+	});
 }
 
 void CameraManager::dropLatest(Entry &entry)
@@ -367,18 +374,48 @@ void CameraManager::acquire(int portId)
 			QLOG_ERROR() << "CameraManager: port" << e.portName << "has an invalid config";
 			return;
 		}
-		if (!e.dev && !openDeviceLocked(portId, e)) {
-			QLOG_ERROR() << "CameraManager: failed to open" << e.devFile;
+		++e.refCount;
+		if (!e.streaming) {
+			e.startPending = true;
+			finishPending(portId);
+		}
+	});
+}
+
+void CameraManager::finishPending(int id)
+{
+	auto &e = mEntries[id];
+	if (!e.closePending && !e.startPending) {
+		return;
+	}
+	// The stopped port publishes no frames, so a zero refcount cannot grow.
+	for (uint32_t i = 0; i < inputBuffersPerRegionValue; ++i) {
+		if (e.tokens[i].refs.load(std::memory_order_acquire) != 0) {
 			return;
 		}
-		if (!e.streaming && !e.dev->startStreaming()) {
+	}
+	if (std::exchange(e.closePending, false) && e.dev) {
+		e.dev->close();
+		e.dev.reset();
+	}
+	if (std::exchange(e.startPending, false)) {
+		if ((!e.dev && !openDeviceLocked(id, e)) || !e.dev->startStreaming()) {
 			QLOG_ERROR() << "CameraManager: failed to start streaming on" << e.devFile;
 			return;
 		}
 		e.streaming = true;
-		++e.refCount;
 		QLOG_INFO() << "CameraManager: acquired" << e.portName << "refs=" << e.refCount;
-	});
+	}
+}
+
+void CameraManager::stopCapture(Entry &entry)
+{
+	entry.startPending = false;
+	if (entry.streaming) {
+		dropLatest(entry);
+		entry.dev->stopStreaming();
+		entry.streaming = false;
+	}
 }
 
 void CameraManager::release(const QString &port)
@@ -400,22 +437,9 @@ void CameraManager::release(int portId)
 			return;
 		}
 
-		// Last client gone: stop the stream (STREAMOFF returns every buffer).
-		if (e.streaming) {
-			e.dev->stopStreaming();
-			e.streaming = false;
-			dropLatest(e);
-		}
-
-		// A latched stop parks the camera (kept open for a quick re-acquire);
-		// otherwise the device is torn down for good.
-		if (!e.stopLatched) {
-			e.dev->close();
-			e.dev.reset();
-			QLOG_INFO() << "CameraManager: released" << e.portName << "(closed)";
-		} else {
-			QLOG_INFO() << "CameraManager: released" << e.portName << "(parked)";
-		}
+		stopCapture(e);
+		e.closePending |= !e.stopLatched;
+		finishPending(portId);
 	});
 }
 
@@ -423,7 +447,7 @@ void CameraManager::stopStreaming(const QString &port)
 {
 	runAsync([this, port]() {
 		const int id = mPortId.value(port, -1);
-		if (id < 0 || !mEntries[id].dev) {
+		if (id < 0) {
 			return;
 		}
 		auto &e = mEntries[id];
@@ -432,10 +456,8 @@ void CameraManager::stopStreaming(const QString &port)
 		// last client releases. The latch survives later acquire()/release()
 		// cycles, so the camera parks again after the next client lets go.
 		e.stopLatched = true;
-		if (e.refCount <= 1 && e.streaming) {
-			e.dev->stopStreaming();
-			e.streaming = false;
-			dropLatest(e);
+		if (e.refCount <= 1) {
+			stopCapture(e);
 		}
 		QLOG_INFO() << "CameraManager: stopStreaming latched on" << port;
 	});
@@ -465,16 +487,11 @@ void CameraManager::close()
 void CameraManager::tearDownPort(int id)
 {
 	auto &e = mEntries[id];
-	dropLatest(e);
-	if (e.dev) {
-		e.dev->disconnect();
-		e.dev->stopStreaming();
-		e.dev->close();
-		e.dev.reset();
-	}
-	e.streaming = false;
+	stopCapture(e);
 	e.refCount = 0;
 	e.stopLatched = false;
+	e.closePending = true;
+	finishPending(id);
 }
 
 void CameraManager::initSensors()

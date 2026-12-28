@@ -22,3 +22,11 @@ SOURCES += \
 
 implementationIncludes(trikKernel trikControl tests/testUtils)
 links(trikKernel trikControl trikHal testUtils)
+
+# These tests link private CameraManager and stub HAL symbols (not DLL exports).
+trik_not_brick:!win32 {
+	HEADERS += $$PWD/mocks/cameraHalMock.h
+	SOURCES += $$PWD/cameraManagerTest.cpp
+	INCLUDEPATH += $$PWD/../../trikControl $$PWD/../../trikHal/include/trikHal $$PWD/../../trikHal/src/stub
+	implementationIncludes(trikHal)
+}

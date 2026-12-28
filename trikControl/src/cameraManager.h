@@ -55,8 +55,8 @@ class CameraManager;
 /// once. The capture buffer is returned to the driver when the LAST handle
 /// referencing it is released (or destroyed), so the buffer is never recycled
 /// while somebody is still reading it. The frame's CameraManager is kept alive
-/// by the handle for the same duration. A client must not hold a Frame across
-/// a release(port)/stopStreaming(port)/close(port) cycle.
+/// by the handle for the same duration. Stop invalidates the stream immediately;
+/// its buffers are not freed or reused until the outstanding handles are released.
 ///
 /// The reference count lives inside the pooled per-port Token (an atomic), so
 /// handing frames around allocates nothing on the heap.
@@ -151,9 +151,7 @@ private:
 
 	/// Per-capture payload, kept in a small pool inside the port's Entry (one
 	/// slot per V4L2 buffer). Never heap-allocated per frame.
-	/// refs = the manager's "latest" claim (1) + one per outstanding Frame.
-	/// The buffer is returned to the driver once refs drops to zero and the
-	/// slot is not the current latest anymore.
+	/// refs counts client handles plus the manager's latest claim, if present.
 	struct Token {
 		std::atomic<int> refs {0};
 		bool captured = false; ///< Manager-thread only: slot holds a dequeued buffer.
@@ -189,14 +187,14 @@ private:
 ///
 /// ## Frame delivery (zero-copy pull, no per-frame allocations)
 ///
-/// The manager keeps the newest captured frame of each port. Every getFrame()
-/// returns a shared Frame handle referencing that frame; several clients may
-/// hold the same frame simultaneously. The capture buffer is returned to the
-/// driver (QBUF) when the last handle referencing it is dropped. Frame
+/// The manager keeps the newest captured frame of each port until it is
+/// replaced or its last client releases it. Several clients may hold the
+/// same frame at once. The last client release clears latest if it still
+/// points at that frame and returns the buffer to the driver (QBUF). Frame
 /// reference counts live in a small pooled Token array (one slot per V4L2
 /// buffer, never allocated per frame); the QBUF itself always happens on the
-/// manager thread. A client must not hold a Frame across a
-/// release()/stopStreaming()/close() cycle of its port.
+/// manager thread. After a stop, outstanding handles delay closing or restarting
+/// that port, but do not delay stopping the stream.
 ///
 /// ## Threading
 ///
@@ -216,8 +214,7 @@ public:
 
 	/// Acquire the camera on @p port: open it and start streaming on the first
 	/// acquisition, resume a parked camera, bump the refcount otherwise.
-	/// Asynchronous; frames flow as soon as the device is streaming, so a
-	/// getFrame() started right after returns empty until then. Does NOT clear
+	/// Asynchronous; a restart waits for outstanding frames. Does not clear
 	/// a previously latched stopStreaming().
 	void acquire(const QString &port);
 
@@ -240,14 +237,14 @@ public:
 	/// again after that client releases.
 	void stopStreaming(const QString &port);
 
-	/// Forcibly tear the camera on @p port down (close + destroy the device),
-	/// regardless of refcount, and clear the stop latch. Blocks until done.
+	/// Stop the stream and clear the refcount and stop latch. Closing the
+	/// device is deferred if any Frame still holds its buffers.
 	void close(const QString &port);
 
-	/// Forcibly tear down all cameras. Blocks until done.
+	/// Stop all cameras, with the same close semantics as close(port).
 	void close();
 
-	/// Pull the newest captured frame of @p port.
+	/// Pull the newest available frame of @p port.
 	///
 	/// @param afterSeq   only return a frame with sequence() > afterSeq; the
 	///                   caller passes its last processed sequence to get
@@ -325,12 +322,9 @@ public:
 	/// mjpg-streamer launcher script path recorded for @p port.
 	QString streamerScript(const QString &port) const;
 
-	/// QBUF a capture buffer by entry id. Called from Frame::release() (from
-	/// any thread) via queued post; safe because dev->release() is thread-safe
-	/// and the entry is never destroyed before the manager.
-	void returnBufferToDriverById(int id, uint32_t bufferIdx);
-
 private:
+	friend class Frame;
+
 	/// Static per-port state. Config fields are immutable after the constructor
 	/// and safe to read from any thread; runtime fields are only touched on the
 	/// manager thread (acquire/release/stop/teardown) except `latest`, which is
@@ -352,6 +346,8 @@ private:
 		int refCount = 0; ///< Number of active clients.
 		bool stopLatched = false; ///< stopStreaming() requested; park on last release.
 		bool streaming = false; ///< Whether the stream is currently on.
+		bool startPending = false;
+		bool closePending = false;
 		bool sensorInitialized = false; ///< ov7670 already configured once, so a
 		///< re-open (hot-plug) skips init.
 		uint32_t captureSeq = 0; ///< Monotonic per-capture counter.
@@ -375,9 +371,10 @@ private:
 	/// so the config parsing stays out of the constructor's hot body.
 	static Entry makeEntry(const trikKernel::Configurer &configurer, const QString &port, uint32_t region);
 
-	/// Opens (or reuses) the device of @p id using its static config format and
-	/// bumps its refcount. Runs in the manager's thread.
+	/// Opens (or reuses) the device using its static config format.
 	bool openDeviceLocked(int id, Entry &entry);
+	void stopCapture(Entry &entry);
+	void finishPending(int id);
 
 	/// Relays a frame captured by the device of @p id to the pull slot. Runs in
 	/// the manager's thread (direct connection from the device).
@@ -385,11 +382,9 @@ private:
 
 	/// QBUF a capture buffer back to the driver. Runs in the manager's thread.
 	void returnBufferToDriver(Entry &entry, uint32_t bufferIdx);
+	void releaseFrame(Frame::Token &token) noexcept;
 
-	/// Drop the manager's "latest" claim of @p entry and clear the slot. The
-	/// buffer itself is NOT returned: callers do this right after STREAMOFF,
-	/// which already returned every buffer to the driver. Runs on the manager
-	/// thread (with mFrameLock).
+	/// Drop the manager's claim and invalidate pending returns during teardown.
 	void dropLatest(Entry &entry);
 
 	/// Map the capture region (fixed physical address) into host virtual memory
@@ -397,16 +392,14 @@ private:
 	/// Runs in the constructor. Returns true on success.
 	bool mapInputRegion();
 
-	/// Stop, close and destroy the open device of a single port, reset its
-	/// refcount/streaming/latch. Runs in the manager's thread.
+	/// Stop a port and close its device once its frames have been released.
 	void tearDownPort(int id);
 
 	/// Eagerly initialize every ov7670 analog port off the GUI thread.
 	void initSensors();
 
 	/// Runs @p fn in the manager's thread, blocking the caller if it lives in
-	/// another thread. Used by the destructor and close(), which must not return
-	/// before the devices are torn down in their own thread.
+	/// another thread. Used by the destructor and close() to stop devices on their thread.
 	template<typename Fn>
 	void runInManagerThread(Fn &&fn)
 	{
@@ -442,8 +435,7 @@ private:
 	/// entries stay stable for the manager's whole lifetime.
 	std::vector<Entry> mEntries;
 
-	/// Guards every Entry::latest (the "newest frame" slot) and provides the
-	/// wait for getFrame(). Taken only around the pointer swap / the wait.
+	/// Guards latest and serializes acquiring and dropping its references.
 	mutable std::mutex mFrameLock;
 	std::condition_variable mFrameCond;
 
