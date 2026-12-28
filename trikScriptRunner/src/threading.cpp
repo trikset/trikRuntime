@@ -84,8 +84,8 @@ void Threading::startThread(const QString &threadId, ScriptEngine *engine, const
 	QMutexLocker resetMutexLocker(&mResetMutex);
 
 	if (mResetStarted) {
-		QLOG_ERROR() << "[ScriptRunner] Can't start new thread" << threadId << "with engine" << engine
-			     << "due to reset";
+		QLOG_WARN() << "[ScriptRunner] Can't start new thread" << threadId << "with engine" << engine
+			    << "due to reset";
 		delete engine;
 		return;
 	}
@@ -177,7 +177,30 @@ void Threading::joinThread(const QString &threadId)
 
 	auto thread = mThreads[threadId];
 	threadsMutexLocker.unlock();
-	thread->wait();
+	if (!thread->wait(2000)) {
+		QLOG_WARN() << "[ScriptRunner] joinThread: thread" << threadId
+			    << "did not finish after 2s, terminating as last resort";
+		thread->terminate();
+		// Retry loop in case terminate() takes time (e.g. under ASan).
+		for (int i = 0; i < 10 && !thread->wait(1000); ++i) {
+			QLOG_WARN() << "[ScriptRunner] joinThread: waiting for" << threadId
+				    << "to stop after terminate, attempt" << (i + 2);
+		}
+		// Direct cleanup: thread was terminated, remove from tracking.
+		// threadFinished() queued-event may never arrive (terminate killed
+		// the event loop), and even if it does it will see the thread is
+		// gone and return early.
+		{
+			QMutexLocker locker(&mThreadsMutex);
+			if (mThreads.contains(threadId)) {
+				mThreads.take(threadId);
+				mFinishedThreads.insert(threadId);
+			}
+			if (mJoinWaiters.contains(threadId)) {
+				mJoinWaiters[threadId]->wakeAll();
+			}
+		}
+	}
 }
 
 ScriptEngine *Threading::cloneEngine(ScriptEngine *engine, const QString &script)
