@@ -15,6 +15,7 @@
 #include "trikJsRunnerTest.h"
 
 #include <QtCore/QEventLoop>
+#include <QtCore/QElapsedTimer>
 #include <QtCore/QFile>
 #include <QtCore/QFileInfo>
 #include <QCoreApplication>
@@ -27,7 +28,14 @@
 #include <QOperatingSystemVersion>
 #include <QDateTime>
 
+#include <QtNetwork/QTcpSocket>
+#include <QJsonDocument>
+#include <QJsonObject>
+
 using namespace tests;
+
+QScopedPointer<trikControl::BrickInterface> TrikJsRunnerTest::sBrick;
+
 constexpr auto SCRIPT_EXECUTION_TIMEOUT = 5000;
 constexpr auto EXIT_TIMEOUT = -93;
 constexpr auto EXIT_SCRIPT_ERROR = 113;
@@ -54,13 +62,22 @@ private:
 	QString &mCapture;
 };
 
+void TrikJsRunnerTest::SetUpTestSuite()
+{
+	sBrick.reset(
+		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media"));
+}
+
+void TrikJsRunnerTest::TearDownTestSuite()
+{
+	sBrick.reset();
+}
+
 void TrikJsRunnerTest::SetUp()
 {
 	mStdOut.clear();
 	mLogCapture.clear();
-	mBrick.reset(
-		trikControl::BrickFactory::create("./test-system-config.xml", "./test-model-config.xml", "./media"));
-	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*mBrick, nullptr));
+	mScriptRunner.reset(new trikScriptRunner::TrikScriptRunner(*sBrick, nullptr));
 	mScriptRunner->setDefaultRunner(trikScriptRunner::ScriptType::JAVASCRIPT);
 	auto wrappedAssert = [](ScriptValue /*thisObj*/, const QVector<ScriptValue> &args) -> ScriptValue {
 		if (args.size() != 1) {
@@ -86,9 +103,6 @@ void TrikJsRunnerTest::TearDown()
 {
 	// Drain stale completed signals before reset
 	mScriptRunner.reset();
-	// Destroy brick first — this stops all background hardware threads
-	// (RangeSensorWorker, etc.) that may still be writing to the log capture.
-	mBrick.reset();
 	// Now safe to remove log capture — no more background threads alive.
 	if (mLogCaptureDest) {
 		QsLogging::Logger::instance().removeDestination(mLogCaptureDest);
@@ -608,4 +622,85 @@ TEST_F(TrikJsRunnerTest, destructorDoesNotDeadlockAfterScriptStop)
 	destroyScriptRunner();
 	auto const elapsed = QDateTime::currentMSecsSinceEpoch() - start;
 	EXPECT_LT(elapsed, 5000) << "Destructor deadlock! Took " << elapsed << "ms";
+}
+
+TEST_F(TrikJsRunnerTest, variableServerQuery)
+{
+	// Start an event-driven script that sets variables and keeps the engine alive.
+	QEventLoop started;
+	QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::startedScript, &started,
+		[&started](const QString &, int) { started.quit(); }, Qt::QueuedConnection);
+	scriptRunner().run("var web = {};"
+			   "web.myNum = 42;"
+			   "web.myStr = 'hello';"
+			   "web.myBool = true;"
+			   "web.myNull = null;"
+			   "Threading.startThread(\"worker\", function() { script.run(); });"
+			   "script.run();",
+		"_.js");
+	started.exec();
+
+	// Connect to the variables server via event loop (non-blocking).
+	QTcpSocket socket;
+	QEventLoop connectedLoop;
+	QTimer connectTimeout;
+	connectTimeout.setSingleShot(true);
+	QObject::connect(&socket, &QTcpSocket::connected, &connectedLoop, &QEventLoop::quit);
+	QObject::connect(&connectTimeout, &QTimer::timeout, &connectedLoop, &QEventLoop::quit);
+	socket.connectToHost(QHostAddress::LocalHost, 10000);
+	connectTimeout.start(1000);
+	connectedLoop.exec();
+	connectTimeout.stop();
+
+	if (socket.state() != QAbstractSocket::ConnectedState) {
+		scriptRunner().abort();
+		GTEST_SKIP() << "Variables server port 10000 not available";
+	}
+
+	// waitForReadyRead polling instead of QEventLoop + readyRead signal:
+	// On Windows, readyRead can fire with empty data on connection close
+	// before the async signal chain completes. Polling is reliable everywhere.
+	// Use 15s timeout for slow CI runners (QEMU ARM, macOS, RockyLinux).
+	QByteArray response;
+	socket.write("GET /web/ HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
+	// Use a local event loop to flush the write buffer AND allow the full
+	// cross-thread signal chain to complete: TrikVariablesServer emits
+	// getVariables (queued -> worker thread), the worker emits
+	// variablesReady (queued -> main thread), then sendHTTPResponse writes.
+	// flush() and waitForBytesWritten cannot trigger the queued signal
+	// delivery needed for the response; waitForReadyRead may also skip
+	// Qt meta-calls under ASan. A manual loop with processEvents works but
+	// a full QEventLoop propagates all queued signals correctly.
+	QEventLoop loop;
+	QTimer pollTimer;
+	pollTimer.setSingleShot(true);
+	QObject::connect(&socket, &QTcpSocket::readyRead, &loop, &QEventLoop::quit);
+	QObject::connect(&pollTimer, &QTimer::timeout, &loop, &QEventLoop::quit);
+	pollTimer.start(15000);
+	while (response.indexOf("\r\n\r\n") < 0) {
+		response += socket.readAll();
+		if (response.contains("\r\n\r\n")) break;
+		loop.exec();
+		if (!pollTimer.isActive()) break;
+	}
+	pollTimer.stop();
+
+	scriptRunner().abort();
+
+	std::cerr << "=== CAPTURED LOG ===\n" << mLogCapture.toStdString() << "\n=== END LOG ===\n";
+
+	int bodyStart = response.indexOf("\r\n\r\n");
+	ASSERT_GT(bodyStart, 0) << "No HTTP response (size=" << response.size() << ")";
+	QByteArray body = response.mid(bodyStart + 4);
+
+	QJsonDocument doc = QJsonDocument::fromJson(body);
+	ASSERT_TRUE(doc.isObject()) << "Response not JSON: " << body.toStdString();
+	QJsonObject obj = doc.object();
+
+	ASSERT_EQ(obj["myNum"].toString().toStdString(), "42");
+	ASSERT_EQ(obj["myStr"].toString().toStdString(), "hello");
+	ASSERT_EQ(obj["myBool"].toString().toStdString(), "true");
+	// null.toString() becomes "null" (string) in the variables server
+	ASSERT_TRUE(obj["myNull"].isNull() || obj["myNull"].isUndefined()
+		    || obj["myNull"].toString().toStdString() == "null");
 }

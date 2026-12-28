@@ -20,6 +20,7 @@
 #else
 #	include <QtQml/QJSEngine>
 #	include <QtQml/QJSValueIterator>
+using ScriptValueIterator = QJSValueIterator;
 #	include <QtQml/QQmlEngine>
 #endif
 
@@ -27,6 +28,7 @@
 #include <QtCore/QPointer>
 #include <QtCore/QFile>
 #include <QtCore/QVector>
+#include <QtCore/QJsonObject>
 #include <QtCore/QTextStream>
 #include <QtCore/QMetaMethod>
 #include <QtCore/QStringBuilder>
@@ -192,7 +194,35 @@ ScriptEngineWorker::ScriptEngineWorker(trikControl::BrickInterface *brick, trikN
 
 	connect(mScriptControl, &TrikScriptControlInterface::quitSignal, this,
 		&ScriptEngineWorker::onScriptRequestingToQuit);
-	connect(this, &ScriptEngineWorker::getVariables, &mThreading, &Threading::getVariables);
+	// Handle getVariables directly on this thread instead of routing through
+	// Threading -> ScriptThread. The ScriptEngineWorker receives the signal
+	// on its own thread via queued connection from TrikVariablesServer (main
+	// thread). Query all known engines for the requested property; the engine
+	// that has it (from the main script's global scope) responds.
+	connect(this, &ScriptEngineWorker::getVariables, this, [this](const QString &propertyName) {
+		QLOG_INFO() << "[ScriptRunner] getVariables called for" << propertyName;
+		QMutexLocker locker(&mScriptEnginesMutex);
+		for (auto it = mScriptEngines.constBegin(); it != mScriptEngines.constEnd(); ++it) {
+			auto engine = it.value();
+			if (engine.isNull()) {
+				continue;
+			}
+			QScriptValue val = engine->globalObject().property(propertyName);
+			if (!val.isValid()) {
+				continue;
+			}
+			QScriptValueIterator vit(val);
+			QJsonObject json;
+			while (vit.hasNext()) {
+				vit.next();
+				json[vit.name()] = vit.value().toString();
+			}
+			locker.unlock();
+			Q_EMIT variablesReady(json);
+			return;
+		}
+		locker.unlock();
+	});
 	connect(&mThreading, &Threading::variablesReady, this, &ScriptEngineWorker::variablesReady);
 }
 
@@ -236,7 +266,6 @@ void ScriptEngineWorker::stopScript()
 	}
 
 	if (mState == ready) {
-		QLOG_WARN() << "ScriptEngineWorker: stopScript called while state is ready (nothing to stop)";
 		return;
 	}
 
@@ -443,6 +472,9 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 			const bool success = msg.isEmpty();
 			QLOG_INFO() << "[ScriptRunner] Script completed: success=" << success
 				    << " duration=" << durationMs << "ms";
+			// Flush pending events from script evaluation (e.g., queued textInStdOut)
+			// before signaling completion, so signal receivers see all side effects.
+			QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
 			Q_EMIT completed(msg, mScriptId);
 		}
 	}
@@ -554,8 +586,12 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 	qScriptRegisterSequenceMetaType<QStringList>(engine);
 	qScriptRegisterSequenceMetaType<QVector<uint8_t>>(engine);
 #else
-	mScriptEngines[QThread::currentThreadId()] = engine;
-	sEngineForThread = engine;
+#endif
+	{
+		QMutexLocker locker(&mScriptEnginesMutex);
+		mScriptEngines[QThread::currentThreadId()] = engine;
+	}
+#ifdef TRIK_NOQSCRIPT
 	// Prevent QJSEngine from deleting the worker during engine destruction.
 	// QJSEngine::newQObject() takes JS ownership by default.
 	QQmlEngine::setObjectOwnership(this, QQmlEngine::CppOwnership);
