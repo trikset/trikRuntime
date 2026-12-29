@@ -7,9 +7,9 @@ Item {
     width: 320
     height: 240
 
-    readonly property url iconsPath: "qrc:/resourcesQml/"
-    readonly property var fontSizes: ({ body: 10, medium: 12 })
-    readonly property var activeTheme: ({
+    property url iconsPath: "qrc:/resourcesQml/"
+    property var fontSizes: ({ body: 10, medium: 12 })
+    property var activeTheme: ({
         backgroundColor: "white", textColor: "black", confirmWindowColor: "white",
         delimeterLineColor: "black", lightOrStandartGreenColor: "green", elementsOfGridColor: "white"
     })

@@ -2,7 +2,7 @@ pragma Singleton
 import QtQml 2.15
 
 QtObject {
-    readonly property string hostName: "test"
-    readonly property string ip: ""
-    readonly property string hullNumber: ""
+    property string hostName: "test"
+    property string ip
+    property string hullNumber
 }

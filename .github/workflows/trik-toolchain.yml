@@ -175,7 +175,9 @@ jobs:
             #Inside qemu-user python resolves paths to host's root,
             # but .so libs are being searched by QEMU relative to target's sysroot (QEMU_LD_PREFIX)
             TARGET_PYTHONPATH=.:/usr/lib/lib-dynload:${QEMU_LD_PREFIX}/usr/lib/python3.${TARGET_PYTHON_VERSION_MINOR}:${QEMU_LD_PREFIX}/usr/lib/python3${TARGET_PYTHON_VERSION_MINOR}.zip
-            export QEMU_SET_ENV=LD_LIBRARY_PATH=${PWD}/bin,PYTHONDEVMODE=1,PYTHONVERBOSE=2,PYTHONDEBUG=2,PYTHONMALLOC=malloc_debug,PYTHONFAULTHANDLER=1,QT_FATAL_WARNINGS=1,PYTHONPATH=${TARGET_PYTHONPATH},TRIK_PYTHONPATH=${TARGET_PYTHONPATH}
+            # QML must discover the target modules in the SDK, not in the host's /usr/lib.
+            TARGET_QML_IMPORT_PATH="$(qmake -query QT_INSTALL_QML)"
+            export QEMU_SET_ENV=LD_LIBRARY_PATH=${PWD}/bin,PYTHONDEVMODE=1,PYTHONVERBOSE=2,PYTHONDEBUG=2,PYTHONMALLOC=malloc_debug,PYTHONFAULTHANDLER=1,QT_FATAL_WARNINGS=1,PYTHONPATH=${TARGET_PYTHONPATH},TRIK_PYTHONPATH=${TARGET_PYTHONPATH},QML2_IMPORT_PATH=${TARGET_QML_IMPORT_PATH}
             
             env | sort
             make -k check TESTARGS="-platform minimal"
