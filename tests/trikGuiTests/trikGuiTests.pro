@@ -4,4 +4,4 @@ CONFIG += qt c++17 testcase testcase_no_bundle no_testcase_installs
 DEFINES += QUICK_TEST_SOURCE_DIR=\\\"$$PWD\\\"
 SOURCES += main.cpp
 RESOURCES += ../../trikGui/trikGui.qrc
-OTHER_FILES += tst_GraphicsNavigation.qml $$files(imports/com/trikGui/*)
+OTHER_FILES += $$files(tst_*.qml) $$files(stubs/com/trikGui/*)

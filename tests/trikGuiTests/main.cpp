@@ -16,7 +16,7 @@ public Q_SLOTS:
 
 	void qmlEngineAvailable(QQmlEngine *engine)
 	{
-		engine->addImportPath(QStringLiteral(QUICK_TEST_SOURCE_DIR "/imports"));
+		engine->addImportPath(QStringLiteral(QUICK_TEST_SOURCE_DIR "/stubs"));
 	}
 };
 
