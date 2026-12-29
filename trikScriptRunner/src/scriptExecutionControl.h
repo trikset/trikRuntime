@@ -25,6 +25,7 @@
 
 #include <trikControl/brickInterface.h>
 #include <trikScriptControlInterface.h>
+#include <trikKernel/asyncProcessPool.h>
 
 namespace trikScriptRunner {
 
@@ -106,6 +107,8 @@ private:
 	mutable QMutex mTimersMutex; // Protects mTimers from concurrent access across threads.
 	QHash<QThread *, QList<QTimer *>> mTimers; // Has ownership, keyed by owning thread.
 	trikControl::BrickInterface *mBrick {}; //Does not have ownership
+
+	trikKernel::AsyncProcessPool mAsyncProcessPool {this};
 
 	/// True, if a system is in event-driven running mode, so it shall wait for events when script is executed.
 	/// If it is false, script will exit immediately.

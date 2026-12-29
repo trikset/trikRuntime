@@ -38,6 +38,7 @@ HEADERS += \
 	$$PWD/include/trikKernel/version.h \
 	$$PWD/include/trikKernel/videoUtils.h \
 	$$PWD/include/trikKernel/fpsCounter.h \
+	$$PWD/include/trikKernel/asyncProcessPool.h \
 	$$PWD/include/trikKernel/exceptions/failedToOpenFileException.h \
 	$$PWD/include/trikKernel/exceptions/failedToParseXmlException.h \
 	$$PWD/include/trikKernel/exceptions/internalErrorException.h \
@@ -54,7 +55,8 @@ SOURCES += \
 	$$PWD/src/fileUtils.cpp \
 	$$PWD/src/loggingHelper.cpp \
 	$$PWD/src/rcReader.cpp \
-	$$PWD/src/translationsHelper.cpp
+	$$PWD/src/translationsHelper.cpp \
+	$$PWD/src/asyncProcessPool.cpp
 
 OTHER_FILES += \
 	$$PWD/stubTrikRc \

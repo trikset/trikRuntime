@@ -444,7 +444,10 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 				    << " duration=" << durationMs << "ms";
 			// Flush pending events from script evaluation (e.g., queued textInStdOut)
 			// before signaling completion, so signal receivers see all side effects.
-			QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
+			// Process ALL event types — narrowing would risk starving non-MetaCall
+			// events like user input or sensor updates that may be needed to fully
+			// settle script output before the completed signal fires.
+			QCoreApplication::sendPostedEvents(nullptr);
 			Q_EMIT completed(msg, mScriptId);
 		}
 	}
