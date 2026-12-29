@@ -1,0 +1,5 @@
+module com.trikGui
+singleton AppType 1.0 AppType.qml
+singleton GraphicsWidget 1.0 GraphicsWidget.qml
+singleton Network 1.0 Network.qml
+singleton RunningCode 1.0 RunningCode.qml
