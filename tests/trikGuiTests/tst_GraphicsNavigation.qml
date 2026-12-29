@@ -18,7 +18,8 @@ Item {
         id: stackFixture
         StackView {
             id: stack
-            anchors.fill: parent
+            width: 320
+            height: 240
             initialItem: "qrc:/qml/MainMenu.qml"
         }
     }
@@ -29,7 +30,8 @@ Item {
         property var navigation
 
         function init() {
-            navigation = createTemporaryObject(stackFixture, parent)
+            // Keep the stack detached from the test window: navigation needs no rendering.
+            navigation = createTemporaryObject(stackFixture, null)
             verify(navigation)
             compare(navigation.depth, 1)
         }
