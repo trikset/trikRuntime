@@ -59,7 +59,7 @@ void ScriptThread::run()
 	// abort()) are delivered to this thread. Direct cross-thread calls
 	// would race on engine internals (timeoutChecker, currentFrame)
 	// which have no mutex protection in QScriptEngine.
-	mEngine->setProcessEventsInterval(50);
+	mEngine->setProcessEventsInterval(30);
 
 	if (mAborted.loadRelaxed()) {
 		mEngine->abortEvaluation(); // Same thread — safe

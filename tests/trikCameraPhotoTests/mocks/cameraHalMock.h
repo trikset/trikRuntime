@@ -37,12 +37,28 @@ public:
 	{
 	}
 
-	bool startStreaming() override { ++mState.starts; return true; }
-	void stopStreaming() override { ++mState.stops; }
-	void close() override { ++mState.closes; }
-	void release(uint32_t slot) override { mState.returnedSlots.append(slot); }
+	bool startStreaming() override
+	{
+		++mState.starts;
+		return true;
+	}
+	void stopStreaming() override
+	{
+		++mState.stops;
+	}
+	void close() override
+	{
+		++mState.closes;
+	}
+	void release(uint32_t slot) override
+	{
+		mState.returnedSlots.append(slot);
+	}
 
-	void capture(uint32_t slot) { Q_EMIT frameReady(slot, &mPixel, sizeof(mPixel)); }
+	void capture(uint32_t slot)
+	{
+		Q_EMIT frameReady(slot, &mPixel, sizeof(mPixel));
+	}
 
 private:
 	CaptureState &mState;

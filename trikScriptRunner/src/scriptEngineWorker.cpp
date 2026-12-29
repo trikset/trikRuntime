@@ -444,7 +444,10 @@ void ScriptEngineWorker::doRunDirect(const QString &command, int scriptId)
 				    << " duration=" << durationMs << "ms";
 			// Flush pending events from script evaluation (e.g., queued textInStdOut)
 			// before signaling completion, so signal receivers see all side effects.
-			QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
+			// Process ALL event types — narrowing would risk starving non-MetaCall
+			// events like user input or sensor updates that may be needed to fully
+			// settle script output before the completed signal fires.
+			QCoreApplication::sendPostedEvents(nullptr);
 			Q_EMIT completed(msg, mScriptId);
 		}
 	}
@@ -693,7 +696,10 @@ QJSValue ScriptEngineWorker::__trikDispatch(const QString &name, const QJSValue 
 	const int len = argsVal.property("length").toInt32();
 #else
 	const int len = argsVal.property("length").toInt();
-	sEngineForThread = mScriptEngines.value(QThread::currentThreadId());
+	{
+		QMutexLocker scriptEnginesLocker(&mScriptEnginesMutex);
+		sEngineForThread = mScriptEngines.value(QThread::currentThreadId());
+	}
 #endif
 	vec.reserve(len);
 	for (int i = 0; i < len; ++i) {

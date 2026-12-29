@@ -252,6 +252,8 @@ void Brick::configure(const QString &portName, const QString &deviceName)
 
 void Brick::reset()
 {
+	mAsyncProcessPool.killAll();
+
 	stop();
 	mKeys->reset();
 	if (mDisplay) {
@@ -445,8 +447,14 @@ void Brick::playSound(const QString &soundFileName)
 		command = mPlayMp3FileCommand.arg(fileInfo.absoluteFilePath());
 	}
 
-	if (command.isEmpty() || mHardwareAbstraction->systemConsole().system(command) != 0) {
-		QLOG_ERROR() << "Play sound failed";
+	if (command.isEmpty()) {
+		QLOG_ERROR() << "Play sound failed: unsupported format or empty command";
+		return;
+	}
+
+	auto weakProc = mAsyncProcessPool.start({"sh", "-c", command});
+	if (weakProc.isNull()) {
+		QLOG_ERROR() << "Play sound failed to start async process for" << soundFileName;
 	}
 }
 
@@ -473,6 +481,8 @@ void Brick::say(const QString &text)
 void Brick::stop()
 {
 	QLOG_INFO() << "Stopping brick";
+
+	mAsyncProcessPool.killAll();
 
 	mTonePlayer->stop();
 

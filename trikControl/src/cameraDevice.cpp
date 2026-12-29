@@ -24,6 +24,7 @@
 #include <QEventLoop>
 #include <QObject>
 #include <QThread>
+#include <QTimer>
 
 namespace trikControl {
 
@@ -92,6 +93,10 @@ QVector<uint8_t> CameraDevice::getPhoto()
 		mCameraImpl->getPhoto().swap(photo);
 		l.exit(0);
 	}, Qt::QueuedConnection);
+
+	// Safety net: if the camera worker never responds, don't block forever.
+	// Normal capture completes in <50ms; 200ms is a generous safety margin.
+	QTimer::singleShot(200, &l, &QEventLoop::quit);
 
 	l.exec();
 	return photo;

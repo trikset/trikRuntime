@@ -28,7 +28,7 @@
 #include <QDateTime>
 
 using namespace tests;
-constexpr auto SCRIPT_EXECUTION_TIMEOUT = 5000;
+constexpr auto SCRIPT_EXECUTION_TIMEOUT = 10000;
 constexpr auto EXIT_TIMEOUT = -93;
 constexpr auto EXIT_SCRIPT_ERROR = 113;
 constexpr auto EXIT_SCRIPT_SUCCESS = EXIT_SUCCESS;

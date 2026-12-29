@@ -72,7 +72,7 @@ TEST_F(CameraManagerTest, LatestIsReturnedWhenLastReaderReleasesIt)
 	EXPECT_TRUE(snapshot().returnedSlots.isEmpty());
 
 	secondClient.release();
-	EXPECT_EQ(snapshot().returnedSlots, QVector<uint32_t>{0});
+	EXPECT_EQ(snapshot().returnedSlots, QVector<uint32_t> {0});
 	EXPECT_FALSE(mManager->getFrame(mPortId).isValid());
 }
 
@@ -90,7 +90,7 @@ TEST_F(CameraManagerTest, ReplacingLatestDoesNotReturnAFrameStillInUse)
 	EXPECT_TRUE(snapshot().returnedSlots.isEmpty());
 
 	oldFrame.release();
-	EXPECT_EQ(snapshot().returnedSlots, QVector<uint32_t>{0});
+	EXPECT_EQ(snapshot().returnedSlots, QVector<uint32_t> {0});
 	EXPECT_EQ(mManager->getFrame(mPortId).sequence(), newFrame.sequence());
 
 	newFrame.release();
@@ -129,7 +129,7 @@ TEST_F(CameraManagerTest, RestartWaitsForAllFramesFromStoppedStream)
 	auto newFrame = mManager->getFrame(mPortId);
 	ASSERT_TRUE(newFrame.isValid());
 	newFrame.release();
-	EXPECT_EQ(snapshot().returnedSlots, QVector<uint32_t>{0});
+	EXPECT_EQ(snapshot().returnedSlots, QVector<uint32_t> {0});
 }
 
 // Cancel the pending restart before releasing the last frame; capture must stay stopped.
