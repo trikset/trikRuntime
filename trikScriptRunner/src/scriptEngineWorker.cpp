@@ -693,7 +693,10 @@ QJSValue ScriptEngineWorker::__trikDispatch(const QString &name, const QJSValue 
 	const int len = argsVal.property("length").toInt32();
 #else
 	const int len = argsVal.property("length").toInt();
-	sEngineForThread = mScriptEngines.value(QThread::currentThreadId());
+	{
+		QMutexLocker scriptEnginesLocker(&mScriptEnginesMutex);
+		sEngineForThread = mScriptEngines.value(QThread::currentThreadId());
+	}
 #endif
 	vec.reserve(len);
 	for (int i = 0; i < len; ++i) {
