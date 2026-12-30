@@ -177,9 +177,10 @@ void Threading::joinThread(const QString &threadId)
 
 	auto thread = mThreads[threadId];
 	threadsMutexLocker.unlock();
-	if (!thread->wait(2000)) {
+	constexpr auto joinTimeoutMs = 3000;
+	if (!thread->wait(joinTimeoutMs)) {
 		QLOG_WARN() << "[ScriptRunner] joinThread: thread" << threadId
-			    << "did not finish after 2s, terminating as last resort";
+			    << "did not finish after" << joinTimeoutMs << "ms, terminating as last resort";
 		thread->terminate();
 		// Retry loop in case terminate() takes time (e.g. under ASan).
 		for (int i = 0; i < 10 && !thread->wait(1000); ++i) {
