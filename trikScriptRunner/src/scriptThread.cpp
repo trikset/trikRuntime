@@ -50,24 +50,11 @@ void ScriptThread::run()
 	QEventLoop loop;
 	connect(this, &ScriptThread::stopRunning, &loop, &QEventLoop::quit, Qt::DirectConnection);
 
-	// If killThread() → abort() was called before run() entered evaluation,
-	// mAborted is set but isEvaluating() was false, so abortEvaluation()
-	// was never called on the engine. Check preemptively so the engine
-	// starts in the aborted state and the infinite loop terminates.
-	// Enable periodic event processing during evaluate() so queued
-	// abortEvaluation() invocations (posted via QueuedConnection from
-	// abort()) are delivered to this thread. Direct cross-thread calls
-	// would race on engine internals (timeoutChecker, currentFrame)
-	// which have no mutex protection in QScriptEngine.
-	mEngine->setProcessEventsInterval(30);
-
 	if (mAborted.loadRelaxed()) {
 		mEngine->abortEvaluation(); // Same thread — safe
 	}
 
 	mEngine->evaluate(mScript);
-
-	mEngine->setProcessEventsInterval(0); // Reset for event-driven mode
 
 	if (mEngine->hasUncaughtException()) {
 		if (!mAborted.loadRelaxed()) {

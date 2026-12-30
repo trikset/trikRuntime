@@ -599,6 +599,13 @@ ScriptEngine *ScriptEngineWorker::createScriptEngine(bool supportThreads)
 	}
 
 #ifndef TRIK_NOQSCRIPT
+	// Qt 5.15 TimeoutChecker::getCPUTime() has UB: currentTime()*1000
+	// (~1.77e12) overflows unsigned 32-bit on all arches. With interval>1
+	// the tick counter multiplies by interval on each zero-delta check,
+	// growing from μs to seconds between processEvents calls — delaying
+	// queued abortEvaluation() past the joinThread timeout. At 1ms the
+	// multiplier is 1×, counter stays flat at 1024 regardless of the UB
+	// result. Catch with -fsanitize=float-cast-overflow.
 	engine->setProcessEventsInterval(1);
 #endif
 	return engine;
