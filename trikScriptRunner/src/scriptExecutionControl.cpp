@@ -40,6 +40,7 @@
 
 #include <cstdlib>
 
+#include <trikKernel/threadDispatch.h>
 #include <trikControl/utilities.h>
 
 using namespace trikScriptRunner;
@@ -310,8 +311,8 @@ void ScriptExecutionControl::system(const QString &command, bool synchronously)
 
 	if (!synchronously) {
 		QLOG_INFO() << "Running: " << shell << shellFlag << command;
-		// Marshaled to pool's owner thread — start() asserts owner thread.
-		QMetaObject::invokeMethod(&mAsyncProcessPool, [this, command, shell, shellFlag]() {
+		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(&mAsyncProcessPool,
+			[this, command, shell, shellFlag]() {
 			mAsyncProcessPool.start(QStringList {shell, shellFlag, command});
 		});
 	} else {
