@@ -247,6 +247,8 @@ auto ensureOnThread(QObject *obj, Func &&func) -> decltype(auto)
 		if constexpr (Connection == Qt::BlockingQueuedConnection) {
 			detail::ScopedBlockingWait bGuard(obj);
 			if (bGuard.shouldFallback()) {
+				qWarning() << "ensureOnThread: DEADLOCK DETECTED!"
+					   << "Thread" << bGuard.waiter() << "dispatching to" << bGuard.target();
 				QLOG_ERROR() << "ensureOnThread: DEADLOCK DETECTED!"
 					     << "Thread" << bGuard.waiter() << "dispatching to" << bGuard.target()
 					     << ". Making direct call — risk of data race.";
@@ -267,6 +269,8 @@ auto ensureOnThread(QObject *obj, Func &&func) -> decltype(auto)
 		// Non-void: always BlockingQueued (caller needs the value).
 		detail::ScopedBlockingWait bGuard(obj);
 		if (bGuard.shouldFallback()) {
+			qWarning() << "ensureOnThread: DEADLOCK DETECTED!"
+				   << "Thread" << bGuard.waiter() << "dispatching to" << bGuard.target();
 			QLOG_ERROR() << "ensureOnThread: DEADLOCK DETECTED!"
 				     << "Thread" << bGuard.waiter() << "dispatching to" << bGuard.target()
 				     << ". Making direct call — risk of data race.";

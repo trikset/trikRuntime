@@ -272,47 +272,45 @@ void ScriptEngineWorker::stopScript()
 
 void ScriptEngineWorker::resetBrick()
 {
-	trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(this, [this]() {
-		QLOG_INFO() << "Stopping robot";
-		QElapsedTimer rbTimer;
-		rbTimer.start();
+	QLOG_INFO() << "Stopping robot";
+	QElapsedTimer rbTimer;
+	rbTimer.start();
 
-		if (mMailbox) {
-			QEventLoop w;
-			QTimer t;
-			t.setSingleShot(true);
-			t.setTimerType(Qt::TimerType::CoarseTimer);
-			t.setInterval(200);
-			connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
-			connect(mMailbox, &trikNetwork::MailboxInterface::resetCompleted, &w, &QEventLoop::quit,
-				Qt::QueuedConnection);
-			t.start();
-			QMetaObject::invokeMethod(mMailbox, &trikNetwork::MailboxInterface::reset);
-			auto rc = w.exec();
-			if (rc < 0) {
-				QLOG_ERROR() << "Mailbox shutdown timeout exceeded";
-			}
+	if (mMailbox) {
+		QEventLoop w;
+		QTimer t;
+		t.setSingleShot(true);
+		t.setTimerType(Qt::TimerType::CoarseTimer);
+		t.setInterval(200);
+		connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
+		connect(mMailbox, &trikNetwork::MailboxInterface::resetCompleted, &w, &QEventLoop::quit,
+			Qt::QueuedConnection);
+		t.start();
+		QMetaObject::invokeMethod(mMailbox, &trikNetwork::MailboxInterface::reset);
+		auto rc = w.exec();
+		if (rc < 0) {
+			QLOG_ERROR() << "Mailbox shutdown timeout exceeded";
 		}
+	}
 
-		if (mBrick) {
-			QEventLoop w;
-			QTimer t;
-			t.setSingleShot(true);
-			t.setTimerType(Qt::TimerType::CoarseTimer);
-			t.setInterval(200000);
-			connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
-			connect(mBrick, &trikControl::BrickInterface::resetCompleted, &w, &QEventLoop::quit,
-				Qt::QueuedConnection);
-			t.start();
-			QMetaObject::invokeMethod(mBrick, &trikControl::BrickInterface::reset);
-			auto rc = w.exec();
-			if (rc < 0) {
-				QLOG_ERROR() << "Brick shutdown timeout exceeded";
-			}
+	if (mBrick) {
+		QEventLoop w;
+		QTimer t;
+		t.setSingleShot(true);
+		t.setTimerType(Qt::TimerType::CoarseTimer);
+		t.setInterval(200000);
+		connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
+		connect(mBrick, &trikControl::BrickInterface::resetCompleted, &w, &QEventLoop::quit,
+			Qt::QueuedConnection);
+		t.start();
+		QMetaObject::invokeMethod(mBrick, &trikControl::BrickInterface::reset);
+		auto rc = w.exec();
+		if (rc < 0) {
+			QLOG_ERROR() << "Brick shutdown timeout exceeded";
 		}
-		QLOG_INFO() << "ScriptEngineWorker: resetBrick took" << rbTimer.elapsed() << "ms";
-		Q_EMIT resetCompleted();
-	});
+	}
+	QLOG_INFO() << "ScriptEngineWorker: resetBrick took" << rbTimer.elapsed() << "ms";
+	Q_EMIT resetCompleted();
 }
 
 void ScriptEngineWorker::run(const QString &script, int scriptId)
