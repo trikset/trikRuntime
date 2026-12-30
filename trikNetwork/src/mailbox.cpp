@@ -23,6 +23,8 @@
 
 using namespace trikNetwork;
 
+using trikKernel::ensureOnThread;
+
 Mailbox::Mailbox(int port)
 {
 	init(port);
