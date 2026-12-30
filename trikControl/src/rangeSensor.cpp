@@ -14,7 +14,7 @@
 
 #include "rangeSensor.h"
 
-#include <QtCore/QMetaObject>
+#include <trikKernel/threadDispatch.h>
 #include <QtCore/QThread>
 
 #include <trikKernel/configurer.h>
@@ -84,10 +84,8 @@ void RangeSensor::init()
 int RangeSensor::read()
 {
 	if (!mState.isFailed()) {
-		int result = 0;
-		QMetaObject::invokeMethod(mSensorWorker.data(), [this, &result]() { result = mSensorWorker->read(); },
-			Qt::BlockingQueuedConnection);
-		return result;
+		return trikKernel::ensureOnThread(mSensorWorker.data(),
+			[this]() -> int { return mSensorWorker->read(); });
 	} else {
 		return -1;
 	}
@@ -96,10 +94,8 @@ int RangeSensor::read()
 int RangeSensor::readRawData()
 {
 	if (!mState.isFailed()) {
-		int result = 0;
-		QMetaObject::invokeMethod(mSensorWorker.data(),
-			[this, &result]() { result = mSensorWorker->readRawData(); }, Qt::BlockingQueuedConnection);
-		return result;
+		return trikKernel::ensureOnThread(mSensorWorker.data(),
+			[this]() -> int { return mSensorWorker->readRawData(); });
 	} else {
 		return -1;
 	}
