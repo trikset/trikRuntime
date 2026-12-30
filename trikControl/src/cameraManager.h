@@ -29,6 +29,7 @@
 #include <mutex>
 #include <vector>
 
+#include <trikKernel/threadDispatch.h>
 #include <trikKernel/videoUtils.h>
 
 #include <trikHal/physicalMemoryMapper.h>
@@ -403,11 +404,7 @@ private:
 	template<typename Fn>
 	void runInManagerThread(Fn &&fn)
 	{
-		if (QThread::currentThread() == thread()) {
-			fn();
-			return;
-		}
-		QMetaObject::invokeMethod(this, std::forward<Fn>(fn), Qt::BlockingQueuedConnection);
+		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(this, std::forward<Fn>(fn));
 	}
 
 	/// Runs @p fn in the manager's thread (non-blocking; runs directly if the
