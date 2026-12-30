@@ -20,6 +20,7 @@
 #include <trikNetwork/mailboxInterface.h>
 #include <trikKernel/paths.h>
 #include <trikKernel/exceptions/internalErrorException.h>
+#include <trikKernel/threadDispatch.h>
 #include <trikScriptRunnerInterface.h>
 
 #include "pythonEngineWorker.h"
@@ -446,11 +447,7 @@ void PythonEngineWorker::stopScript()
 	// into a partially-freed Python function code object.
 	mScriptExecutionControl->reset();
 
-	if (QThread::currentThread() != thread()) {
-		abortPythonInterpreter();
-	} else {
-		QLOG_FATAL() << "Attempt to abort Python from main thread.";
-	}
+	trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(this, [this]() { abortPythonInterpreter(); });
 
 	if (mMailbox) {
 		mMailbox->stopWaiting();
