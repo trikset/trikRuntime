@@ -212,46 +212,43 @@ QString Brick::configVersion() const
 
 void Brick::configure(const QString &portName, const QString &deviceName)
 {
-	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this, portName, deviceName]() {
-		// A translation (detached or not) streaming on @p port must be stopped
-		// before the port is reconfigured. Keep the camera acquired so the manager
-		// can just switch the DSP algorithm when the new sensor is initialized.
-		if (mTranslations.contains(portName)) {
-			stopVideoTranslationInternal(portName, /*keepCamera=*/true);
+	// A translation (detached or not) streaming on @p port must be stopped
+	// before the port is reconfigured. Keep the camera acquired so the manager
+	// can just switch the DSP algorithm when the new sensor is initialized.
+	if (mTranslations.contains(portName)) {
+		stopVideoTranslationInternal(portName, /*keepCamera=*/true);
+	}
+
+	// This method is kept for backward compatibility with the generated
+	// (PythonQt/JS) bindings: they may call configure() with a video sensor
+	// class (lineSensor, objectSensor, colorSensor) or a still camera on a
+	// video port.
+	//
+	// Video ports (video1, video2, usb-camera, ...) host
+	// camera-based devices that all share the same physical camera through
+	// VideoSensorManager/CameraManager. There is no standalone "device" to
+	// shut down on such a port - the camera itself is reused, so at most the
+	// high-level object (a sensor or a camera) has to be (re)created.
+	const auto isVideoSensor = VideoSensorManager::isVideoSensor(deviceName);
+	const auto isVideoPort =
+		portName.startsWith(QStringLiteral("video")) || portName.startsWith(QStringLiteral("usb-camera"));
+
+	if (isVideoPort
+		&& (isVideoSensor || deviceName == QStringLiteral("photo") || deviceName == QStringLiteral("camera"))) {
+		// A video sensor just asks VideoSensorManager to (re)create the sensor.
+		if (isVideoSensor && mVideoSensorManager) {
+			mVideoSensorManager->create(portName, deviceName);
 		}
+		// A still camera is created lazily in getStillImage(port), so there is
+		// nothing to configure or shut down here.
+		return;
+	}
 
-		// This method is kept for backward compatibility with the generated
-		// (PythonQt/JS) bindings: they may call configure() with a video sensor
-		// class (lineSensor, objectSensor, colorSensor) or a still camera on a
-		// video port.
-		//
-		// Video ports (video1, video2, usb-camera, ...) host
-		// camera-based devices that all share the same physical camera through
-		// VideoSensorManager/CameraManager. There is no standalone "device" to
-		// shut down on such a port - the camera itself is reused, so at most the
-		// high-level object (a sensor or a camera) has to be (re)created.
-		const auto isVideoSensor = VideoSensorManager::isVideoSensor(deviceName);
-		const auto isVideoPort = portName.startsWith(QStringLiteral("video"))
-		                         || portName.startsWith(QStringLiteral("usb-camera"));
-
-		if (isVideoPort
-			&& (isVideoSensor || deviceName == QStringLiteral("photo")
-				|| deviceName == QStringLiteral("camera"))) {
-			// A video sensor just asks VideoSensorManager to (re)create the sensor.
-			if (isVideoSensor && mVideoSensorManager) {
-				mVideoSensorManager->create(portName, deviceName);
-			}
-			// A still camera is created lazily in getStillImage(port), so there is
-			// nothing to configure or shut down here.
-			return;
-		}
-
-		// Regular device: shut the old one down, record the new device type in the
-		// config and instantiate it.
-		shutdownDevice(portName);
-		mConfigurer.configure(portName, deviceName);
-		createDevice(portName);
-	});
+	// Regular device: shut the old one down, record the new device type in the
+	// config and instantiate it.
+	shutdownDevice(portName);
+	mConfigurer.configure(portName, deviceName);
+	createDevice(portName);
 }
 
 void Brick::reset()
@@ -807,7 +804,7 @@ trikControl::FifoInterface *Brick::fifo(const QString &port)
 
 MarkerInterface *Brick::marker()
 {
-	return ensureOnThread(this, []() -> MarkerInterface * { return nullptr; });
+	return nullptr;
 }
 
 IrCameraInterface *Brick::irCamera()
