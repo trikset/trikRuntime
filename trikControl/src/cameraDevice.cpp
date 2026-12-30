@@ -22,9 +22,10 @@
 #include <trikKernel/configurer.h>
 #include "configurerHelper.h"
 #include <QEventLoop>
+#include <QFutureInterface>
+#include <QFutureWatcher>
 #include <QObject>
 #include <QThread>
-#include <QTimer>
 
 namespace trikControl {
 
@@ -84,22 +85,27 @@ QVector<uint8_t> CameraDevice::getPhoto()
 	}
 	QMutexLocker lock(&mCameraMutex);
 
-	QVector<uint8_t> photo;
-	QEventLoop l;
+	QFutureInterface<QVector<uint8_t>> capture;
+	capture.reportStarted();
+	const auto future = capture.future();
+	QEventLoop loop;
+	QFutureWatcher<QVector<uint8_t>> watcher;
+	QObject::connect(&watcher, &QFutureWatcherBase::finished, &loop, &QEventLoop::quit);
+	watcher.setFuture(future);
 
-	// Queue the capture on the worker thread. loop.exit() is thread-safe and
-	// synchronizes the write to `photo` with the caller's exec() return.
-	QMetaObject::invokeMethod(mCameraWorker.data(), [this, &photo, &l]() {
-		mCameraImpl->getPhoto().swap(photo);
-		l.exit(0);
-	}, Qt::QueuedConnection);
+	// The worker owns its copy of the shared future state, never the caller's stack.
+	if (!QMetaObject::invokeMethod(mCameraWorker.data(), [this, capture]() mutable {
+			const auto photo = mCameraImpl->getPhoto();
+			capture.reportResult(photo);
+			capture.reportFinished();
+		}, Qt::QueuedConnection)) {
+		return {};
+	}
 
-	// Safety net: if the camera worker never responds, don't block forever.
-	// Normal capture completes in <50ms; 200ms is a generous safety margin.
-	QTimer::singleShot(200, &l, &QEventLoop::quit);
-
-	l.exec();
-	return photo;
+	if (!future.isFinished()) {
+		loop.exec();
+	}
+	return future.isFinished() ? future.result() : QVector<uint8_t>{};
 }
 
 CameraDevice::Status CameraDevice::status() const
