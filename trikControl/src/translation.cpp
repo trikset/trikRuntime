@@ -15,11 +15,9 @@
 #include "translation.h"
 
 #include <QtCore/QCoreApplication>
-#include <QtCore/QMetaObject>
 #include <QtCore/QProcess>
-#include <QtCore/QThread>
 
-#include <QsLog.h>
+#include <trikKernel/threadDispatch.h>
 
 #include <functional>
 
@@ -36,12 +34,12 @@ namespace {
 void runOnMainThread(const std::function<void()> &fn)
 {
 	auto *app = QCoreApplication::instance();
-	if (!app || QThread::currentThread() == app->thread()) {
+	if (!app) {
 		fn();
 		return;
 	}
 
-	QMetaObject::invokeMethod(app, fn, Qt::BlockingQueuedConnection);
+	trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(app, fn);
 }
 
 } // namespace
