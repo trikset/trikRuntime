@@ -807,7 +807,7 @@ trikControl::FifoInterface *Brick::fifo(const QString &port)
 
 MarkerInterface *Brick::marker()
 {
-	return ensureOnThread(this, [this]() -> MarkerInterface * { return nullptr; });
+	return ensureOnThread(this, []() -> MarkerInterface * { return nullptr; });
 }
 
 IrCameraInterface *Brick::irCamera()
