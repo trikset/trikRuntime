@@ -10,6 +10,35 @@ Rectangle {
     property var confirmWindow: _confirm
     // Shared state: accessible from both Connections blocks
     property var graphicsWidgetObject: null
+    property bool graphicsHidePending: false
+
+    function popGraphicsIfCurrent() {
+        if (graphicsWidgetObject !== null && graphicsWidgetObject === stack.currentItem) {
+            stack.pop();
+            graphicsWidgetObject = null;
+            graphicsHidePending = false;
+            if (stack.currentItem && stack.currentItem.idList) {
+                stack.currentItem.idList.focus = true;
+            }
+        }
+    }
+
+    function hidePendingGraphics() {
+        if (graphicsHidePending) {
+            popGraphicsIfCurrent();
+        }
+    }
+
+    Connections {
+        target: stack
+
+        function onCurrentItemChanged() {
+            // A pop can expose the graphics page while StackView is still changing its items.
+            if (_mainMenuView.graphicsHidePending && stack.currentItem === _mainMenuView.graphicsWidgetObject) {
+                Qt.callLater(_mainMenuView.hidePendingGraphics);
+            }
+        }
+    }
 
     Connections {
         target: RunningCode
@@ -19,13 +48,6 @@ Rectangle {
         // This is needed because scriptExecutionCompleted() emits hideRunningWidget
         // before calling brick.reset() (which triggers GraphicsWidget.hide), so
         // onHideRunningCodeComponent always fires while GraphicsWidget is still on top.
-        function _popGraphicsIfNeeded() {
-            if (_mainMenuView.graphicsWidgetObject !== null && _mainMenuView.graphicsWidgetObject === stack.currentItem) {
-                stack.pop();
-                _mainMenuView.graphicsWidgetObject = null;
-            }
-        }
-
         function onShowRunningCodeComponent(programName) {
             // If a RunningCodeComponent is already on the stack, replace it
             // instead of pushing a second one (happens when a new script starts
@@ -50,7 +72,7 @@ Rectangle {
             }
         }
         function onHideRunningCodeComponent() {
-            _popGraphicsIfNeeded();
+            _mainMenuView.popGraphicsIfCurrent();
             if (runningCodeObject !== null && runningCodeObject === stack.currentItem) {
                 stack.pop();
                 runningCodeObject = null;
@@ -60,7 +82,7 @@ Rectangle {
             }
         }
         function onHideScriptComponent() {
-            _popGraphicsIfNeeded();
+            _mainMenuView.popGraphicsIfCurrent();
             if (runningCodeObject !== null && runningCodeObject === stack.currentItem) {
                 stack.pop();
                 runningCodeObject = null;
@@ -94,6 +116,8 @@ Rectangle {
         target: GraphicsWidget
 
         function onShown() {
+            // A new show request supersedes a hide that has not been applied yet.
+            _mainMenuView.graphicsHidePending = false;
             if (_mainMenuView.graphicsWidgetObject !== null) {
                 return;
             }
@@ -105,14 +129,14 @@ Rectangle {
         }
 
         function onHidden() {
-            if (_mainMenuView.graphicsWidgetObject !== null && _mainMenuView.graphicsWidgetObject === stack.currentItem) {
-                stack.pop();
-                _mainMenuView.graphicsWidgetObject = null;
-                if (stack.currentItem && stack.currentItem.idList) {
-                    stack.currentItem.idList.focus = true;
-                }
+            if (_mainMenuView.graphicsWidgetObject === null) {
+                return;
+            }
+            if (_mainMenuView.graphicsWidgetObject === stack.currentItem) {
+                _mainMenuView.popGraphicsIfCurrent();
             } else {
-                _mainMenuView.graphicsWidgetObject = null;
+                // Keep the page reference until the item above it has been closed.
+                _mainMenuView.graphicsHidePending = true;
             }
         }
     }

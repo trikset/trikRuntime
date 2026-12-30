@@ -24,6 +24,8 @@ SUBDIRS = \
 	trikNetworkTests \
 	testUtils \
 
+qtHaveModule(qmltest): SUBDIRS += trikGuiTests
+
 linux {
 	SUBDIRS += trikWiFiTests
 	trikWiFiTests.depends = thirdparty testUtils
