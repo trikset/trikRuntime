@@ -13,8 +13,8 @@
  * limitations under the License. */
 
 #include "trikKernel/asyncProcessPool.h"
+#include "trikKernel/threadDispatch.h"
 
-#include <QtCore/QMetaObject>
 #include <QtCore/QThread>
 
 #include <QsLog.h>
@@ -62,43 +62,39 @@ QPointer<QProcess> AsyncProcessPool::start(const QStringList &args)
 
 void AsyncProcessPool::killAll()
 {
-	// Marshal to owner thread if called cross-thread.
-	if (QThread::currentThread() != thread()) {
-		QMetaObject::invokeMethod(this, "killAll", Qt::BlockingQueuedConnection);
-		return;
-	}
-
-	if (mProcesses.isEmpty()) {
-		return;
-	}
-
-	// Phase 1: terminate all
-	for (auto &&ptr : mProcesses) {
-		if (ptr) {
-			ptr->terminate();
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this]() {
+		if (mProcesses.isEmpty()) {
+			return;
 		}
-	}
 
-	// Phase 2: wait for polite shutdown
-	if (!waitForAll()) {
-		// Phase 3: kill remaining
+		// Phase 1: terminate all
 		for (auto &&ptr : mProcesses) {
-			if (ptr && ptr->state() == QProcess::Running) {
-				ptr->kill();
+			if (ptr) {
+				ptr->terminate();
 			}
 		}
-		// Phase 4: final wait
-		waitForAll();
-	}
 
-	// Report any processes that still didn't stop
-	for (auto &&ptr : mProcesses) {
-		if (ptr && ptr->state() != QProcess::NotRunning) {
-			QLOG_ERROR() << "Failed to stop async process:" << ptr->program() << ptr->arguments();
+		// Phase 2: wait for polite shutdown
+		if (!waitForAll()) {
+			// Phase 3: kill remaining
+			for (auto &&ptr : mProcesses) {
+				if (ptr && ptr->state() == QProcess::Running) {
+					ptr->kill();
+				}
+			}
+			// Phase 4: final wait
+			waitForAll();
 		}
-	}
 
-	mProcesses.clear();
+		// Report any processes that still didn't stop
+		for (auto &&ptr : mProcesses) {
+			if (ptr && ptr->state() != QProcess::NotRunning) {
+				QLOG_ERROR() << "Failed to stop async process:" << ptr->program() << ptr->arguments();
+			}
+		}
+
+		mProcesses.clear();
+	});
 }
 
 bool AsyncProcessPool::waitForAll(int timeoutMs)
