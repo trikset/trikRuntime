@@ -157,7 +157,13 @@ void Threading::waitForAll()
 void Threading::joinThread(const QString &threadId)
 {
 	QLOG_INFO() << "[ScriptRunner] Thread join:" << threadId;
+	QMutexLocker resetLocker(&mResetMutex);
+	if (mResetStarted) {
+		return;
+	}
 	QMutexLocker threadsMutexLocker(&mThreadsMutex);
+	// Register the waiter under mThreadsMutex before reset can wake it.
+	resetLocker.unlock();
 
 	if (mFinishedThreads.contains(threadId)) {
 		return;
@@ -168,8 +174,7 @@ void Threading::joinThread(const QString &threadId)
 			mJoinWaiters[threadId] = new QWaitCondition();
 		}
 		QWaitCondition *waiter = mJoinWaiters[threadId];
-		waiter->wait(&mThreadsMutex, 5000);
-		if (!mFinishedThreads.contains(threadId)) {
+		if (!waiter->wait(&mThreadsMutex, 5000) && !mFinishedThreads.contains(threadId)) {
 			QLOG_WARN() << "[ScriptRunner] joinThread timed out after 5s for thread" << threadId;
 		}
 		return;
@@ -252,6 +257,11 @@ void Threading::reset()
 		thread->abort();
 	}
 
+	// Reset cancels pending joins, including joins for threads that never started.
+	for (auto *waiter : mJoinWaiters) {
+		waiter->wakeAll();
+	}
+
 	mFinishedThreads.clear();
 	mThreadsMutex.unlock();
 	mScriptControl.reset();
@@ -290,6 +300,7 @@ void Threading::reset()
 	mJoinWaiters.clear();
 
 	QLOG_INFO() << "[ScriptRunner] Thread state: reset -> idle";
+	QMutexLocker resetLocker(&mResetMutex);
 	mResetStarted = false;
 }
 
