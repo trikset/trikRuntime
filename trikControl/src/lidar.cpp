@@ -15,6 +15,7 @@
 #include "lidar.h"
 
 #include <trikKernel/configurer.h>
+#include <trikKernel/threadDispatch.h>
 
 using namespace trikControl;
 
@@ -46,15 +47,13 @@ Lidar::Status Lidar::status() const
 QVector<int> Lidar::read() const
 {
 	QVector<int> result;
-	QMetaObject::invokeMethod(mLidarWorker, [this, &result]() { result = mLidarWorker->read(); },
-		Qt::BlockingQueuedConnection);
+	trikKernel::ensureOnThread(mLidarWorker, [this, &result]() { result = mLidarWorker->read(); });
 	return result;
 }
 
 QVector<int> Lidar::readRaw() const
 {
 	QVector<int> result;
-	QMetaObject::invokeMethod(mLidarWorker, [this, &result]() { result = mLidarWorker->readRaw(); },
-		Qt::BlockingQueuedConnection);
+	trikKernel::ensureOnThread(mLidarWorker, [this, &result]() { result = mLidarWorker->readRaw(); });
 	return result;
 }
