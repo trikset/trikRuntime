@@ -26,6 +26,7 @@
 #include <QTimer>
 #include <QOperatingSystemVersion>
 #include <QDateTime>
+#include <QSemaphore>
 
 using namespace tests;
 constexpr auto SCRIPT_EXECUTION_TIMEOUT = 10000;
@@ -538,6 +539,33 @@ TEST_F(TrikJsRunnerTest, threadResetDuringExecution)
 	}
 	auto err = run("1", "_.js");
 	ASSERT_EQ(err, EXIT_SCRIPT_SUCCESS);
+}
+
+TEST_F(TrikJsRunnerTest, abortWhileJoiningThreadThatNeverStarts)
+{
+	const auto enteringJoin = std::make_shared<QSemaphore>();
+	scriptRunner().registerUserFunction("joinMissingThread",
+		[enteringJoin](ScriptValue, const QVector<ScriptValue> &arguments) -> ScriptValue {
+			auto *threading = arguments.at(0).toQObject();
+			enteringJoin->release();
+			// Stay inside the native call so the queued JS abort cannot skip the join.
+			EXPECT_TRUE(QMetaObject::invokeMethod(threading, "joinThread", Qt::DirectConnection,
+				Q_ARG(QString, QStringLiteral("waiter"))));
+			return {};
+		});
+
+	QEventLoop stopped;
+	QObject::connect(&scriptRunner(), &trikScriptRunner::TrikScriptRunnerInterface::completed, &stopped,
+		[&stopped](const QString &error, int) {
+			EXPECT_TRUE(error.isEmpty()) << error.toStdString();
+			stopped.exit(error.isEmpty() ? EXIT_SCRIPT_SUCCESS : EXIT_SCRIPT_ERROR);
+		}, Qt::QueuedConnection);
+	scriptRunner().run("joinMissingThread(Threading);", "_.js");
+	ASSERT_TRUE(enteringJoin->tryAcquire(1, SCRIPT_EXECUTION_TIMEOUT));
+	scriptRunner().abort();
+	// The missing-thread join normally times out after five seconds.
+	QTimer::singleShot(3000, &stopped, [&stopped] { stopped.exit(EXIT_TIMEOUT); });
+	EXPECT_EQ(stopped.exec(), EXIT_SCRIPT_SUCCESS);
 }
 
 TEST_F(TrikJsRunnerTest, includeDuringEventDriven)
