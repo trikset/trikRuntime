@@ -27,6 +27,8 @@
 #include <QtCore/QThread>
 #include <QsLog.h>
 
+#include <trikKernel/threadDispatch.h>
+
 using namespace trikHal;
 
 VideoDeviceFileBase::VideoDeviceFileBase(const QString &devicePath, // NOLINT(modernize-pass-by-value)
@@ -279,9 +281,7 @@ void VideoDeviceFileBase::disableNotifier()
 	if (QThread::currentThread() == mNotifier->thread()) {
 		mNotifier->setEnabled(false);
 	} else {
-		const auto notifier = mNotifier.data();
-		QMetaObject::invokeMethod(notifier, [notifier]() { notifier->setEnabled(false); },
-			Qt::QueuedConnection);
+		trikKernel::ensureOnThread(mNotifier.data(), [this]() { mNotifier->setEnabled(false); });
 	}
 }
 
@@ -298,10 +298,10 @@ void VideoDeviceFileBase::teardownNotifier()
 		mNotifier->setEnabled(false);
 		mNotifier.reset();
 	} else {
-		QMetaObject::invokeMethod(mNotifier.data(), [this]() {
+		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(mNotifier.data(), [this]() {
 			mNotifier->setEnabled(false);
 			mNotifier.reset();
-		}, Qt::BlockingQueuedConnection);
+		});
 	}
 }
 
