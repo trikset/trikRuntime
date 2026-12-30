@@ -14,7 +14,7 @@
 
 #include "keys.h"
 
-#include <QtCore/QMetaObject>
+#include <trikKernel/threadDispatch.h>
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
 #	include <QtGui/QApplication>
@@ -67,18 +67,16 @@ Keys::Status Keys::status() const
 
 void Keys::reset()
 {
-	QMetaObject::invokeMethod(mKeysWorker.data(), [this]() { mKeysWorker->reset(); }, Qt::BlockingQueuedConnection);
+	trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(mKeysWorker.data(),
+		[this]() { mKeysWorker->reset(); });
 
 	mKeysPressed.clear();
 }
 
 bool Keys::wasPressed(int code)
 {
-	bool result = false;
-	QMetaObject::invokeMethod(mKeysWorker.data(),
-		[this, &result, code]() { result = mKeysWorker->wasPressed(code); }, Qt::BlockingQueuedConnection);
-
-	return result;
+	return trikKernel::ensureOnThread(mKeysWorker.data(),
+		[this, code]() -> bool { return mKeysWorker->wasPressed(code); });
 }
 
 bool Keys::isPressed(int code)
