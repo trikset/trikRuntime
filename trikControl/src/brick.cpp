@@ -212,7 +212,7 @@ QString Brick::configVersion() const
 
 void Brick::configure(const QString &portName, const QString &deviceName)
 {
-	ensureOnThread(this, [this, portName, deviceName]() {
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this, portName, deviceName]() {
 		// A translation (detached or not) streaming on @p port must be stopped
 		// before the port is reconfigured. Keep the camera acquired so the manager
 		// can just switch the DSP algorithm when the new sensor is initialized.
@@ -283,7 +283,7 @@ void Brick::reset()
 
 void Brick::startVideoTranslation(const QString &port, const QVariant &params) // NOLINT(google-default-arguments)
 {
-	ensureOnThread(this, [this, port, params]() {
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this, port, params]() {
 		QLOG_INFO() << "Brick::startVideoTranslation: port" << port;
 
 		const auto &paramsMap = params.toMap();
@@ -382,7 +382,7 @@ void Brick::startVideoTranslation(const QString &port, const QVariant &params) /
 
 void Brick::stopVideoTranslation(const QString &port)
 {
-	ensureOnThread(this, [this, port]() {
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this, port]() {
 		if (!port.startsWith(QStringLiteral("usb-camera")) && !port.startsWith(QStringLiteral("video"))) {
 			QLOG_ERROR() << "Brick::stopVideoTranslation: unsupported port" << port
 				     << "(supported ports: video* or usb-camera)";
@@ -478,7 +478,7 @@ void Brick::playSound(const QString &soundFileName)
 
 void Brick::playTone(int hzFreq, int msDuration)
 {
-	ensureOnThread(this, [this, hzFreq, msDuration]() {
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this, hzFreq, msDuration]() {
 		QLOG_INFO() << "Playing tone (" << hzFreq << "," << msDuration << ")";
 
 		if (hzFreq < 0 || msDuration < 0) {
@@ -500,7 +500,7 @@ void Brick::say(const QString &text)
 
 void Brick::stop()
 {
-	ensureOnThread(this, [this]() {
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this]() {
 		QLOG_INFO() << "Stopping brick";
 
 		mAsyncProcessPool.killAll();
@@ -831,7 +831,7 @@ EventDeviceInterface *Brick::eventDevice(const QString &deviceFile)
 
 void Brick::stopEventDevice(const QString &deviceFile)
 {
-	ensureOnThread(this, [this, deviceFile]() {
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this, deviceFile]() {
 		if (mEventDevices.contains(deviceFile)) {
 			mEventDevices[deviceFile]->deleteLater();
 			mEventDevices.remove(deviceFile);
