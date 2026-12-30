@@ -14,6 +14,8 @@
 
 #include "keys.h"
 
+#include <QtCore/QMetaObject>
+
 #if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
 #	include <QtGui/QApplication>
 #else
@@ -65,13 +67,18 @@ Keys::Status Keys::status() const
 
 void Keys::reset()
 {
-	mKeysWorker->reset();
+	QMetaObject::invokeMethod(mKeysWorker.data(), [this]() { mKeysWorker->reset(); }, Qt::BlockingQueuedConnection);
+
 	mKeysPressed.clear();
 }
 
 bool Keys::wasPressed(int code)
 {
-	return mKeysWorker->wasPressed(code);
+	bool result = false;
+	QMetaObject::invokeMethod(mKeysWorker.data(),
+		[this, &result, code]() { result = mKeysWorker->wasPressed(code); }, Qt::BlockingQueuedConnection);
+
+	return result;
 }
 
 bool Keys::isPressed(int code)
