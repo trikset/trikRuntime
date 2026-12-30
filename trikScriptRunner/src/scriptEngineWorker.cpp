@@ -33,6 +33,7 @@
 #include <QtCore/QThread>
 #include <trikKernel/fileUtils.h>
 #include <trikKernel/paths.h>
+#include <trikKernel/threadDispatch.h>
 #include "trikScriptRunnerInterface.h"
 #ifndef TRIK_NOQSCRIPT
 #	include "scriptable.h"
@@ -63,13 +64,8 @@ static QScriptValue include(QScriptContext *context, QScriptEngine *engine)
 	if (auto scriptWorkerValue = qobject_cast<ScriptEngineWorker *>(scriptValue.toQObject())) {
 		// If called from a ScriptThread, dispatch to the worker thread.
 		// evalInclude accesses worker state (mWorkingDirectory, emits signals).
-		if (QThread::currentThread() != scriptWorkerValue->thread()) {
-			QMetaObject::invokeMethod(scriptWorkerValue, [scriptWorkerValue, filename, engine]() {
-				scriptWorkerValue->evalInclude(filename, engine);
-			}, Qt::BlockingQueuedConnection);
-		} else {
-			scriptWorkerValue->evalInclude(filename, engine);
-		}
+		trikKernel::ensureOnThread(scriptWorkerValue,
+			[scriptWorkerValue, filename, engine]() { scriptWorkerValue->evalInclude(filename, engine); });
 	}
 
 	return {};
@@ -276,53 +272,47 @@ void ScriptEngineWorker::stopScript()
 
 void ScriptEngineWorker::resetBrick()
 {
-	// If called from wrong thread, dispatch to worker thread.
-	if (QThread::currentThread() != thread()) {
-		QLOG_INFO() << "[ScriptRunner] resetBrick dispatched from thread" << QThread::currentThread()
-			    << "to owner thread" << thread();
-		QMetaObject::invokeMethod(this, &ScriptEngineWorker::resetBrick, Qt::BlockingQueuedConnection);
-		return;
-	}
+	trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(this, [this]() {
+		QLOG_INFO() << "Stopping robot";
+		QElapsedTimer rbTimer;
+		rbTimer.start();
 
-	QLOG_INFO() << "Stopping robot";
-	QElapsedTimer rbTimer;
-	rbTimer.start();
-
-	if (mMailbox) {
-		QEventLoop w;
-		QTimer t;
-		t.setSingleShot(true);
-		t.setTimerType(Qt::TimerType::CoarseTimer);
-		t.setInterval(200);
-		connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
-		connect(mMailbox, &trikNetwork::MailboxInterface::resetCompleted, &w, &QEventLoop::quit,
-			Qt::QueuedConnection);
-		t.start();
-		QMetaObject::invokeMethod(mMailbox, &trikNetwork::MailboxInterface::reset);
-		auto rc = w.exec();
-		if (rc < 0) {
-			QLOG_ERROR() << "Mailbox shutdown timeout exceeded";
+		if (mMailbox) {
+			QEventLoop w;
+			QTimer t;
+			t.setSingleShot(true);
+			t.setTimerType(Qt::TimerType::CoarseTimer);
+			t.setInterval(200);
+			connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
+			connect(mMailbox, &trikNetwork::MailboxInterface::resetCompleted, &w, &QEventLoop::quit,
+				Qt::QueuedConnection);
+			t.start();
+			QMetaObject::invokeMethod(mMailbox, &trikNetwork::MailboxInterface::reset);
+			auto rc = w.exec();
+			if (rc < 0) {
+				QLOG_ERROR() << "Mailbox shutdown timeout exceeded";
+			}
 		}
-	}
 
-	if (mBrick) {
-		QEventLoop w;
-		QTimer t;
-		t.setSingleShot(true);
-		t.setTimerType(Qt::TimerType::CoarseTimer);
-		t.setInterval(200000);
-		connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
-		connect(mBrick, &trikControl::BrickInterface::resetCompleted, &w, &QEventLoop::quit,
-			Qt::QueuedConnection);
-		t.start();
-		QMetaObject::invokeMethod(mBrick, &trikControl::BrickInterface::reset);
-		auto rc = w.exec();
-		if (rc < 0) {
-			QLOG_ERROR() << "Brick shutdown timeout exceeded";
+		if (mBrick) {
+			QEventLoop w;
+			QTimer t;
+			t.setSingleShot(true);
+			t.setTimerType(Qt::TimerType::CoarseTimer);
+			t.setInterval(200000);
+			connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
+			connect(mBrick, &trikControl::BrickInterface::resetCompleted, &w, &QEventLoop::quit,
+				Qt::QueuedConnection);
+			t.start();
+			QMetaObject::invokeMethod(mBrick, &trikControl::BrickInterface::reset);
+			auto rc = w.exec();
+			if (rc < 0) {
+				QLOG_ERROR() << "Brick shutdown timeout exceeded";
+			}
 		}
-	}
-	QLOG_INFO() << "ScriptEngineWorker: resetBrick took" << rbTimer.elapsed() << "ms";
-	Q_EMIT resetCompleted();
+		QLOG_INFO() << "ScriptEngineWorker: resetBrick took" << rbTimer.elapsed() << "ms";
+		Q_EMIT resetCompleted();
+	});
 }
 
 void ScriptEngineWorker::run(const QString &script, int scriptId)
