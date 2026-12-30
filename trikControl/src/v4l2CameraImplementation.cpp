@@ -118,9 +118,11 @@ QVector<uint8_t> V4l2CameraImplementation::getPhoto()
 
 	QVector<uint8_t> rgb;
 	{
-		const Frame frame = mCameraManager->getFrame(mPort, 0, 5000);
+		const auto captureTimeoutMs = mPort.startsWith(QStringLiteral("usb-camera")) ? 2000 : 500;
+		const Frame frame = mCameraManager->getFrame(mPort, 0, captureTimeoutMs);
 		if (!frame.isValid() || !frame.data() || width <= 0 || height <= 0) {
-			QLOG_ERROR() << "V4l2CameraImplementation: no frame received within 5s on" << mPort;
+			QLOG_ERROR() << "V4l2CameraImplementation: no usable frame on" << mPort
+				     << "(capture timeout:" << captureTimeoutMs << "ms)";
 			mCameraManager->release(mPort);
 			return {};
 		}
