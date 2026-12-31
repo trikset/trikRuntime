@@ -275,15 +275,7 @@ void VideoDeviceFileBase::disableNotifier()
 	if (!mNotifier) {
 		return;
 	}
-	// QSocketNotifier is thread-affine: setEnabled() (and the destructor, which
-	// calls it when the notifier is enabled) from another thread only warns and
-	// does nothing. Run it on the notifier's own thread to be safe.
-	if (QThread::currentThread() == mNotifier->thread()) {
-		mNotifier->setEnabled(false);
-	} else {
-		auto *notifier = mNotifier.data();
-		trikKernel::ensureOnThread(notifier, [notifier]() { notifier->setEnabled(false); });
-	}
+	trikKernel::ensureOnThread(this, [this]() { mNotifier->setEnabled(false); });
 }
 
 void VideoDeviceFileBase::teardownNotifier()
@@ -291,21 +283,10 @@ void VideoDeviceFileBase::teardownNotifier()
 	if (!mNotifier) {
 		return;
 	}
-	// The notifier is created and owned on the manager thread (where
-	// startStreaming() runs). Disabling OR destroying it from a foreign thread
-	// makes QSocketNotifier warn and the disable become a no-op, so both steps
-	// must happen on the notifier's own thread.
-	if (QThread::currentThread() == mNotifier->thread()) {
+	trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(this, [this]() {
 		mNotifier->setEnabled(false);
 		mNotifier.reset();
-	} else {
-		auto *notifier = mNotifier.data();
-		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(notifier, [notifier]() {
-			notifier->setEnabled(false);
-			delete notifier;
-		});
-		mNotifier.take();
-	}
+	});
 }
 
 void VideoDeviceFileBase::setUserPtrBuffers(const QVector<void *> &buffers, size_t bufferSize)
