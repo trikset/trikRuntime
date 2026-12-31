@@ -15,6 +15,7 @@
 #include "soundSensor.h"
 
 #include <trikKernel/configurer.h>
+#include <trikKernel/threadDispatch.h>
 #include <QsLog.h>
 
 #include "soundSensorWorker.h"
@@ -87,8 +88,8 @@ void SoundSensor::volume(int volCoeff)
 QVector<int> SoundSensor::read()
 {
 	if (mState.isReady()) {
-		// Read is called synchronously and only takes prepared value from sensor.
-		return mSoundSensorWorker->read();
+		return trikKernel::ensureOnThread(mSoundSensorWorker.data(),
+			[this]() -> QVector<int> { return mSoundSensorWorker->read(); });
 	} else {
 		QLOG_ERROR() << "Trying to call 'read' when sensor is not ready, ignoring";
 		return {};

@@ -22,6 +22,7 @@
 #include "trikControl/utilities.h"
 
 #include "trikKernel/paths.h"
+#include "trikKernel/threadDispatch.h"
 #include "QsLog.h"
 
 using namespace trikGui;
@@ -64,13 +65,12 @@ void Camera::doPhoto(const QString &port)
 		// imageFromBytes allocates memory and deletes it when it is necessary
 		const auto &image = trikControl::Utilities::imageFromBytes(photo, 160, 120, "rgb32");
 
-		// Deliver back to the GUI thread. The QPointer is used as the receiver
-		// context, so the call is dropped if the Camera was destroyed meanwhile.
-		QMetaObject::invokeMethod(self, [self, image]() {
+		// Deliver back to the GUI thread.
+		trikKernel::ensureOnThread(self, [self, image]() {
 			if (self) {
 				self->onPhotoReady(image);
 			}
-		}, Qt::QueuedConnection);
+		});
 	});
 }
 

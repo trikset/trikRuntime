@@ -31,6 +31,7 @@
 #include <trikHal/hardwareAbstractionFactory.h>
 #include <trikKernel/exceptions/malformedConfigException.h>
 #include <trikKernel/timeVal.h>
+#include <trikKernel/threadDispatch.h>
 
 #include "analogSensor.h"
 #include "battery.h"
@@ -252,6 +253,10 @@ void Brick::configure(const QString &portName, const QString &deviceName)
 
 void Brick::reset()
 {
+	if (QThread::currentThread() != thread()) {
+		QLOG_ERROR() << "Brick::reset called from wrong thread";
+	}
+
 	mAsyncProcessPool.killAll();
 
 	stop();
@@ -274,107 +279,114 @@ void Brick::reset()
 
 void Brick::startVideoTranslation(const QString &port, const QVariant &params) // NOLINT(google-default-arguments)
 {
-	QLOG_INFO() << "Brick::startVideoTranslation: port" << port;
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this, port, params]() {
+		QLOG_INFO() << "Brick::startVideoTranslation: port" << port;
 
-	const auto &paramsMap = params.toMap();
-	const auto isUsb = port.startsWith(QStringLiteral("usb-camera"));
+		const auto &paramsMap = params.toMap();
+		const auto isUsb = port.startsWith(QStringLiteral("usb-camera"));
 
-	if (!isUsb && !port.startsWith(QStringLiteral("video"))) {
-		QLOG_ERROR() << "Brick::startVideoTranslation: unsupported port" << port
-			     << "(supported ports: video* or usb-camera)";
-		return;
-	}
+		if (!isUsb && !port.startsWith(QStringLiteral("video"))) {
+			QLOG_ERROR() << "Brick::startVideoTranslation: unsupported port" << port
+				     << "(supported ports: video* or usb-camera)";
+			return;
+		}
 
-	// The DSP is single-channel: only one ov7670 translation can run at a time.
-	// A new video translation supersedes any other active video translation
-	// (even a detached one) - otherwise the old encoder would be silently
-	// evicted from the DSP while its streamer keeps serving a stale FIFO.
-	if (!isUsb) {
-		QStringList superseded;
-		for (auto it = mTranslations.constBegin(); it != mTranslations.constEnd(); ++it) {
-			if (!it.value().isUsb && it.key() != port) {
-				superseded << it.key();
+		// The DSP is single-channel: only one ov7670 translation can run at a time.
+		// A new video translation supersedes any other active video translation
+		// (even a detached one) - otherwise the old encoder would be silently
+		// evicted from the DSP while its streamer keeps serving a stale FIFO.
+		if (!isUsb) {
+			QStringList superseded;
+			for (auto it = mTranslations.constBegin(); it != mTranslations.constEnd(); ++it) {
+				if (!it.value().isUsb && it.key() != port) {
+					superseded << it.key();
+				}
+			}
+			for (auto &&other : superseded) {
+				stopVideoTranslationInternal(other, /*keepCamera=*/false);
 			}
 		}
-		for (auto &&other : superseded) {
-			stopVideoTranslationInternal(other, /*keepCamera=*/false);
+
+		// A re-start on an already translated port replaces the old translation.
+		if (mTranslations.contains(port)) {
+			stopVideoTranslationInternal(port, false);
 		}
-	}
 
-	// A re-start on an already translated port replaces the old translation.
-	if (mTranslations.contains(port)) {
-		stopVideoTranslationInternal(port, false);
-	}
-
-	// Kick any other client off @p port first: stop the video sensor (if any)
-	// so the translation can take exclusive ownership of the camera.
-	if (mVideoSensorManager) {
-		mVideoSensorManager->releasePort(port);
-	}
-
-	const auto detached = paramsMap.value(QStringLiteral("detached"), false).toBool();
-
-	if (isUsb) {
-		// USB webcam: mjpg-streamer opens the device directly over UVC, so the
-		// device must be released (no DSP encoder involved).
-		if (mCameraManager) {
-			mCameraManager->close(port);
-		}
-	} else {
-		// ov7670 camera port: schedule the DSP JPEG encoder. Its result is
-		// streamed into the FIFO that mjpg-streamer's input_fifo.so reads.
+		// Kick any other client off @p port first: stop the video sensor (if any)
+		// so the translation can take exclusive ownership of the camera.
 		if (mVideoSensorManager) {
-			if (auto &&encoder = mVideoSensorManager->jpegEncoderSensor(port)) {
-				const auto jpegQuality = paramsMap.value(QStringLiteral("jpeg-qual"), 30).toInt();
-				const auto whiteBlack = paramsMap.value(QStringLiteral("white-black"), false).toBool();
-				encoder->init(static_cast<uint8_t>(jpegQuality), whiteBlack, false);
+			mVideoSensorManager->releasePort(port);
+		}
+
+		const auto detached = paramsMap.value(QStringLiteral("detached"), false).toBool();
+
+		if (isUsb) {
+			// USB webcam: mjpg-streamer opens the device directly over UVC, so the
+			// device must be released (no DSP encoder involved).
+			if (mCameraManager) {
+				mCameraManager->close(port);
+			}
+		} else {
+			// ov7670 camera port: schedule the DSP JPEG encoder. Its result is
+			// streamed into the FIFO that mjpg-streamer's input_fifo.so reads.
+			if (mVideoSensorManager) {
+				if (auto &&encoder = mVideoSensorManager->jpegEncoderSensor(port)) {
+					const auto jpegQuality =
+						paramsMap.value(QStringLiteral("jpeg-qual"), 30).toInt();
+					const auto whiteBlack =
+						paramsMap.value(QStringLiteral("white-black"), false).toBool();
+					encoder->init(static_cast<uint8_t>(jpegQuality), whiteBlack, false);
+				}
 			}
 		}
-	}
 
-	// A detached translation must survive stop()/configure() rescheduling.
-	if (mVideoSensorManager) {
-		mVideoSensorManager->setPortDetached(port, detached);
-	}
+		// A detached translation must survive stop()/configure() rescheduling.
+		if (mVideoSensorManager) {
+			mVideoSensorManager->setPortDetached(port, detached);
+		}
 
-	// Run the mjpg-streamer launcher script ("start <port> [device]"). Its path
-	// is recorded in the system config per videoDevice port (see CameraManager).
-	const auto &script = mCameraManager ? mCameraManager->streamerScript(port) : QString();
+		// Run the mjpg-streamer launcher script ("start <port> [device]"). Its path
+		// is recorded in the system config per videoDevice port (see CameraManager).
+		const auto &script = mCameraManager ? mCameraManager->streamerScript(port) : QString();
 
-	if (script.isEmpty()) {
-		QLOG_ERROR() << "Brick::startVideoTranslation: no mjpg-streamer script configured for port" << port;
-		return;
-	}
+		if (script.isEmpty()) {
+			QLOG_ERROR() << "Brick::startVideoTranslation: no mjpg-streamer script configured for port"
+				     << port;
+			return;
+		}
 
-	const QString device = mCameraManager ? mCameraManager->deviceFile(port) : QString();
+		const QString device = mCameraManager ? mCameraManager->deviceFile(port) : QString();
 
-	// The streamer is launched as a QProcess owned by a StreamerProcess RAII
-	// wrapper (not via system() + the script's own "&" backgrounding), so Brick
-	// can wait for it to actually terminate - and thus release the camera - on
-	// stop. No QObject parent: start/stop may run on the script thread while
-	// Brick lives on the GUI thread.
-	auto streamer = QSharedPointer<Translation::StreamerProcess>::create();
+		// The streamer is launched as a QProcess owned by a StreamerProcess RAII
+		// wrapper (not via system() + the script's own "&" backgrounding), so Brick
+		// can wait for it to actually terminate - and thus release the camera - on
+		// stop. No QObject parent: start/stop may run on the script thread while
+		// Brick lives on the GUI thread.
+		auto streamer = QSharedPointer<Translation::StreamerProcess>::create();
 
-	QLOG_INFO() << "Brick::startVideoTranslation: launching mjpg-streamer port=" << port << "isUsb=" << isUsb
-		    << "detached=" << detached << "script=" << script;
+		QLOG_INFO() << "Brick::startVideoTranslation: launching mjpg-streamer port=" << port
+			    << "isUsb=" << isUsb << "detached=" << detached << "script=" << script;
 
-	if (!streamer->start(script, port, device)) {
-		QLOG_ERROR() << "Failed to start mjpg-streamer for port" << port;
-		return;
-	}
+		if (!streamer->start(script, port, device)) {
+			QLOG_ERROR() << "Failed to start mjpg-streamer for port" << port;
+			return;
+		}
 
-	mTranslations.insert(port, {script, detached, isUsb, streamer});
+		mTranslations.insert(port, {script, detached, isUsb, streamer});
+	});
 }
 
 void Brick::stopVideoTranslation(const QString &port)
 {
-	if (!port.startsWith(QStringLiteral("usb-camera")) && !port.startsWith(QStringLiteral("video"))) {
-		QLOG_ERROR() << "Brick::stopVideoTranslation: unsupported port" << port
-			     << "(supported ports: video* or usb-camera)";
-		return;
-	}
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this, port]() {
+		if (!port.startsWith(QStringLiteral("usb-camera")) && !port.startsWith(QStringLiteral("video"))) {
+			QLOG_ERROR() << "Brick::stopVideoTranslation: unsupported port" << port
+				     << "(supported ports: video* or usb-camera)";
+			return;
+		}
 
-	stopVideoTranslationInternal(port, false);
+		stopVideoTranslationInternal(port, false);
+	});
 }
 
 void Brick::stopVideoTranslationInternal(const QString &port, bool keepCamera)
@@ -452,24 +464,28 @@ void Brick::playSound(const QString &soundFileName)
 		return;
 	}
 
-	auto weakProc = mAsyncProcessPool.start({"sh", "-c", command});
-	if (weakProc.isNull()) {
-		QLOG_ERROR() << "Play sound failed to start async process for" << soundFileName;
-	}
+	ensureOnThread(this, [this, command]() {
+		auto weakProc = mAsyncProcessPool.start({"sh", "-c", command});
+		if (weakProc.isNull()) {
+			QLOG_ERROR() << "Play sound failed to start async process for" << command;
+		}
+	});
 }
 
 void Brick::playTone(int hzFreq, int msDuration)
 {
-	QLOG_INFO() << "Playing tone (" << hzFreq << "," << msDuration << ")";
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this, hzFreq, msDuration]() {
+		QLOG_INFO() << "Playing tone (" << hzFreq << "," << msDuration << ")";
 
-	if (hzFreq < 0 || msDuration < 0) {
-		return;
-	}
+		if (hzFreq < 0 || msDuration < 0) {
+			return;
+		}
 
-	// mHardwareAbstraction->systemSound()->playTone(hzFreq, msDuration);
-	// mTonePlayer->play(hzFreq, msDuration);
-	QMetaObject::invokeMethod(mTonePlayer.data(),
-		[this, hzFreq, msDuration]() { mTonePlayer->play(hzFreq, msDuration); });
+		// mHardwareAbstraction->systemSound()->playTone(hzFreq, msDuration);
+		// mTonePlayer->play(hzFreq, msDuration);
+		QMetaObject::invokeMethod(mTonePlayer.data(),
+			[this, hzFreq, msDuration]() { mTonePlayer->play(hzFreq, msDuration); });
+	});
 }
 
 void Brick::say(const QString &text)
@@ -480,90 +496,92 @@ void Brick::say(const QString &text)
 
 void Brick::stop()
 {
-	QLOG_INFO() << "Stopping brick";
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this]() {
+		QLOG_INFO() << "Stopping brick";
 
-	mAsyncProcessPool.killAll();
+		mAsyncProcessPool.killAll();
 
-	mTonePlayer->stop();
+		mTonePlayer->stop();
 
-	for (auto &&servoMotor : mServoMotors) {
-		servoMotor->powerOff();
-	}
+		for (auto &&servoMotor : mServoMotors) {
+			servoMotor->powerOff();
+		}
 
-	for (auto &&powerMotor : mPowerMotors) {
-		powerMotor->powerOff();
-	}
+		for (auto &&powerMotor : mPowerMotors) {
+			powerMotor->powerOff();
+		}
 
-	if (mDisplay) {
-		mDisplay->hide();
-	}
+		if (mDisplay) {
+			mDisplay->hide();
+		}
 
-	// Stop non-detached translations. Detached ones keep their DSP encoder,
-	// camera and streamer alive until stopVideoTranslation() or the destructor.
-	QStringList detachedPorts;
-	{
-		QStringList toStop;
-		for (auto it = mTranslations.constBegin(); it != mTranslations.constEnd(); ++it) {
-			if (it.value().detached) {
-				detachedPorts << it.key();
-			} else {
-				toStop << it.key();
+		// Stop non-detached translations. Detached ones keep their DSP encoder,
+		// camera and streamer alive until stopVideoTranslation() or the destructor.
+		QStringList detachedPorts;
+		{
+			QStringList toStop;
+			for (auto it = mTranslations.constBegin(); it != mTranslations.constEnd(); ++it) {
+				if (it.value().detached) {
+					detachedPorts << it.key();
+				} else {
+					toStop << it.key();
+				}
+			}
+			// Only the streamer process is stopped here; the DSP encoders and the
+			// cameras are torn down by VideoSensorManager::stop()/clear() below.
+			for (auto &&port : toStop) {
+				auto &translation = mTranslations[port];
+				if (translation.streamerProcess) {
+					translation.streamerProcess->stop();
+				}
+				mTranslations.remove(port);
 			}
 		}
-		// Only the streamer process is stopped here; the DSP encoders and the
-		// cameras are torn down by VideoSensorManager::stop()/clear() below.
-		for (auto &&port : toStop) {
-			auto &translation = mTranslations[port];
-			if (translation.streamerProcess) {
-				translation.streamerProcess->stop();
+
+		if (mVideoSensorManager) {
+			QLOG_INFO() << "Brick::stop: stopping video sensor manager";
+			mVideoSensorManager->stop(); // skips detached ports
+			mVideoSensorManager->clear(); // skips detached sensors
+		}
+
+		// Force-release any leaked camera, unless a detached translation must keep
+		// its device open.
+		if (mCameraManager && detachedPorts.isEmpty()) {
+			QLOG_INFO() << "Brick::stop: closing camera manager";
+			mCameraManager->close();
+		}
+
+		// All video sensors (and the cameras backing them) are now stopped and the
+		// framebuffer is closed. Notify the GUI so it can repaint the screen and
+		// clear any leftover video frames.
+		Q_EMIT stopped();
+		QLOG_INFO() << "Brick::stop: emitted stopped()";
+
+		for (auto &&soundSensor : mSoundSensors) {
+			if (soundSensor->status() == DeviceInterface::Status::ready) {
+				soundSensor->stop();
 			}
-			mTranslations.remove(port);
 		}
-	}
 
-	if (mVideoSensorManager) {
-		QLOG_INFO() << "Brick::stop: stopping video sensor manager";
-		mVideoSensorManager->stop(); // skips detached ports
-		mVideoSensorManager->clear(); // skips detached sensors
-	}
-
-	// Force-release any leaked camera, unless a detached translation must keep
-	// its device open.
-	if (mCameraManager && detachedPorts.isEmpty()) {
-		QLOG_INFO() << "Brick::stop: closing camera manager";
-		mCameraManager->close();
-	}
-
-	// All video sensors (and the cameras backing them) are now stopped and the
-	// framebuffer is closed. Notify the GUI so it can repaint the screen and
-	// clear any leftover video frames.
-	Q_EMIT stopped();
-	QLOG_INFO() << "Brick::stop: emitted stopped()";
-
-	for (auto &&soundSensor : mSoundSensors) {
-		if (soundSensor->status() == DeviceInterface::Status::ready) {
-			soundSensor->stop();
+		for (auto &&rangeSensor : mRangeSensors) {
+			rangeSensor->stop();
 		}
-	}
 
-	for (auto &&rangeSensor : mRangeSensors) {
-		rangeSensor->stop();
-	}
+		if (mIrCamera) {
+			mIrCamera->stop();
+		}
 
-	if (mIrCamera) {
-		mIrCamera->stop();
-	}
-
-	qDeleteAll(mEventDevices);
-	mEventDevices.clear();
+		qDeleteAll(mEventDevices);
+		mEventDevices.clear();
+	});
 }
 
 MotorInterface *Brick::motor(const QString &port)
 {
 	if (mPowerMotors.contains(port)) {
-		return mPowerMotors[port];
+		return mPowerMotors[port]; // safe cross-thread getter
 	} else if (mServoMotors.contains(port)) {
-		return mServoMotors[port];
+		return mServoMotors[port]; // safe cross-thread getter
 	} else {
 		return nullptr;
 	}
@@ -571,17 +589,17 @@ MotorInterface *Brick::motor(const QString &port)
 
 PwmCaptureInterface *Brick::pwmCapture(const QString &port)
 {
-	return mPwmCaptures.value(port, nullptr);
+	return mPwmCaptures.value(port, nullptr); // safe cross-thread getter
 }
 
 SensorInterface *Brick::sensor(const QString &port)
 {
 	if (mAnalogSensors.contains(port)) {
-		return mAnalogSensors[port];
+		return mAnalogSensors[port]; // safe cross-thread getter
 	} else if (mDigitalSensors.contains(port)) {
-		return mDigitalSensors[port];
+		return mDigitalSensors[port]; // safe cross-thread getter
 	} else if (mRangeSensors.contains(port)) {
-		return mRangeSensors[port];
+		return mRangeSensors[port]; // safe cross-thread getter
 	} else {
 		return nullptr;
 	}
@@ -591,7 +609,7 @@ LidarInterface *Brick::lidar()
 {
 	auto port = "lidarPort";
 	if (mLidars.contains(port)) {
-		return mLidars[port];
+		return mLidars[port]; // safe cross-thread getter
 	} else {
 		return nullptr;
 	}
@@ -601,10 +619,10 @@ QStringList Brick::motorPorts(MotorInterface::Type type) const
 {
 	switch (type) {
 	case MotorInterface::Type::powerMotor: {
-		return mPowerMotors.keys();
+		return mPowerMotors.keys(); // safe cross-thread getter
 	}
 	case MotorInterface::Type::servoMotor: {
-		return mServoMotors.keys();
+		return mServoMotors.keys(); // safe cross-thread getter
 	}
 	}
 
@@ -613,17 +631,17 @@ QStringList Brick::motorPorts(MotorInterface::Type type) const
 
 QStringList Brick::pwmCapturePorts() const
 {
-	return mPwmCaptures.keys();
+	return mPwmCaptures.keys(); // safe cross-thread getter
 }
 
 QStringList Brick::sensorPorts(SensorInterface::Type type) const
 {
 	switch (type) {
 	case SensorInterface::Type::analogSensor: {
-		return mAnalogSensors.keys();
+		return mAnalogSensors.keys(); // safe cross-thread getter
 	}
 	case SensorInterface::Type::digitalSensor: {
-		return mDigitalSensors.keys() + mRangeSensors.keys();
+		return mDigitalSensors.keys() + mRangeSensors.keys(); // safe cross-thread getter
 	}
 	case SensorInterface::Type::specialSensor: {
 		// Special sensors can not be connected to standard ports, they have their own methods to access them.
@@ -636,37 +654,37 @@ QStringList Brick::sensorPorts(SensorInterface::Type type) const
 
 EncoderInterface *Brick::encoder(const QString &port)
 {
-	return mEncoders.value(port, nullptr);
+	return mEncoders.value(port, nullptr); // safe cross-thread getter
 }
 
 BatteryInterface *Brick::battery()
 {
-	return mBattery.data();
+	return mBattery.data(); // safe cross-thread getter
 }
 
 VectorSensorInterface *Brick::accelerometer()
 {
-	return mAccelerometer.data();
+	return mAccelerometer.data(); // safe cross-thread getter
 }
 
 GyroSensorInterface *Brick::gyroscope()
 {
-	return mGyroscope.data();
+	return mGyroscope.data(); // safe cross-thread getter
 }
 
 LineSensorInterface *Brick::lineSensor(const QString &port)
 {
-	return mVideoSensorManager ? mVideoSensorManager->lineSensor(port) : nullptr;
+	return mVideoSensorManager ? mVideoSensorManager->lineSensor(port) : nullptr; // safe cross-thread getter
 }
 
 ColorSensorInterface *Brick::colorSensor(const QString &port)
 {
-	return mVideoSensorManager ? mVideoSensorManager->colorSensor(port) : nullptr;
+	return mVideoSensorManager ? mVideoSensorManager->colorSensor(port) : nullptr; // safe cross-thread getter
 }
 
 ObjectSensorInterface *Brick::objectSensor(const QString &port)
 {
-	return mVideoSensorManager ? mVideoSensorManager->objectSensor(port) : nullptr;
+	return mVideoSensorManager ? mVideoSensorManager->objectSensor(port) : nullptr; // safe cross-thread getter
 }
 
 I2cDeviceInterface *Brick::createI2cDevice(int bus, int address,
@@ -693,69 +711,75 @@ I2cDeviceInterface *Brick::createI2cDevice(int bus, int address,
 
 I2cDeviceInterface *Brick::i2c(int bus, int address, int regSize)
 {
-	if (regSize != 1 && regSize != 2) {
-		return nullptr;
-	}
+	return ensureOnThread(this, [this, bus, address, regSize]() -> I2cDeviceInterface * {
+		if (regSize != 1 && regSize != 2) {
+			return nullptr;
+		}
 
-	return createI2cDevice(bus, address,
-		[this, regSize]() { return mHardwareAbstraction->createCommonI2c(regSize); });
+		return createI2cDevice(bus, address,
+			[this, regSize]() { return mHardwareAbstraction->createCommonI2c(regSize); });
+	});
 }
 
 I2cDeviceInterface *Brick::smBusI2c(int bus, int address)
 {
-	return createI2cDevice(bus, address, [this]() { return mHardwareAbstraction->createMspI2c(); });
+	return ensureOnThread(this, [this, bus, address]() -> I2cDeviceInterface * {
+		return createI2cDevice(bus, address, [this]() { return mHardwareAbstraction->createMspI2c(); });
+	});
 }
 
 QVector<uint8_t> Brick::getStillImage(const QString &port)
 {
-	if (!mCameraManager) {
-		mCameraManager.reset(new CameraManager(mConfigurer, *mHardwareAbstraction));
-	}
+	return ensureOnThread(this, [this, port]() -> QVector<uint8_t> {
+		if (!mCameraManager) {
+			mCameraManager.reset(new CameraManager(mConfigurer, *mHardwareAbstraction));
+		}
 
-	// Create the CameraDevice for @p port lazily and cache it. Its state is
-	// self-contained, so the device can be reused for subsequent photos.
-	auto *camera = mCameras.value(port, nullptr);
-	if (!camera) {
-		camera = new CameraDevice(port, mMediaPath, mConfigurer, mCameraManager);
-		mCameras.insert(port, camera);
-	}
+		// Create the CameraDevice for @p port lazily and cache it. Its state is
+		// self-contained, so the device can be reused for subsequent photos.
+		auto *camera = mCameras.value(port, nullptr);
+		if (!camera) {
+			camera = new CameraDevice(port, mMediaPath, mConfigurer, mCameraManager);
+			mCameras.insert(port, camera);
+		}
 
-	return camera->getPhoto();
+		return camera->getPhoto();
+	});
 }
 
 SoundSensorInterface *Brick::soundSensor(const QString &port)
 {
-	return mSoundSensors.contains(port) ? mSoundSensors[port] : nullptr;
+	return mSoundSensors.contains(port) ? mSoundSensors[port] : nullptr; // safe cross-thread getter
 }
 
 KeysInterface *Brick::keys()
 {
-	return mKeys.data();
+	return mKeys.data(); // safe cross-thread getter
 }
 
 QStringList Brick::encoderPorts() const
 {
-	return mEncoders.keys();
+	return mEncoders.keys(); // safe cross-thread getter
 }
 
 DisplayInterface *Brick::display()
 {
-	return mDisplay.data();
+	return mDisplay.data(); // safe cross-thread getter
 }
 
 LedInterface *Brick::led()
 {
-	return mLed.data();
+	return mLed.data(); // safe cross-thread getter
 }
 
 GamepadInterface *Brick::gamepad()
 {
-	return mGamepad.data();
+	return mGamepad.data(); // safe cross-thread getter
 }
 
 trikControl::FifoInterface *Brick::fifo(const QString &port)
 {
-	return mFifos[port];
+	return mFifos[port]; // safe cross-thread getter
 }
 
 MarkerInterface *Brick::marker()
@@ -765,27 +789,31 @@ MarkerInterface *Brick::marker()
 
 IrCameraInterface *Brick::irCamera()
 {
-	return mIrCamera.data();
+	return mIrCamera.data(); // safe cross-thread getter
 }
 
 EventDeviceInterface *Brick::eventDevice(const QString &deviceFile)
 {
-	if (!mEventDevices.contains(deviceFile)) {
-		EventDeviceInterface *const eventDevice = new EventDevice(deviceFile, *mHardwareAbstraction);
-		if (eventDevice->status() != EventDeviceInterface::Status::permanentFailure) {
-			mEventDevices.insert(deviceFile, eventDevice);
+	return ensureOnThread(this, [this, deviceFile]() -> EventDeviceInterface * {
+		if (!mEventDevices.contains(deviceFile)) {
+			EventDeviceInterface *const eventDevice = new EventDevice(deviceFile, *mHardwareAbstraction);
+			if (eventDevice->status() != EventDeviceInterface::Status::permanentFailure) {
+				mEventDevices.insert(deviceFile, eventDevice);
+			}
 		}
-	}
 
-	return mEventDevices[deviceFile];
+		return mEventDevices[deviceFile];
+	});
 }
 
 void Brick::stopEventDevice(const QString &deviceFile)
 {
-	if (mEventDevices.contains(deviceFile)) {
-		mEventDevices[deviceFile]->deleteLater();
-		mEventDevices.remove(deviceFile);
-	}
+	ensureOnThread<Qt::BlockingQueuedConnection>(this, [this, deviceFile]() {
+		if (mEventDevices.contains(deviceFile)) {
+			mEventDevices[deviceFile]->deleteLater();
+			mEventDevices.remove(deviceFile);
+		}
+	});
 }
 
 void Brick::shutdownDevice(const QString &port)

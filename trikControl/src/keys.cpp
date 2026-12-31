@@ -14,6 +14,8 @@
 
 #include "keys.h"
 
+#include <trikKernel/threadDispatch.h>
+
 #if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
 #	include <QtGui/QApplication>
 #else
@@ -65,13 +67,16 @@ Keys::Status Keys::status() const
 
 void Keys::reset()
 {
-	mKeysWorker->reset();
+	trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(mKeysWorker.data(),
+		[this]() { mKeysWorker->reset(); });
+
 	mKeysPressed.clear();
 }
 
 bool Keys::wasPressed(int code)
 {
-	return mKeysWorker->wasPressed(code);
+	return trikKernel::ensureOnThread(mKeysWorker.data(),
+		[this, code]() -> bool { return mKeysWorker->wasPressed(code); });
 }
 
 bool Keys::isPressed(int code)

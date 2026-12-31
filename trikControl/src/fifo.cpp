@@ -14,6 +14,7 @@
 
 #include "src/fifo.h"
 
+#include <trikKernel/threadDispatch.h>
 #include <trikKernel/configurer.h>
 #include <trikHal/hardwareAbstractionInterface.h>
 #include <QEventLoop>
@@ -58,8 +59,8 @@ QString Fifo::read()
 {
 	QString result;
 	if (hasLine()) {
-		QMetaObject::invokeMethod(mFifoWorker, [this, &result]() { result = mFifoWorker->read(); },
-			Qt::BlockingQueuedConnection);
+		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(mFifoWorker,
+			[this, &result]() { result = mFifoWorker->read(); });
 	}
 	return result;
 }
@@ -68,8 +69,8 @@ QVector<uint8_t> Fifo::readRaw()
 {
 	QVector<uint8_t> result;
 	if (hasData()) {
-		QMetaObject::invokeMethod(mFifoWorker, [this, &result]() { result = mFifoWorker->readRaw(); },
-			Qt::BlockingQueuedConnection);
+		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(mFifoWorker,
+			[this, &result]() { result = mFifoWorker->readRaw(); });
 	}
 	return result;
 }
@@ -77,15 +78,15 @@ QVector<uint8_t> Fifo::readRaw()
 bool Fifo::hasLine() const
 {
 	bool result;
-	QMetaObject::invokeMethod(mFifoWorker, [this, &result]() { result = mFifoWorker->hasLine(); },
-		Qt::BlockingQueuedConnection);
+	trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(mFifoWorker,
+		[this, &result]() { result = mFifoWorker->hasLine(); });
 	return result;
 }
 
 bool Fifo::hasData() const
 {
 	bool result;
-	QMetaObject::invokeMethod(mFifoWorker, [this, &result]() { result = mFifoWorker->hasData(); },
-		Qt::BlockingQueuedConnection);
+	trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(mFifoWorker,
+		[this, &result]() { result = mFifoWorker->hasData(); });
 	return result;
 }
