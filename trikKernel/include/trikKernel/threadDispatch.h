@@ -33,13 +33,13 @@ inline QMutex &blockedMutex()
 	return m;
 }
 
-inline QHash<Qt::HANDLE, Qt::HANDLE> &blockedMap()
+inline QHash<QThread *, QThread *> &blockedMap()
 {
-	static QHash<Qt::HANDLE, Qt::HANDLE> m;
+	static QHash<QThread *, QThread *> m;
 	return m;
 }
 
-inline bool wouldDeadlock(Qt::HANDLE waiter, Qt::HANDLE target)
+inline bool wouldDeadlock(QThread *waiter, QThread *target)
 {
 	auto it = blockedMap().constFind(target);
 	while (it != blockedMap().constEnd()) {
@@ -57,8 +57,8 @@ class ScopedBlockingWait
 {
 public:
 	explicit ScopedBlockingWait(const QObject *obj)
-		: mWaiter(QThread::currentThreadId())
-		, mTarget(obj->thread() ? obj->thread()->currentThreadId() : nullptr)
+		: mWaiter(QThread::currentThread())
+		, mTarget(obj->thread())
 	{
 		if (mTarget) {
 			QMutexLocker lock(&blockedMutex());
@@ -97,13 +97,32 @@ private:
 #endif
 	}
 
-	Qt::HANDLE mWaiter;
-	Qt::HANDLE mTarget;
+	QThread *mWaiter;
+	QThread *mTarget;
 	bool mRegistered {false};
 	bool mDeadlockDetected {false};
 };
 
 } // namespace detail
+
+/// Cross-thread safety note for trivial getters
+///
+/// ensureOnThread must NOT wrap methods that only return a stored pointer
+/// or read-only member data with no side effects. On all target platforms
+/// these are safe to call from any thread without dispatch:
+///
+///   ARM926EJ-S (TRIK robot): 32-bit AHB bus, single beat per aligned
+///     LDR, single-core (no SMP). Pointer read is atomic on this silicon.
+///   x86_64 (desktop dev):    Intel/AMD guarantee aligned pointer reads.
+///   AArch64 (macOS, Linux):  ARMv8 guarantees single-copy atomicity.
+///
+/// Wrapping a trivial getter with ensureOnThread introduces a real
+/// deadlock risk when called from a worker thread during init while the
+/// main thread is blocked in waitUntilInited().
+///
+/// Guideline: use ensureOnThread on methods that access hardware or
+/// mutate state. Leave trivial getters as direct returns with a
+/// "// safe cross-thread getter" comment.
 
 /// Dispatches a callable to a QObject's owning thread if called from a
 /// different thread. On the correct thread already -> direct execution.

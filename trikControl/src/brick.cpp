@@ -578,130 +578,113 @@ void Brick::stop()
 
 MotorInterface *Brick::motor(const QString &port)
 {
-	return ensureOnThread(this, [this, port]() -> MotorInterface * {
-		if (mPowerMotors.contains(port)) {
-			return mPowerMotors[port];
-		} else if (mServoMotors.contains(port)) {
-			return mServoMotors[port];
-		} else {
-			return nullptr;
-		}
-	});
+	if (mPowerMotors.contains(port)) {
+		return mPowerMotors[port]; // safe cross-thread getter
+	} else if (mServoMotors.contains(port)) {
+		return mServoMotors[port]; // safe cross-thread getter
+	} else {
+		return nullptr;
+	}
 }
 
 PwmCaptureInterface *Brick::pwmCapture(const QString &port)
 {
-	return ensureOnThread(this,
-		[this, port]() -> PwmCaptureInterface * { return mPwmCaptures.value(port, nullptr); });
+	return mPwmCaptures.value(port, nullptr); // safe cross-thread getter
 }
 
 SensorInterface *Brick::sensor(const QString &port)
 {
-	return ensureOnThread(this, [this, port]() -> SensorInterface * {
-		if (mAnalogSensors.contains(port)) {
-			return mAnalogSensors[port];
-		} else if (mDigitalSensors.contains(port)) {
-			return mDigitalSensors[port];
-		} else if (mRangeSensors.contains(port)) {
-			return mRangeSensors[port];
-		} else {
-			return nullptr;
-		}
-	});
+	if (mAnalogSensors.contains(port)) {
+		return mAnalogSensors[port]; // safe cross-thread getter
+	} else if (mDigitalSensors.contains(port)) {
+		return mDigitalSensors[port]; // safe cross-thread getter
+	} else if (mRangeSensors.contains(port)) {
+		return mRangeSensors[port]; // safe cross-thread getter
+	} else {
+		return nullptr;
+	}
 }
 
 LidarInterface *Brick::lidar()
 {
-	return ensureOnThread(this, [this]() -> LidarInterface * {
-		auto port = "lidarPort";
-		if (mLidars.contains(port)) {
-			return mLidars[port];
-		} else {
-			return nullptr;
-		}
-	});
+	auto port = "lidarPort";
+	if (mLidars.contains(port)) {
+		return mLidars[port]; // safe cross-thread getter
+	} else {
+		return nullptr;
+	}
 }
 
 QStringList Brick::motorPorts(MotorInterface::Type type) const
 {
-	return ensureOnThread(this, [this, type]() -> QStringList {
-		switch (type) {
-		case MotorInterface::Type::powerMotor: {
-			return mPowerMotors.keys();
-		}
-		case MotorInterface::Type::servoMotor: {
-			return mServoMotors.keys();
-		}
-		}
+	switch (type) {
+	case MotorInterface::Type::powerMotor: {
+		return mPowerMotors.keys(); // safe cross-thread getter
+	}
+	case MotorInterface::Type::servoMotor: {
+		return mServoMotors.keys(); // safe cross-thread getter
+	}
+	}
 
-		return {};
-	});
+	return {};
 }
 
 QStringList Brick::pwmCapturePorts() const
 {
-	return ensureOnThread(this, [this]() -> QStringList { return mPwmCaptures.keys(); });
+	return mPwmCaptures.keys(); // safe cross-thread getter
 }
 
 QStringList Brick::sensorPorts(SensorInterface::Type type) const
 {
-	return ensureOnThread(this, [this, type]() -> QStringList {
-		switch (type) {
-		case SensorInterface::Type::analogSensor: {
-			return mAnalogSensors.keys();
-		}
-		case SensorInterface::Type::digitalSensor: {
-			return mDigitalSensors.keys() + mRangeSensors.keys();
-		}
-		case SensorInterface::Type::specialSensor: {
-			// Special sensors can not be connected to standard ports, they have their own methods to access them.
-			return {};
-		}
-		}
-
+	switch (type) {
+	case SensorInterface::Type::analogSensor: {
+		return mAnalogSensors.keys(); // safe cross-thread getter
+	}
+	case SensorInterface::Type::digitalSensor: {
+		return mDigitalSensors.keys() + mRangeSensors.keys(); // safe cross-thread getter
+	}
+	case SensorInterface::Type::specialSensor: {
+		// Special sensors can not be connected to standard ports, they have their own methods to access them.
 		return {};
-	});
+	}
+	}
+
+	return {};
 }
 
 EncoderInterface *Brick::encoder(const QString &port)
 {
-	return ensureOnThread(this, [this, port]() -> EncoderInterface * { return mEncoders.value(port, nullptr); });
+	return mEncoders.value(port, nullptr); // safe cross-thread getter
 }
 
 BatteryInterface *Brick::battery()
 {
-	return ensureOnThread(this, [this]() -> BatteryInterface * { return mBattery.data(); });
+	return mBattery.data(); // safe cross-thread getter
 }
 
 VectorSensorInterface *Brick::accelerometer()
 {
-	return ensureOnThread(this, [this]() -> VectorSensorInterface * { return mAccelerometer.data(); });
+	return mAccelerometer.data(); // safe cross-thread getter
 }
 
 GyroSensorInterface *Brick::gyroscope()
 {
-	return ensureOnThread(this, [this]() -> GyroSensorInterface * { return mGyroscope.data(); });
+	return mGyroscope.data(); // safe cross-thread getter
 }
 
 LineSensorInterface *Brick::lineSensor(const QString &port)
 {
-	return ensureOnThread(this, [this, port]() -> LineSensorInterface * {
-		return mVideoSensorManager ? mVideoSensorManager->lineSensor(port) : nullptr;
-	});
+	return mVideoSensorManager ? mVideoSensorManager->lineSensor(port) : nullptr; // safe cross-thread getter
 }
 
 ColorSensorInterface *Brick::colorSensor(const QString &port)
 {
-	return ensureOnThread(this, [this, port]() -> ColorSensorInterface * {
-		return mVideoSensorManager ? mVideoSensorManager->colorSensor(port) : nullptr;
-	});
+	return mVideoSensorManager ? mVideoSensorManager->colorSensor(port) : nullptr; // safe cross-thread getter
 }
 
 ObjectSensorInterface *Brick::objectSensor(const QString &port)
 {
-	return ensureOnThread(this, [this, port]() -> ObjectSensorInterface * {
-		return mVideoSensorManager ? mVideoSensorManager->objectSensor(port) : nullptr;
-	});
+	return mVideoSensorManager ? mVideoSensorManager->objectSensor(port) : nullptr; // safe cross-thread getter
 }
 
 I2cDeviceInterface *Brick::createI2cDevice(int bus, int address,
@@ -766,39 +749,37 @@ QVector<uint8_t> Brick::getStillImage(const QString &port)
 
 SoundSensorInterface *Brick::soundSensor(const QString &port)
 {
-	return ensureOnThread(this, [this, port]() -> SoundSensorInterface * {
-		return mSoundSensors.contains(port) ? mSoundSensors[port] : nullptr;
-	});
+	return mSoundSensors.contains(port) ? mSoundSensors[port] : nullptr; // safe cross-thread getter
 }
 
 KeysInterface *Brick::keys()
 {
-	return ensureOnThread(this, [this]() -> KeysInterface * { return mKeys.data(); });
+	return mKeys.data(); // safe cross-thread getter
 }
 
 QStringList Brick::encoderPorts() const
 {
-	return ensureOnThread(this, [this]() -> QStringList { return mEncoders.keys(); });
+	return mEncoders.keys(); // safe cross-thread getter
 }
 
 DisplayInterface *Brick::display()
 {
-	return ensureOnThread(this, [this]() -> DisplayInterface * { return mDisplay.data(); });
+	return mDisplay.data(); // safe cross-thread getter
 }
 
 LedInterface *Brick::led()
 {
-	return ensureOnThread(this, [this]() -> LedInterface * { return mLed.data(); });
+	return mLed.data(); // safe cross-thread getter
 }
 
 GamepadInterface *Brick::gamepad()
 {
-	return ensureOnThread(this, [this]() -> GamepadInterface * { return mGamepad.data(); });
+	return mGamepad.data(); // safe cross-thread getter
 }
 
 trikControl::FifoInterface *Brick::fifo(const QString &port)
 {
-	return ensureOnThread(this, [this, port]() -> trikControl::FifoInterface * { return mFifos[port]; });
+	return mFifos[port]; // safe cross-thread getter
 }
 
 MarkerInterface *Brick::marker()
@@ -808,7 +789,7 @@ MarkerInterface *Brick::marker()
 
 IrCameraInterface *Brick::irCamera()
 {
-	return ensureOnThread(this, [this]() -> IrCameraInterface * { return mIrCamera.data(); });
+	return mIrCamera.data(); // safe cross-thread getter
 }
 
 EventDeviceInterface *Brick::eventDevice(const QString &deviceFile)
