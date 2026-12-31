@@ -311,8 +311,7 @@ void ScriptExecutionControl::system(const QString &command, bool synchronously)
 
 	if (!synchronously) {
 		QLOG_INFO() << "Running: " << shell << shellFlag << command;
-		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(&mAsyncProcessPool,
-			[this, command, shell, shellFlag]() {
+		trikKernel::ensureOnThread(&mAsyncProcessPool, [this, command, shell, shellFlag]() {
 			mAsyncProcessPool.start(QStringList {shell, shellFlag, command});
 		});
 	} else {

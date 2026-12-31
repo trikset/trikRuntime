@@ -281,7 +281,8 @@ void VideoDeviceFileBase::disableNotifier()
 	if (QThread::currentThread() == mNotifier->thread()) {
 		mNotifier->setEnabled(false);
 	} else {
-		trikKernel::ensureOnThread(mNotifier.data(), [this]() { mNotifier->setEnabled(false); });
+		auto *notifier = mNotifier.data();
+		trikKernel::ensureOnThread(notifier, [notifier]() { notifier->setEnabled(false); });
 	}
 }
 
@@ -298,10 +299,12 @@ void VideoDeviceFileBase::teardownNotifier()
 		mNotifier->setEnabled(false);
 		mNotifier.reset();
 	} else {
-		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(mNotifier.data(), [this]() {
-			mNotifier->setEnabled(false);
-			mNotifier.reset();
+		auto *notifier = mNotifier.data();
+		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(notifier, [notifier]() {
+			notifier->setEnabled(false);
+			delete notifier;
 		});
+		mNotifier.take();
 	}
 }
 

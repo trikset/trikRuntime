@@ -18,6 +18,9 @@
 
 #include <QtCore/QLibrary>
 
+#include <QtCore/QEventLoop>
+#include <QtCore/QTimer>
+
 #include <QsLog.h>
 
 using namespace trikScriptRunner;
@@ -40,7 +43,20 @@ void CppEngineWorker::stopScript()
 void CppEngineWorker::resetBrick()
 {
 	if (mBrick) {
-		mBrick->reset();
+		QEventLoop w;
+		QTimer t;
+		t.setSingleShot(true);
+		t.setTimerType(Qt::TimerType::CoarseTimer);
+		t.setInterval(200000);
+		QObject::connect(&t, &QTimer::timeout, &w, [&w]() { w.exit(-1); }, Qt::QueuedConnection);
+		QObject::connect(mBrick, &trikControl::BrickInterface::resetCompleted, &w, &QEventLoop::quit,
+			Qt::QueuedConnection);
+		t.start();
+		QMetaObject::invokeMethod(mBrick, &trikControl::BrickInterface::reset);
+		auto rc = w.exec();
+		if (rc < 0) {
+			QLOG_ERROR() << "Brick shutdown timeout exceeded";
+		}
 	}
 }
 

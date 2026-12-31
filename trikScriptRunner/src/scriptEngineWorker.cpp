@@ -64,7 +64,7 @@ static QScriptValue include(QScriptContext *context, QScriptEngine *engine)
 	if (auto scriptWorkerValue = qobject_cast<ScriptEngineWorker *>(scriptValue.toQObject())) {
 		// If called from a ScriptThread, dispatch to the worker thread.
 		// evalInclude accesses worker state (mWorkingDirectory, emits signals).
-		trikKernel::ensureOnThread(scriptWorkerValue,
+		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(scriptWorkerValue,
 			[scriptWorkerValue, filename, engine]() { scriptWorkerValue->evalInclude(filename, engine); });
 	}
 
@@ -272,6 +272,14 @@ void ScriptEngineWorker::stopScript()
 
 void ScriptEngineWorker::resetBrick()
 {
+	// If called from wrong thread, dispatch to worker thread.
+	if (QThread::currentThread() != thread()) {
+		QLOG_INFO() << "[ScriptRunner] resetBrick dispatched from thread" << QThread::currentThread()
+			    << "to owner thread" << thread();
+		QMetaObject::invokeMethod(this, &ScriptEngineWorker::resetBrick, Qt::BlockingQueuedConnection);
+		return;
+	}
+
 	QLOG_INFO() << "Stopping robot";
 	QElapsedTimer rbTimer;
 	rbTimer.start();

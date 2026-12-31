@@ -254,8 +254,7 @@ void Brick::configure(const QString &portName, const QString &deviceName)
 void Brick::reset()
 {
 	if (QThread::currentThread() != thread()) {
-		qFatal("Brick::reset called from wrong thread");
-		return;
+		qWarning("Brick::reset called from wrong thread");
 	}
 
 	mAsyncProcessPool.killAll();
@@ -444,33 +443,33 @@ void Brick::stopOrphanedStreamers()
 
 void Brick::playSound(const QString &soundFileName)
 {
-	auto weakProc = ensureOnThread(this, [this, soundFileName]() -> QPointer<QProcess> {
-		QLOG_INFO() << "Playing " << soundFileName;
+	QLOG_INFO() << "Playing " << soundFileName;
 
-		QFileInfo fileInfo(soundFileName);
+	QFileInfo fileInfo(soundFileName);
 
-		if (!fileInfo.exists()) {
-			fileInfo = QFileInfo(mMediaPath + soundFileName);
-		}
-
-		QString command;
-
-		if (fileInfo.suffix() == "wav") {
-			command = mPlayWavFileCommand.arg(fileInfo.absoluteFilePath());
-		} else if (fileInfo.suffix() == "mp3") {
-			command = mPlayMp3FileCommand.arg(fileInfo.absoluteFilePath());
-		}
-
-		if (command.isEmpty()) {
-			QLOG_ERROR() << "Play sound failed: unsupported format or empty command";
-			return {};
-		}
-
-		return mAsyncProcessPool.start({"sh", "-c", command});
-	});
-	if (weakProc.isNull()) {
-		QLOG_ERROR() << "Play sound failed to start async process for" << soundFileName;
+	if (!fileInfo.exists()) {
+		fileInfo = QFileInfo(mMediaPath + soundFileName);
 	}
+
+	QString command;
+
+	if (fileInfo.suffix() == "wav") {
+		command = mPlayWavFileCommand.arg(fileInfo.absoluteFilePath());
+	} else if (fileInfo.suffix() == "mp3") {
+		command = mPlayMp3FileCommand.arg(fileInfo.absoluteFilePath());
+	}
+
+	if (command.isEmpty()) {
+		QLOG_ERROR() << "Play sound failed: unsupported format or empty command";
+		return;
+	}
+
+	ensureOnThread(this, [this, command]() {
+		auto weakProc = mAsyncProcessPool.start({"sh", "-c", command});
+		if (weakProc.isNull()) {
+			QLOG_ERROR() << "Play sound failed to start async process for" << command;
+		}
+	});
 }
 
 void Brick::playTone(int hzFreq, int msDuration)
