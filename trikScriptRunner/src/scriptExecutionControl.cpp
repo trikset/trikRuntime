@@ -305,16 +305,14 @@ void ScriptExecutionControl::system(const QString &command, bool synchronously)
 	}
 #endif
 
-	const auto shell = QSysInfo::productType() == "windows" ? "cmd" : "sh";
-	const auto shellFlag = QSysInfo::productType() == "windows" ? "/c" : "-c";
-
 	if (!synchronously) {
-		QLOG_INFO() << "Running: " << shell << shellFlag << command;
-		// Marshaled to pool's owner thread — start() asserts owner thread.
-		QMetaObject::invokeMethod(&mAsyncProcessPool, [this, command, shell, shellFlag]() {
-			mAsyncProcessPool.start(QStringList {shell, shellFlag, command});
-		});
+		auto args = QStringList {QStringLiteral("-c"), command};
+		QLOG_INFO() << "Running: " << "sh" << args;
+		QProcess::startDetached(QStringLiteral("sh"), args);
 	} else {
+		const auto isWindows = QSysInfo::productType() == QStringLiteral("windows");
+		const auto shell = isWindows ? QStringLiteral("cmd") : QStringLiteral("sh");
+		const auto shellFlag = isWindows ? QStringLiteral("/c") : QStringLiteral("-c");
 		QLOG_INFO() << "Running synchronously: " << command;
 		QProcess process;
 		QEventLoop loop;

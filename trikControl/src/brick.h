@@ -15,14 +15,11 @@
 #pragma once
 
 #include <QtCore/QHash>
-#include <QtCore/QMutex>
-#include <QtCore/QProcess>
 #include <QtCore/QScopedPointer>
 #include <QtCore/QSharedPointer>
 
 #include <trikKernel/configurer.h>
 #include <trikKernel/differentOwnerPointer.h>
-#include <trikKernel/asyncProcessPool.h>
 #include <functional>
 #include "internalBrickInterface.h"
 #include "translation.h"
@@ -223,9 +220,6 @@ private:
 	QString mPlayWavFileCommand;
 	QString mPlayMp3FileCommand;
 	QString mMediaPath;
-
-	/// Async processes (audio playback, shell commands) that may need to be killed on abort.
-	trikKernel::AsyncProcessPool mAsyncProcessPool {this};
 
 	/// Active translations keyed by port.
 	QHash<QString, Translation> mTranslations;
