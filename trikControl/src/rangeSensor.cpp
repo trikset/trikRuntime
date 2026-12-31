@@ -14,6 +14,7 @@
 
 #include "rangeSensor.h"
 
+#include <trikKernel/threadDispatch.h>
 #include <QtCore/QThread>
 
 #include <trikKernel/configurer.h>
@@ -83,8 +84,8 @@ void RangeSensor::init()
 int RangeSensor::read()
 {
 	if (!mState.isFailed()) {
-		// Read is called synchronously and only takes prepared value from sensor.
-		return mSensorWorker->read();
+		return trikKernel::ensureOnThread(mSensorWorker.data(),
+			[this]() -> int { return mSensorWorker->read(); });
 	} else {
 		return -1;
 	}
@@ -93,8 +94,8 @@ int RangeSensor::read()
 int RangeSensor::readRawData()
 {
 	if (!mState.isFailed()) {
-		// Read is called synchronously and only takes prepared value from sensor.
-		return mSensorWorker->readRawData();
+		return trikKernel::ensureOnThread(mSensorWorker.data(),
+			[this]() -> int { return mSensorWorker->readRawData(); });
 	} else {
 		return -1;
 	}

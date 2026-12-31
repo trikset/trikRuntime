@@ -33,6 +33,7 @@
 #include <QtCore/QThread>
 #include <trikKernel/fileUtils.h>
 #include <trikKernel/paths.h>
+#include <trikKernel/threadDispatch.h>
 #include "trikScriptRunnerInterface.h"
 #ifndef TRIK_NOQSCRIPT
 #	include "scriptable.h"
@@ -63,13 +64,8 @@ static QScriptValue include(QScriptContext *context, QScriptEngine *engine)
 	if (auto scriptWorkerValue = qobject_cast<ScriptEngineWorker *>(scriptValue.toQObject())) {
 		// If called from a ScriptThread, dispatch to the worker thread.
 		// evalInclude accesses worker state (mWorkingDirectory, emits signals).
-		if (QThread::currentThread() != scriptWorkerValue->thread()) {
-			QMetaObject::invokeMethod(scriptWorkerValue, [scriptWorkerValue, filename, engine]() {
-				scriptWorkerValue->evalInclude(filename, engine);
-			}, Qt::BlockingQueuedConnection);
-		} else {
-			scriptWorkerValue->evalInclude(filename, engine);
-		}
+		trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(scriptWorkerValue,
+			[scriptWorkerValue, filename, engine]() { scriptWorkerValue->evalInclude(filename, engine); });
 	}
 
 	return {};

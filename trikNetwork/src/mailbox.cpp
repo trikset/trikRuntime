@@ -19,8 +19,11 @@
 
 #include <trikKernel/configurer.h>
 #include <trikKernel/exceptions/malformedConfigException.h>
+#include <trikKernel/threadDispatch.h>
 
 using namespace trikNetwork;
+
+using trikKernel::ensureOnThread;
 
 Mailbox::Mailbox(int port)
 {
@@ -49,21 +52,18 @@ Mailbox::~Mailbox()
 // NOLINTNEXTLINE(google-default-arguments)
 void Mailbox::joinNetwork(const QString &ip, int port, int hullNumber)
 {
-	QMetaObject::invokeMethod(mWorker.data(), [=]() { mWorker->joinNetwork(ip, port, hullNumber); });
+	ensureOnThread(mWorker.data(), [=]() { mWorker->joinNetwork(ip, port, hullNumber); });
 }
 
 bool Mailbox::isConnected() const
 {
-	bool res;
-	QMetaObject::invokeMethod(mWorker.data(), [this, &res]() { res = mWorker->isConnected(); },
-		Qt::BlockingQueuedConnection);
-	return res;
+	return ensureOnThread(mWorker.data(), [this]() { return mWorker->isConnected(); });
 }
 
 void Mailbox::setHullNumber(int hullNumber)
 {
 	if (isEnabled()) {
-		QMetaObject::invokeMethod(mWorker.data(), [this, hullNumber]() { mWorker->setHullNumber(hullNumber); });
+		ensureOnThread(mWorker.data(), [this, hullNumber]() { mWorker->setHullNumber(hullNumber); });
 	}
 }
 
@@ -76,39 +76,27 @@ void Mailbox::reset()
 
 int Mailbox::myHullNumber() const
 {
-	int res;
-	QMetaObject::invokeMethod(mWorker.data(), [this, &res]() { res = mWorker->hullNumber(); },
-		Qt::BlockingQueuedConnection);
-	return res;
+	return ensureOnThread(mWorker.data(), [this]() { return mWorker->hullNumber(); });
 }
 
 bool Mailbox::hasServer() const
 {
-	bool res;
-	QMetaObject::invokeMethod(mWorker.data(), [this, &res]() { res = mWorker->hasServer(); },
-		Qt::BlockingQueuedConnection);
-	return res;
+	return ensureOnThread(mWorker.data(), [this]() { return mWorker->hasServer(); });
 }
 
 void Mailbox::renewIp()
 {
-	QMetaObject::invokeMethod(mWorker.data(), &MailboxServer::renewIp);
+	ensureOnThread(mWorker.data(), [this]() { mWorker->renewIp(); });
 }
 
 QString Mailbox::serverIp() const
 {
-	QHostAddress res;
-	QMetaObject::invokeMethod(mWorker.data(), [this, &res]() { res = mWorker->serverIp(); },
-		Qt::BlockingQueuedConnection);
-	return res.toString();
+	return ensureOnThread(mWorker.data(), [this]() { return mWorker->serverIp(); }).toString();
 }
 
 QString Mailbox::myIp() const
 {
-	QHostAddress res;
-	QMetaObject::invokeMethod(mWorker.data(), [this, &res]() { res = mWorker->myIp(); },
-		Qt::BlockingQueuedConnection);
-	return res.toString();
+	return ensureOnThread(mWorker.data(), [this]() { return mWorker->myIp(); }).toString();
 }
 
 void Mailbox::clearQueue()
@@ -125,38 +113,32 @@ void Mailbox::stopWaiting()
 
 bool Mailbox::isEnabled()
 {
-	bool res;
-	QMetaObject::invokeMethod(mWorker.data(), [this, &res]() { res = !mWorker.isNull(); },
-		Qt::BlockingQueuedConnection);
-	return res;
+	return ensureOnThread(mWorker.data(), [this]() { return !mWorker.isNull(); });
 }
 
 void Mailbox::connect(const QString &ip, int port)
 {
-	QMetaObject::invokeMethod(mWorker.data(), [=]() { mWorker->connectTo(ip, port); });
+	ensureOnThread(mWorker.data(), [=]() { mWorker->connectTo(ip, port); });
 }
 
 void Mailbox::connect(const QString &ip)
 {
-	QMetaObject::invokeMethod(mWorker.data(), [=]() { mWorker->connectTo(ip); });
+	ensureOnThread(mWorker.data(), [=]() { mWorker->connectTo(ip); });
 }
 
 void Mailbox::send(int hullNumber, const QString &message)
 {
-	QMetaObject::invokeMethod(mWorker.data(), [=]() { mWorker->send(hullNumber, message); });
+	ensureOnThread(mWorker.data(), [=]() { mWorker->send(hullNumber, message); });
 }
 
 void Mailbox::send(const QString &message)
 {
-	QMetaObject::invokeMethod(mWorker.data(), [=]() { mWorker->send(message); });
+	ensureOnThread(mWorker.data(), [=]() { mWorker->send(message); });
 }
 
 bool Mailbox::hasMessages()
 {
-	bool res;
-	QMetaObject::invokeMethod(mWorker.data(), [this, &res]() { res = mWorker->hasMessages(); },
-		Qt::BlockingQueuedConnection);
-	return res;
+	return ensureOnThread(mWorker.data(), [this]() { return mWorker->hasMessages(); });
 }
 
 // NOLINTNEXTLINE(google-default-arguments)
@@ -171,8 +153,7 @@ QString Mailbox::receive(bool wait)
 	}
 
 	if (hasMessages()) {
-		QMetaObject::invokeMethod(mWorker.data(), [this, &result]() { result = mWorker->receive(); },
-			Qt::BlockingQueuedConnection);
+		result = ensureOnThread(mWorker.data(), [this]() { return mWorker->receive(); });
 	}
 
 	return result;
@@ -192,14 +173,11 @@ void Mailbox::init(int port)
 	mWorkerThread.setObjectName(mWorker->metaObject()->className());
 	mWorkerThread.start();
 
-	QMetaObject::invokeMethod(mWorker.data(), &MailboxServer::start, Qt::QueuedConnection);
+	ensureOnThread(mWorker.data(), [this]() { mWorker->start(); });
 }
 
 void Mailbox::updateConnectionStatus()
 {
-	int activeConnections;
-	QMetaObject::invokeMethod(mWorker.data(), [this, &activeConnections]() {
-		activeConnections = mWorker->activeConnections();
-	}, Qt::BlockingQueuedConnection);
+	const int activeConnections = ensureOnThread(mWorker.data(), [this]() { return mWorker->activeConnections(); });
 	Q_EMIT connectionStatusChanged(activeConnections > 0);
 }

@@ -463,29 +463,6 @@
     </message>
 </context>
 <context>
-    <name>trikGui::WiFiClient</name>
-    <message>
-        <source>The Wi-Fi service is unavailable.</source>
-        <translation>Le service Wi-Fi est indisponible.</translation>
-    </message>
-    <message>
-        <source>The Wi-Fi service could not start the connection.</source>
-        <translation>Le service Wi-Fi n’a pas pu lancer la connexion.</translation>
-    </message>
-    <message>
-        <source>Connected to Wi-Fi, but no IP address was obtained in time.</source>
-        <translation>Le Wi-Fi est connecté, mais aucune adresse IP n’a été obtenue dans le délai imparti.</translation>
-    </message>
-    <message>
-        <source>Wi-Fi authentication failed. Check the network password.</source>
-        <translation>L’authentification Wi-Fi a échoué. Vérifiez le mot de passe du réseau.</translation>
-    </message>
-    <message>
-        <source>The Wi-Fi connection did not complete in time.</source>
-        <translation>La connexion Wi-Fi n’a pas abouti dans le délai imparti.</translation>
-    </message>
-</context>
-<context>
     <name>WiFiClient</name>
     <message>
         <source>Confirm connection</source>
@@ -577,6 +554,29 @@
     <message>
         <source>Built-in</source>
         <translation>Intégré</translation>
+    </message>
+</context>
+<context>
+    <name>trikGui::WiFiClient</name>
+    <message>
+        <source>The Wi-Fi service is unavailable.</source>
+        <translation>Le service Wi-Fi est indisponible.</translation>
+    </message>
+    <message>
+        <source>The Wi-Fi service could not start the connection.</source>
+        <translation>Le service Wi-Fi n’a pas pu lancer la connexion.</translation>
+    </message>
+    <message>
+        <source>Connected to Wi-Fi, but no IP address was obtained in time.</source>
+        <translation>Le Wi-Fi est connecté, mais aucune adresse IP n’a été obtenue dans le délai imparti.</translation>
+    </message>
+    <message>
+        <source>Wi-Fi authentication failed. Check the network password.</source>
+        <translation>L’authentification Wi-Fi a échoué. Vérifiez le mot de passe du réseau.</translation>
+    </message>
+    <message>
+        <source>The Wi-Fi connection did not complete in time.</source>
+        <translation>La connexion Wi-Fi n’a pas abouti dans le délai imparti.</translation>
     </message>
 </context>
 <context>
