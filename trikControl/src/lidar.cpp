@@ -46,14 +46,10 @@ Lidar::Status Lidar::status() const
 
 QVector<int> Lidar::read() const
 {
-	QVector<int> result;
-	trikKernel::ensureOnThread(mLidarWorker, [this, &result]() { result = mLidarWorker->read(); });
-	return result;
+	return trikKernel::ensureOnThread(mLidarWorker, [this]() { return mLidarWorker->read(); });
 }
 
 QVector<int> Lidar::readRaw() const
 {
-	QVector<int> result;
-	trikKernel::ensureOnThread(mLidarWorker, [this, &result]() { result = mLidarWorker->readRaw(); });
-	return result;
+	return trikKernel::ensureOnThread(mLidarWorker, [this]() { return mLidarWorker->readRaw(); });
 }

@@ -254,7 +254,7 @@ void Brick::configure(const QString &portName, const QString &deviceName)
 void Brick::reset()
 {
 	if (QThread::currentThread() != thread()) {
-		qWarning("Brick::reset called from wrong thread");
+		QLOG_ERROR() << "Brick::reset called from wrong thread";
 	}
 
 	mAsyncProcessPool.killAll();

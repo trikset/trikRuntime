@@ -248,98 +248,107 @@ void PythonEngineWorker::initializePython(const QString &path)
 
 void PythonEngineWorker::init()
 {
-	if (initCounter++ == 0) {
+	try {
+		if (initCounter++ == 0) {
 #if PY_VERSION_HEX >= 0x03080000 && defined(__linux__)
-		LibraryLoadStatus status = find_loaded_library("libpython");
-		if (status == LibraryLoadStatus::NotFound) {
-			qFatal("The libpython library was not found among the dynamic dependencies.");
-		}
-		if (status == LibraryLoadStatus::NotLoaded) {
-			qFatal("Problems with loading the libpython library");
-		}
+			LibraryLoadStatus status = find_loaded_library("libpython");
+			if (status == LibraryLoadStatus::NotFound) {
+				qFatal("The libpython library was not found among the dynamic dependencies.");
+			}
+			if (status == LibraryLoadStatus::NotLoaded) {
+				qFatal("Problems with loading the libpython library");
+			}
 #endif
-		QLOG_INFO() << "Built with python:" << PY_VERSION << QString::number(PY_VERSION_HEX, 16);
-		QLOG_INFO() << "Running with python:" << Py_GetVersion();
-		if (strncmp(PY_VERSION, Py_GetVersion(), 4) != 0) {
-			auto const &e =
-				QString("Incompatible Python runtime detected. Expecting version %1, but found %2")
-					.arg(PY_VERSION, Py_GetVersion());
-			throw trikKernel::InternalErrorException(e);
-		}
-		constexpr auto varName = "TRIK_PYTHONPATH";
-		const auto &path = QProcessEnvironment::systemEnvironment().value(varName);
-		if (path.isEmpty()) {
-			auto const &e = QString("%1 must be set to correct value").arg(varName);
-			QLOG_FATAL() << e;
-			throw trikKernel::InternalErrorException(e);
-		} else {
-			QLOG_INFO() << varName << ":" << path;
-		}
-		initializePython(path);
+			QLOG_INFO() << "Built with python:" << PY_VERSION << QString::number(PY_VERSION_HEX, 16);
+			QLOG_INFO() << "Running with python:" << Py_GetVersion();
+			if (strncmp(PY_VERSION, Py_GetVersion(), 4) != 0) {
+				auto const &e = QString(
+					"Incompatible Python runtime detected. Expecting version %1, but found %2")
+				                        .arg(PY_VERSION, Py_GetVersion());
+				throw trikKernel::InternalErrorException(e);
+			}
+			constexpr auto varName = "TRIK_PYTHONPATH";
+			const auto &path = QProcessEnvironment::systemEnvironment().value(varName);
+			if (path.isEmpty()) {
+				auto const &e = QString("%1 must be set to correct value").arg(varName);
+				QLOG_FATAL() << e;
+				throw trikKernel::InternalErrorException(e);
+			} else {
+				QLOG_INFO() << varName << ":" << path;
+			}
+			initializePython(path);
 #if PY_MAJOR_VERSION != 3
 #	error "Unsupported PYTHON version"
 #else
 #	if PY_MINOR_VERSION < 6
-		Py_Initialize();
+			Py_Initialize();
 #	else
-		Py_InitializeEx(true); // Initialize handlers, because we need PyErr_SetInterrupt()
+			Py_InitializeEx(true); // Initialize handlers, because we need PyErr_SetInterrupt()
 #	endif
 
 #	if PY_MINOR_VERSION < 7
-		PyEval_InitThreads();
+			PyEval_InitThreads();
 #	endif
 #endif
-		constexpr auto extractVersionCommand = "(sys.version_info.major,sys.version_info.minor)";
-		PythonQtObjectPtr dict;
-		dict.setNewRef(PyDict_New());
-		PyMapping_SetItemString(dict.object(), "sys", PyImport_ImportModule("sys"));
-		PythonQtObjectPtr ver;
-		ver.setNewRef(
-			PyRun_StringFlags(extractVersionCommand, Py_eval_input, dict.object(), dict.object(), nullptr));
-		if (ver) {
-			auto major = PyLong_AsLong(PyTuple_GetItem(ver, 0));
-			auto minor = PyLong_AsLong(PyTuple_GetItem(ver, 1));
-			if (major != PY_MAJOR_VERSION || minor != PY_MINOR_VERSION) {
-				auto const &e = QString(
-					"Incompatible Python library detected. Expecting version %1, but found %2.%3")
-				                        .arg(PY_VERSION)
-				                        .arg(major)
-				                        .arg(minor);
+			constexpr auto extractVersionCommand = "(sys.version_info.major,sys.version_info.minor)";
+			PythonQtObjectPtr dict;
+			dict.setNewRef(PyDict_New());
+			PyMapping_SetItemString(dict.object(), "sys", PyImport_ImportModule("sys"));
+			PythonQtObjectPtr ver;
+			ver.setNewRef(PyRun_StringFlags(extractVersionCommand, Py_eval_input, dict.object(),
+				dict.object(), nullptr));
+			if (ver) {
+				auto major = PyLong_AsLong(PyTuple_GetItem(ver, 0));
+				auto minor = PyLong_AsLong(PyTuple_GetItem(ver, 1));
+				if (major != PY_MAJOR_VERSION || minor != PY_MINOR_VERSION) {
+					auto const &e = QString("Incompatible Python library detected. Expecting "
+								"version %1, but found %2.%3")
+					                        .arg(PY_VERSION)
+					                        .arg(major)
+					                        .arg(minor);
+					throw trikKernel::InternalErrorException(e);
+				}
+			} else {
+				auto e = QString("Failed to extract Python version from provided library, check %1")
+				                 .arg(varName);
+				QLOG_FATAL() << e;
 				throw trikKernel::InternalErrorException(e);
 			}
-		} else {
-			auto e = QString("Failed to extract Python version from provided library, check %1")
-			                 .arg(varName);
-			QLOG_FATAL() << e;
-			throw trikKernel::InternalErrorException(e);
 		}
-	}
-	if (!mPyInterpreter) {
-		//		mPyInterpreter = Py_NewInterpreter();
-	}
+		if (!mPyInterpreter) {
+			//		mPyInterpreter = Py_NewInterpreter();
+		}
 
-	if (!PythonQt::self()) {
-		PythonQt::setEnableThreadSupport(true);
-		PythonQtGILScope _;
-		PythonQt::init(PythonQt::RedirectStdOut | PythonQt::PythonAlreadyInitialized, "TRIK_PQT");
-		connect(PythonQt::self(), &PythonQt::pythonStdErr, this, &PythonEngineWorker::updateErrorMessage);
-		connect(PythonQt::self(), &PythonQt::pythonStdOut, this, [this](const QString &str) {
-			QTimer::singleShot(0, this, [this, str]() { Q_EMIT this->textInStdOut(str); });
-			mScriptExecutionControl->wait(0);
-		});
-		PythonQtRegisterListTemplateConverter(QVector, uint8_t) PythonQt_QtAll::init();
-		PythonQt_init_PyTrikControl(mMainContext);
+		if (!PythonQt::self()) {
+			PythonQt::setEnableThreadSupport(true);
+			PythonQtGILScope _;
+			PythonQt::init(PythonQt::RedirectStdOut | PythonQt::PythonAlreadyInitialized, "TRIK_PQT");
+			connect(PythonQt::self(), &PythonQt::pythonStdErr, this,
+				&PythonEngineWorker::updateErrorMessage);
+			connect(PythonQt::self(), &PythonQt::pythonStdOut, this, [this](const QString &str) {
+				QTimer::singleShot(0, this, [this, str]() { Q_EMIT this->textInStdOut(str); });
+				mScriptExecutionControl->wait(0);
+			});
+			PythonQtRegisterListTemplateConverter(QVector, uint8_t) PythonQt_QtAll::init();
+			PythonQt_init_PyTrikControl(mMainContext);
 #ifdef ENGINES_INIT_INTERNAL_TYPES
-		PythonQt_init_PyTrikControlInternal(mMainContext);
+			PythonQt_init_PyTrikControlInternal(mMainContext);
 #endif
-	}
-	if (!mMainContext) {
-		mMainContext = PythonQt::self()->getMainModule();
-		recreateContext();
-	}
-	QLOG_INFO() << "PythonEngineWorker inited";
+		}
+		if (!mMainContext) {
+			mMainContext = PythonQt::self()->getMainModule();
+			recreateContext();
+		}
+		QLOG_INFO() << "PythonEngineWorker inited";
 
-	mWaitForInitSemaphore.release(1);
+		mWaitForInitSemaphore.release(1);
+	} catch (const std::exception &e) {
+		QLOG_ERROR() << "PythonEngineWorker initialization failed:" << e.what();
+		mWaitForInitSemaphore.release(1);
+	} catch (...) {
+		QLOG_ERROR() << "PythonEngineWorker initialization failed with unknown exception";
+		mWaitForInitSemaphore.release(1);
+	}
 }
 
 bool PythonEngineWorker::recreateContext()
@@ -447,7 +456,11 @@ void PythonEngineWorker::stopScript()
 	// into a partially-freed Python function code object.
 	mScriptExecutionControl->reset();
 
-	trikKernel::ensureOnThread<Qt::BlockingQueuedConnection>(this, [this]() { abortPythonInterpreter(); });
+	if (QThread::currentThread() != thread()) {
+		abortPythonInterpreter();
+	} else {
+		QLOG_FATAL() << "Attempt to abort Python from main thread.";
+	}
 
 	if (mMailbox) {
 		mMailbox->stopWaiting();
@@ -480,8 +493,11 @@ void PythonEngineWorker::setWorkingDirectory(const QDir &workingDir)
 
 void PythonEngineWorker::waitUntilInited()
 {
-	mWaitForInitSemaphore.acquire(1);
-	mWaitForInitSemaphore.release(1);
+	if (!mWaitForInitSemaphore.tryAcquire(1, 20000)) {
+		QLOG_ERROR() << "PythonEngineWorker initialization timed out";
+	} else {
+		mWaitForInitSemaphore.release(1);
+	}
 }
 
 void PythonEngineWorker::run(const QString &script, const QFileInfo &scriptFile)
